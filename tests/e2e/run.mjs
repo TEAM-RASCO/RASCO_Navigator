@@ -4,7 +4,8 @@
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
 
-const base = process.argv[2] ?? 'http://localhost:4173';
+const base = (process.argv[2] ?? 'http://localhost:4173').replace(/\/$/, '');
+const P = new URL(base).pathname.replace(/\/$/, ''); // deploy base path ('' at a domain root, '/RASCO_Navigator' on GitHub Pages)
 const shots = process.argv[3] ?? '';
 if (shots) fs.mkdirSync(shots, { recursive: true });
 const exe = process.env.CHROME_PATH ?? ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((p) => fs.existsSync(p));
@@ -60,8 +61,8 @@ await check('no horizontal scroll at 360/390/768/1280/1920 on every route', asyn
 await check('client navigation, back/forward and refresh keep the route', async () => {
   const { ctx, page } = await newPage();
   await page.goto(base + '/');
-  await page.click('#sidebar a[href="/games"]'); await page.waitForURL('**/games');
-  await page.click('a[href="/games/almaz-online"]'); await page.waitForURL('**/games/almaz-online');
+  await page.click(`#sidebar a[href="${P}/games"]`); await page.waitForURL('**/games');
+  await page.click(`a[href="${P}/games/almaz-online"]`); await page.waitForURL('**/games/almaz-online');
   await page.goBack(); await page.waitForURL('**/games'); assert((await page.locator('main h1').innerText()).length > 0, 'no h1 after back');
   await page.goForward(); await page.waitForURL('**/games/almaz-online');
   await page.reload(); await page.waitForSelector('main h1');
@@ -74,7 +75,7 @@ await check('every internal link resolves (no dead links) and every button has a
   const seen = new Set(); const dead = []; const unnamed = [];
   for (const r of ROUTES.filter((x) => x !== '/no-such-page')) {
     await page.goto(base + r); await page.waitForSelector('main h1');
-    for (const h of await page.$$eval('a[href^="/"]', (as) => as.map((a) => a.getAttribute('href')))) seen.add(h);
+    for (const h of await page.$$eval(`a[href^="${P}/"]`, (as) => as.map((a) => a.getAttribute('href')))) seen.add(h.slice(P.length));
     for (const n of await page.$$eval('button', (bs) => bs.filter((b) => !(b.getAttribute('aria-label') || b.textContent.trim())).map((b) => b.outerHTML.slice(0, 80)))) unnamed.push(`${r}: ${n}`);
   }
   for (const h of seen) {
@@ -148,7 +149,7 @@ await check('six UI languages switch, persist; Arabic is RTL with mirrored layou
     await page.goto(base + '/settings'); await page.waitForSelector('main h1');
     await page.selectOption('.field select', l);
     await page.reload(); await page.waitForSelector('main h1');
-    const s = await page.evaluate(() => ({ lang: document.documentElement.lang, dir: document.documentElement.dir, nav: document.querySelector('#sidebar a[href="/games"]').textContent.trim(), sideX: Math.round(document.querySelector('#sidebar').getBoundingClientRect().left) }));
+    const s = await page.evaluate((P) => ({ lang: document.documentElement.lang, dir: document.documentElement.dir, nav: document.querySelector(`#sidebar a[href="${P}/games"]`).textContent.trim(), sideX: Math.round(document.querySelector('#sidebar').getBoundingClientRect().left) }), P);
     assert(s.lang === l, `lang ${s.lang}`);
     assert(s.dir === (l === 'ar' ? 'rtl' : 'ltr'), `dir ${s.dir}`);
     if (l === 'ar') { assert(s.sideX > 600, `sidebar not mirrored in RTL (left=${s.sideX})`); if (shots) await page.screenshot({ path: `${shots}/rtl_ar_settings.png` }); }
@@ -235,7 +236,7 @@ await check('PWA: manifest, icons, service worker, offline shell', async () => {
   const { ctx, page } = await newPage();
   await page.goto(base + '/'); await page.waitForSelector('main h1');
   const man = await (await page.request.get(base + '/manifest.webmanifest')).json();
-  for (const i of man.icons) assert((await page.request.get(base + i.src)).status() === 200, `icon ${i.src}`);
+  for (const i of man.icons) assert((await page.request.get(new URL(i.src, base + '/manifest.webmanifest').href)).status() === 200, `icon ${i.src}`);
   assert(man.icons.some((i) => i.sizes === '512x512') && man.icons.some((i) => i.sizes === '192x192'), 'icon sizes');
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
   await page.reload(); await page.waitForSelector('main h1');

@@ -1,3 +1,4 @@
+import { BASE } from '../config/build';
 import { useMemo } from 'react';
 import { usePrefs } from '../app/prefs';
 import { Link } from '../app/router';
@@ -34,7 +35,7 @@ export function ArticlePage({ id }: { id: string }) {
   const { t, prefs } = usePrefs();
   const a = newsSorted().find((x) => x.id === id);
   useTitle(a ? a.title.ja : t('news.notFound'));
-  const html = useMemo(() => (a ? sanitizeHtml(a.bodyHtml) : ''), [a]);
+  const html = useMemo(() => (a ? sanitizeHtml(a.bodyHtml).replace(/(\s(?:src|href|poster))="\/(?!\/)/g, `$1="${BASE}`) : ''), [a]);
   if (!a) return <NotFoundPage message={t('news.notFound')} />;
   return (
     <article className="page article" lang="ja">

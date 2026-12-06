@@ -6,7 +6,7 @@ import react from '@vitejs/plugin-react';
 // dist/404.html (written by scripts/postbuild.mjs) on static hosts.
 export default defineConfig({
   plugins: [react()],
-  base: '/',
+  base: process.env.VITE_BASE || '/',
   build: {
     outDir: 'dist', emptyOutDir: true, target: 'es2022', sourcemap: false,
     // the single-file build must be one JS module, so lazy chunks (admin mode) are inlined there

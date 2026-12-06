@@ -6,7 +6,8 @@ import zlib from 'node:zlib';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const dist = path.join(root, 'dist');
-const rel = (p) => '/' + path.relative(dist, p).split(path.sep).join('/');
+const BASE = (process.env.VITE_BASE || '/').replace(/\/?$/, '/');
+const rel = (p) => BASE + path.relative(dist, p).split(path.sep).join('/');
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
 
 // 1) SPA fallback for static hosts (deep links / refresh)
@@ -60,6 +61,7 @@ for (const f of all.sort()) hash.update(rel(f)).update(fs.readFileSync(f));
 const version = hash.digest('hex').slice(0, 12);
 const sw = fs.readFileSync(path.join(root, 'scripts/sw.template.js'), 'utf8')
   .replaceAll('__VERSION__', version)
-  .replace('__PRECACHE__', JSON.stringify(['/', ...precache.filter((p) => p !== '/index.html')]));
+  .replaceAll('__BASE__', BASE)
+  .replace('__PRECACHE__', JSON.stringify([BASE, ...precache.filter((p) => p !== BASE + 'index.html')]));
 fs.writeFileSync(path.join(dist, 'sw.js'), sw);
 console.log(`postbuild: 404.html, wiki zip (${files.length} files), sw.js v${version} (${precache.length} precached)`);

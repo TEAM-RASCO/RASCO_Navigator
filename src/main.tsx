@@ -15,7 +15,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
 // new version takes control, so cached shells never stay stale silently.
 if ('serviceWorker' in navigator && import.meta.env.PROD && import.meta.env.VITE_SINGLE !== '1') {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').then((reg) => {
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, { scope: import.meta.env.BASE_URL }).then((reg) => {
       const announce = (w: ServiceWorker | null) => { if (w && navigator.serviceWorker.controller) window.dispatchEvent(new CustomEvent('rasco:sw-update', { detail: w })); };
       announce(reg.waiting);
       reg.addEventListener('updatefound', () => {
