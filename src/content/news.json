@@ -1,4 +1,30 @@
 {
   "schemaVersion": 1,
-  "articles": []
+  "articles": [
+    {
+      "id": "2026-12-06-hl6d",
+      "date": "2026-12-06",
+      "title": {
+        "ja": "テスト",
+        "en": "test"
+      },
+      "bodyHtml": "<h2>ゲーム公開日決定！！</h2>\n<p>ゲーム公開予定日はもうすぐ</p>",
+      "blocks": [
+        {
+          "id": "bmxbehz7x0",
+          "type": "h2",
+          "text": "ゲーム公開日決定！！"
+        },
+        {
+          "id": "bmxbei9s61",
+          "type": "p",
+          "text": "ゲーム公開予定日はもうすぐ"
+        }
+      ],
+      "attachments": [],
+      "gameIds": [
+        "mode-city-wars"
+      ]
+    }
+  ]
 }
