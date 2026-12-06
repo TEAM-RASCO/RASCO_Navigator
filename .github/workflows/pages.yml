@@ -38,8 +38,8 @@ jobs:
           VITE_CONTACT_FORM_URL: ${{ vars.CONTACT_FORM_URL }}
           VITE_FEEDBACK_FORM_URL: ${{ vars.FEEDBACK_FORM_URL }}
           VITE_VOTE_API_BASE: ${{ vars.VOTE_API_BASE }}
-          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL || 'https://xqmdvvjjrtwlmctraali.supabase.co' }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_6rEt2UtpPHbKq_W-_P-syg_WGqYddAT' }}
           VITE_SECURITY_FORM_URL: ${{ vars.SECURITY_FORM_URL }}
           # admin allowlist (public GitHub logins; they end up in the public bundle either way). Repository
           # variables override these defaults.

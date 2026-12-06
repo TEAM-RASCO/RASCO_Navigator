@@ -24,8 +24,8 @@ export interface Submission {
   idempotency_key: string;
 }
 
-const CTRL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/; // control chars except \t \n \r
-const LINEBREAK = /[\r\n\u2028\u2029]/;
+const CTRL = /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/; // control chars except \t \n \r
+const LINEBREAK = /[\r\n\u{2028}\u{2029}]/u;
 export const EMAIL_RE = /^[^\s@<>",;()\[\]\\]+@[^\s@<>",;()\[\]\\]+\.[A-Za-z]{2,}$/;
 
 export function isValidEmail(v: string): boolean {
