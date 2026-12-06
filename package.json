@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "RASCO Navigator — TEAM RASCO official portal (static-first)",
+  "description": "RASCO Navigator \u2014 TEAM RASCO official portal (static-first)",
   "scripts": {
     "dev": "vite",
     "build": "npm run validate && tsc -p tsconfig.json --noEmit && vite build && node scripts/postbuild.mjs",
@@ -15,7 +15,6 @@
     "build:single": "node scripts/build-single.mjs"
   },
   "dependencies": {
-    "@supabase/supabase-js": "2.120.0",
     "react": "19.2.0",
     "react-dom": "19.2.0"
   },
@@ -26,7 +25,7 @@
     "jsdom": "27.0.1",
     "playwright-core": "1.63.0",
     "typescript": "5.9.3",
-    "vite": "7.3.8",
-    "vitest": "3.2.7"
+    "vite": "7.1.12",
+    "vitest": "3.2.4"
   }
 }

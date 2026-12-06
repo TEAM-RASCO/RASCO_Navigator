@@ -7,7 +7,6 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  workflow_call: # used by scheduled-publish.yml
 permissions:
   contents: read
   pages: write
@@ -29,7 +28,6 @@ jobs:
       - run: npm test
       - run: npm run build
         env:
-          BUILD_SEQ: ${{ github.run_number }}
           VITE_BASE: ${{ vars.SITE_BASE || format('/{0}/', github.event.repository.name) }}
           VITE_SITE_ORIGIN: ${{ vars.SITE_ORIGIN }}
           VITE_GITHUB_REPO: ${{ vars.ADMIN_REPO }}
@@ -38,18 +36,6 @@ jobs:
           VITE_CONTACT_FORM_URL: ${{ vars.CONTACT_FORM_URL }}
           VITE_FEEDBACK_FORM_URL: ${{ vars.FEEDBACK_FORM_URL }}
           VITE_VOTE_API_BASE: ${{ vars.VOTE_API_BASE }}
-          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
-          VITE_SECURITY_FORM_URL: ${{ vars.SECURITY_FORM_URL }}
-          # admin allowlist (public GitHub logins; they end up in the public bundle either way). Repository
-          # variables override these defaults.
-          VITE_ADMIN_GITHUB_LOGINS: ${{ vars.ADMIN_GITHUB_LOGINS || 'ontoonto0828-bit,Milo-admin' }}
-          VITE_FOUNDER_GITHUB_LOGIN: ${{ vars.FOUNDER_GITHUB_LOGIN || 'ontoonto0828-bit' }}
-          VITE_APPROVER_GITHUB_LOGINS: ${{ vars.APPROVER_GITHUB_LOGINS || 'Milo-admin' }}
-          VITE_DISCORD_TEAM: ${{ vars.DISCORD_TEAM }}
-          VITE_DISCORD_ALMAZ: ${{ vars.DISCORD_ALMAZ }}
-          VITE_DISCORD_WARS: ${{ vars.DISCORD_WARS }}
-          VITE_DISCORD_RP: ${{ vars.DISCORD_RP }}
       - run: npm run scan
       - uses: actions/upload-pages-artifact@v5
         with:

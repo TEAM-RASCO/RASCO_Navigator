@@ -58,9 +58,3 @@ JS・CSS・ロゴ・ゲーム画面（960px）・Wiki ZIP をすべて 1 ファ�
 ## 管理者モード
 
 `/admin` でニュース・Wiki・ゲーム情報をブロック式に編集し、GitHub のプルリクエストとして送信できます。準備とトークンの作り方は [docs/ADMIN.md](docs/ADMIN.md) を参照してください。
-
-### スタッフアカウント・記事管理・投票・問い合わせ（Supabase）
-`VITE_SUPABASE_URL` と `VITE_SUPABASE_PUBLISHABLE_KEY` を設定すると、`/admin` は招待制のスタッフ管理画面（サインイン、2 段階認証、記事の下書き→レビュー→承認→公開、翻訳、問い合わせ受信箱、スタッフ招待・役割、操作履歴）に切り替わり、GitHub 経由の編集画面は `/admin/github` に移ります。未設定のあいだは従来どおり。
-期待度投票・問い合わせ／ご意見フォーム・ゲーム別 Discord・公開記事の執筆者表示も同じ設定で有効になります。設定手順は [docs/SUPABASE.md](docs/SUPABASE.md)。
-
-検証コマンド: `npx vitest run`（単体）、`node tests/db/run.mjs`（PostgreSQL 16 で権限・RLS）、`node tests/e2e/run.mjs <URL>`（ブラウザ）、`node tests/e2e/backend-mock.mjs <URL>`（模擬バックエンド。`VITE_SUPABASE_URL=https://mock.supabase.test` でビルドしたもの）。
