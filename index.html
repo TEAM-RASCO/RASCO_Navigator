@@ -19,11 +19,13 @@
         var p = JSON.parse(localStorage.getItem('rasco.prefs.v1') || '{}');
         if (p.theme) document.documentElement.dataset.theme = p.theme;
         if (p.locale) { document.documentElement.lang = p.locale; document.documentElement.dir = p.locale === 'ar' ? 'rtl' : 'ltr'; }
+        if (p.forceDesktop && screen.width < 900) document.querySelector('meta[name="viewport"]').setAttribute('content', 'width=1200');
       } catch (e) {}
     </script>
   </head>
   <body>
-    <noscript>RASCO Navigator を表示するには JavaScript を有効にしてください。/ Please enable JavaScript to use RASCO Navigator.</noscript>
+    <noscript>RASCO Navigator を表示するには JavaScript を有効にしてください。/ Please enable JavaScript to use RASCO Navigator. — <a href="%BASE_URL%simple/">簡易版 / Simple version</a></noscript>
+    <script nomodule>location.replace('%BASE_URL%simple/');</script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

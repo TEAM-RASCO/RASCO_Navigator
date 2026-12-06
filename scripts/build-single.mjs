@@ -36,6 +36,7 @@ html = html.replace(/\s*<link rel="manifest"[^>]*>/, '');
 html = html.replace(/<link rel="icon"[^>]*>/, `<link rel="icon" type="image/png" href="${dataUri(path.join(root, 'public/icons/rasco-mark-192.png'))}" />`);
 html = html.replace(/\s*<link rel="apple-touch-icon"[^>]*>/, '');
 html = html.replace(/\s*<link rel="alternate"[^>]*>/, '');
+html = html.replace(/\s*<script nomodule>[^<]*<\/script>/, '').replace(/ — <a href="[^"]*simple\/">[^<]*<\/a>/, ''); // no simple page in the single file
 const assetScript = `<script>window.__RASCO_ASSETS=${JSON.stringify(assets)};</script>`;
 // the app bundle is embedded as a base64 data: module (avoids any HTML-parser interaction with the JS text)
 html = html.replace('</body>', () => `${assetScript}\n${scripts.map((b) => `<script type="module" src="data:text/javascript;base64,${b}"></script>`).join('\n')}\n</body>`);

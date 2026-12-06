@@ -19,6 +19,8 @@ import { SettingsPage } from '../pages/Settings';
 import { NotFoundPage } from '../pages/NotFound';
 import { SearchPage, useSearchShortcut } from '../pages/Search';
 import { ArchivePage, AuthorPage, AuthorsPage, CalendarPage, NetworkPage, UpdatesPage } from '../pages/Info';
+import { ClockPage, DiagnosticsPage, TranslationsPage } from '../pages/Tools';
+import { FirstRun, FIRST_RUN_KEY, MobileNav, OfflineBanner, PerfAutoCheck, useSwipeDrawer } from '../ui/Mobile';
 import { MiniPlayerHost } from '../ui/MediaPlayer';
 import { useTitle } from '../ui/common';
 import { supabaseConfigured } from '../services/supabase';
@@ -47,6 +49,9 @@ function Page({ route }: { route: Route }) {
     case 'network': return <NetworkPage />;
     case 'archive': return <ArchivePage />;
     case 'updates': return <UpdatesPage />;
+    case 'clock': return <ClockPage />;
+    case 'translations': return <TranslationsPage />;
+    case 'diagnostics': return <DiagnosticsPage />;
     case 'admin': return <Suspense fallback={<p className="loading">…</p>}>{supabaseConfigured ? <StaffConsole /> : <AdminPage />}</Suspense>;
     case 'adminGithub': return <Suspense fallback={<p className="loading">…</p>}><AdminPage /></Suspense>;
     case 'notFound': return <NotFoundPage />;
@@ -61,6 +66,8 @@ function Shell() {
   useEffect(() => { document.documentElement.dataset.route = route.name; }, [route.name]);
   const [drawer, setDrawer] = useState(false); // mobile drawer (independent of the persisted desktop sidebar state)
   const [startup, setStartup] = useState(() => shouldShowStartup(prefs.startup, sessionStore(), localStore()));
+  const [firstRun, setFirstRun] = useState(() => !localStore()?.getItem(FIRST_RUN_KEY));
+  useSwipeDrawer(drawer, setDrawer);
   const mainRef = useRef<HTMLElement>(null);
   const first = useRef(true);
   useTitle(null);
@@ -140,8 +147,12 @@ function Shell() {
           <Page route={route} />
         </main>
       </div>
+      <OfflineBanner />
       <StatusBar />
+      <MobileNav current={sectionOf(route)} onMenu={() => setDrawer((d) => !d)} menuOpen={drawer} />
       {startup && <Startup onDone={closeStartup} />}
+      {!startup && firstRun && <FirstRun onDone={() => setFirstRun(false)} />}
+      {!startup && <PerfAutoCheck />}
       {shift > 0 && <div key={shift} className="theme-shift" aria-hidden="true" onAnimationEnd={() => setShift(0)} />}
       {standby && (
         <div className="standby" role="dialog" aria-modal="true" aria-labelledby="standby-title">

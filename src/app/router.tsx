@@ -23,6 +23,9 @@ export type Route =
   | { name: 'network' }
   | { name: 'archive' }
   | { name: 'updates' }
+  | { name: 'clock' }
+  | { name: 'translations' }
+  | { name: 'diagnostics' }
   | { name: 'admin' }
   | { name: 'adminGithub' }
   | { name: 'notFound'; path: string };
@@ -42,7 +45,7 @@ export function matchRoute(pathname: string): Route {
       // /admin = staff console (or the GitHub editor when no account backend is configured); /admin/github = GitHub editor
       return !b ? { name: 'admin' } : b === 'github' ? { name: 'adminGithub' } : { name: 'notFound', path: p };
     case 'authors': return b ? (id ? { name: 'author', id } : { name: 'notFound', path: p }) : { name: 'authors' };
-    case 'search': case 'calendar': case 'network': case 'archive': case 'updates':
+    case 'search': case 'calendar': case 'network': case 'archive': case 'updates': case 'clock': case 'translations': case 'diagnostics':
     case 'downloads': case 'community': case 'about': case 'settings':
       return b ? { name: 'notFound', path: p } : { name: a };
     default: return { name: 'notFound', path: p };

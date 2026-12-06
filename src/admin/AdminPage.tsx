@@ -18,7 +18,7 @@ import { blocksToHtml, blocksToMarkdown, markdownToBlocks, NEWS_BLOCK_TYPES, slu
 import { GitHubClient, parseRepo, roleOfLogin, utf8ToBase64, type FileChange, type SaveResult } from './github';
 import { ApprovalCenter } from './ApprovalCenter';
 import { THEMES } from '../app/prefs';
-import { addHistory, localToInstant, zoneOptions, describeInstant } from './publishing';
+import { addHistory, htmlToParagraphs, paragraphsToHtml, localToInstant, zoneOptions, describeInstant } from './publishing';
 import { blobToBase64, toWebpVariants, MAX_UPLOAD_BYTES } from './images';
 
 interface Draft { catalog: Catalog; news: NewsFile; wiki: WikiFile }
@@ -258,6 +258,8 @@ function NewsEditor({ news, games, onChange, addPending, pending }: { news: News
             </div>
             <h3>本文（日本語）</h3>
             <BlockEditor label="本文" blocks={(a.blocks ?? []) as Block[]} onChange={(blocks) => update({ blocks })} types={NEWS_BLOCK_TYPES} onUpload={onUpload} />
+            <label className="field"><span>本文（英語・任意。人が書いた翻訳だけを入れてください。空行で段落を区切ります）</span>
+              <textarea rows={6} lang="en" value={htmlToParagraphs(a.bodyHtmlEn ?? '')} onChange={(e) => update({ bodyHtmlEn: paragraphsToHtml(e.target.value) || null })} /></label>
             <p className="row"><button type="button" className="btn" onClick={duplicate}>この記事を複製</button> <button type="button" className="btn btn-danger" onClick={remove}>この記事を削除</button></p>
           </section>
           <PreviewFrame><article className="article" lang="ja"><h2>{a.title.ja}</h2><time>{a.date}</time><div className="rich" dangerouslySetInnerHTML={{ __html: preview }} /></article></PreviewFrame>

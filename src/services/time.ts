@@ -39,18 +39,18 @@ export function isoInZone(t: number, zone: string): string {
  * Converts a local wall time ("YYYY-MM-DDTHH:mm") in an IANA zone to an instant. Detects daylight-saving gaps
  * (time does not exist → error) and overlaps (time happens twice → earlier one chosen, with a note).
  */
-export function localToInstant(local: string, zone: string): { iso: string; t: number; note?: string } | { error: string } {
+export function localToInstant(local: string, zone: string): { iso: string; t: number; note?: string; overlap?: boolean } | { error: string; code: 'format' | 'zone' | 'gap' } {
   const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(local);
-  if (!m) return { error: '日時の形式が正しくありません。' };
-  if (!isValidZone(zone)) return { error: `タイムゾーン「${zone}」が見つかりません。` };
+  if (!m) return { error: '日時の形式が正しくありません。', code: 'format' };
+  if (!isValidZone(zone)) return { error: `タイムゾーン「${zone}」が見つかりません。`, code: 'zone' };
   const [y, mo, d, h, mi] = m.slice(1).map(Number);
   const guess = Date.UTC(y, mo - 1, d, h, mi);
   const offs = new Set([offsetMinutes(guess - 86400000, zone), offsetMinutes(guess, zone), offsetMinutes(guess + 86400000, zone)]);
   const hits = [...offs].map((o) => guess - o * 60000).filter((t) => { const w = wallClock(t, zone); return w.y === y && w.mo === mo && w.d === d && w.h === h && w.mi === mi; }).sort((a, b) => a - b);
   const uniq = [...new Set(hits)];
-  if (!uniq.length) return { error: 'この時刻は夏時間の切り替えで存在しません（時計が進む時間帯）。別の時刻を選んでください。' };
+  if (!uniq.length) return { error: 'この時刻は夏時間の切り替えで存在しません（時計が進む時間帯）。別の時刻を選んでください。', code: 'gap' };
   const t = uniq[0];
-  return { iso: isoInZone(t, zone), t, note: uniq.length > 1 ? '夏時間の終了でこの時刻は2回あります。早い方（夏時間側）を採用しました。' : undefined };
+  return { iso: isoInZone(t, zone), t, note: uniq.length > 1 ? '夏時間の終了でこの時刻は2回あります。早い方（夏時間側）を採用しました。' : undefined, overlap: uniq.length > 1 || undefined };
 }
 
 /** "2026-12-24 18:00 Asia/Tokyo (UTC+09:00) = 2026-12-24 09:00 UTC" */

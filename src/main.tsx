@@ -22,6 +22,12 @@ if ('serviceWorker' in navigator && import.meta.env.PROD && import.meta.env.VITE
         const w = reg.installing;
         w?.addEventListener('statechange', () => { if (w.state === 'installed') announce(w); });
       });
+      // Q216/Q226: look for a new version on reconnect and every hour; it is applied only after the user agrees
+      window.addEventListener('online', () => { void reg.update().catch(() => {}); });
+      window.setInterval(() => { if (navigator.onLine) void reg.update().catch(() => {}); }, 3_600_000);
+      // Q223: tell the worker the user's media cache limit
+      const lim = Number(localStorage.getItem('rasco.cache.mediaMax'));
+      if (lim > 0) navigator.serviceWorker.ready.then((r) => r.active?.postMessage({ type: 'SET_LIMITS', media: lim })).catch(() => {});
     }).catch(() => { /* SW unsupported or blocked: site still works online */ });
     // reload only when an existing controller is replaced (user accepted an update), never on the first install
     const hadController = !!navigator.serviceWorker.controller;

@@ -4,6 +4,8 @@ import { usePrefs } from '../app/prefs';
 import { Link } from '../app/router';
 import { newsSorted } from '../content';
 import { formatDate, type MessageKey } from '../i18n';
+import { describeInstant } from '../services/time';
+import { mediaUrls, removeArticle, saveArticle, savedIds } from '../services/offline';
 import { NEWS_CATEGORIES, relatedArticles, type NewsArticle, type NewsCategory } from '../content/schema';
 import { AuthorName } from './Info';
 import { withBase, SINGLE } from '../config/build';
@@ -87,26 +89,62 @@ function ShareUrl() {
   return <button type="button" className="btn-mini" onClick={async () => { try { await navigator.clipboard.writeText(location.href); setDone(true); } catch { /* clipboard blocked */ } }}>{done ? t('news.shared') : t('news.share')}</button>;
 }
 
+const localZone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch { return 'UTC'; } };
+
+/** Q242: scheduled publication time in the reader's local time and UTC */
+function PublishedAt({ iso }: { iso: string }) {
+  const { t } = usePrefs();
+  return <p className="muted small">{t('news.publishedAt')}: <span dir="ltr">{describeInstant(iso, localZone())}</span></p>;
+}
+
+/** Q250: with data saver on, images load only when asked */
+function SaverImage({ src, alt, width, height, className }: { src: string; alt: string; width: number; height: number; className?: string }) {
+  const { t, prefs } = usePrefs();
+  const [show, setShow] = useState(!prefs.dataSaver);
+  if (!show) return <button type="button" className="btn saver-placeholder" onClick={() => setShow(true)} style={{ aspectRatio: `${width} / ${height}` }}>{t('saver.loadImage')}</button>;
+  return <img className={className} src={src} alt={alt} width={width} height={height} loading="lazy" />;
+}
+
+function SaveOffline({ a, html }: { a: NewsArticle; html: string }) {
+  const { t } = usePrefs();
+  const [saved, setSaved] = useState(() => savedIds().includes(a.id));
+  const [busy, setBusy] = useState(false);
+  if (SINGLE || !('caches' in window)) return null;
+  return <button type="button" className="btn-mini" disabled={busy} aria-pressed={saved} onClick={async () => {
+    setBusy(true);
+    if (saved) { await removeArticle(a.id); setSaved(false); } else setSaved(await saveArticle(a.id, mediaUrls(html, a.image?.src && withBase(a.image.src), location.origin)));
+    setBusy(false);
+  }}>{saved ? t('offline.saved') : t('offline.save')}</button>;
+}
+
 export function ArticlePage({ id }: { id: string }) {
   const { t, prefs } = usePrefs();
   const a = newsSorted().find((x) => x.id === id);
   const remote = usePublished('news');
   const cms = !a ? remote.set?.items.find((i) => i.slug === id) : undefined;
   useTitle(a ? a.title.ja : cms ? null : t('news.notFound'));
-  const html = useMemo(() => (a ? sanitizeHtml(a.bodyHtml).replace(/(\s(?:src|href|poster))="\/(?!\/)/g, `$1="${BASE}`) : ''), [a]);
+  const [lang, setLang] = useState<'ja' | 'en'>(() => (prefs.locale !== 'ja' && a?.bodyHtmlEn ? 'en' : 'ja'));
+  const body = a ? (lang === 'en' && a.bodyHtmlEn ? a.bodyHtmlEn : a.bodyHtml) : '';
+  const html = useMemo(() => (body ? sanitizeHtml(body).replace(/(\s(?:src|href|poster))="\/(?!\/)/g, `$1="${BASE}`) : ''), [body]);
   if (!a && cms) return <PublishedArticle item={cms} back="/news" backLabel={t('news.back')} />;
   if (!a && remote.loading) return <p className="page muted" role="status">{t('content.loading')}</p>;
   if (!a) return <NotFoundPage message={t('news.notFound')} />;
   return (
-    <article className="page article" lang="ja">
+    <article className="page article" lang={lang}>
       <p className="crumb"><Link to="/news">← {t('news.back')}</Link></p>
       <header className="page-header">
         <LText as="h2" value={a.title} />
-        <time dateTime={a.date}>{formatDate(prefs.locale, a.date)}</time> <NewsMeta a={a} /> <ShareUrl />
+        <time dateTime={a.date}>{formatDate(prefs.locale, a.date)}</time> <NewsMeta a={a} /> <ShareUrl /> <SaveOffline a={a} html={html} />
+        {a.publishAt && <PublishedAt iso={a.publishAt} />}
         {!!a.authorIds?.length && <p className="byline muted small">{t('content.by')}: {a.authorIds.map((id, i) => <span key={id}>{i ? '、' : ''}<AuthorName id={id} /></span>)}</p>}
       </header>
-      {prefs.locale !== 'ja' && <Notice>{t('news.translationHint')}</Notice>}
-      {a.image && <img className="article-img" src={a.image.src} alt={a.image.alt.ja} width={a.image.width} height={a.image.height} loading="lazy" />}
+      {a.bodyHtmlEn ? (
+        <div className="seg" role="group" aria-label={t('news.articleLang')}>
+          <button type="button" className="btn-mini" aria-pressed={lang === 'ja'} onClick={() => setLang('ja')} lang="ja">日本語（原文）</button>
+          <button type="button" className="btn-mini" aria-pressed={lang === 'en'} onClick={() => setLang('en')} lang="en">English</button>
+        </div>
+      ) : prefs.locale !== 'ja' && <Notice>{t('news.untranslated')} {t('news.translationHint')}</Notice>}
+      {a.image && <SaverImage className="article-img" src={a.image.src} alt={lang === 'en' && a.image.alt.en ? a.image.alt.en : a.image.alt.ja} width={a.image.width} height={a.image.height} />}
       <div className="rich" dangerouslySetInnerHTML={{ __html: html }} />
       {!!a.attachments?.length && (
         <section>

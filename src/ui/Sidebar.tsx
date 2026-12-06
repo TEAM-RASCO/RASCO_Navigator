@@ -26,6 +26,9 @@ export const NAV_INFO: Array<{ id: string; to: string; icon: IconName; label: Me
   { id: 'authors', to: '/authors', icon: 'community', label: 'nav.authors' },
   { id: 'archive', to: '/archive', icon: 'wiki', label: 'nav.archive' },
   { id: 'updates', to: '/updates', icon: 'news', label: 'nav.updates' },
+  { id: 'clock', to: '/clock', icon: 'globe', label: 'nav.clock' },
+  { id: 'translations', to: '/translations', icon: 'globe', label: 'nav.translations' },
+  { id: 'diagnostics', to: '/diagnostics', icon: 'settings', label: 'nav.diagnostics' },
 ];
 
 export function Sidebar({ current, drawerOpen, onClose }: { current: string; drawerOpen: boolean; onClose: () => void }) {

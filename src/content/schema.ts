@@ -51,6 +51,8 @@ export interface NewsArticle {
   title: LocalText;
   /** sanitized at render time (src/services/sanitize.ts); Japanese master */
   bodyHtml: string;
+  /** Q231: optional human-written English body; when missing, the Japanese original is shown with a notice (Q230) */
+  bodyHtmlEn?: string | null;
   image?: { src: string; alt: LocalText; width: number; height: number } | null;
   attachments?: { label: string; href: string }[];
   gameIds?: string[];
@@ -171,6 +173,7 @@ export function validateNews(n: unknown, gameIds: Set<string>, authorIds?: Set<s
     if (!ISO_DATE.test(a.date)) e.push(`${p}: date must be YYYY-MM-DD`);
     if (!isText(a.title)) e.push(`${p}: title.ja required`);
     if (typeof a.bodyHtml !== 'string' || !a.bodyHtml.trim()) e.push(`${p}: bodyHtml required`);
+    if (a.bodyHtmlEn != null && typeof a.bodyHtmlEn !== 'string') e.push(`${p}: bodyHtmlEn must be a string`);
     for (const at of a.attachments ?? []) if (!isSafeUrl(at.href)) e.push(`${p}: unsafe attachment link`);
     if (a.image && !isSafeUrl(a.image.src)) e.push(`${p}: unsafe image src`);
     for (const g of a.gameIds ?? []) if (!gameIds.has(g)) e.push(`${p}: unknown game ${g}`);

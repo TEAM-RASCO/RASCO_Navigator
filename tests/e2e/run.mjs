@@ -22,11 +22,11 @@ async function newPage({ width = 1280, height = 800, prefs = null, startup = fal
   page.errors = [];
   page.on('console', (m) => { if (m.type() === 'error') page.errors.push(m.text()); });
   page.on('pageerror', (e) => page.errors.push(String(e)));
-  await page.addInitScript(([p, s]) => { if (!s && !sessionStorage.getItem('e2e.init')) sessionStorage.setItem('rasco.startup.session', '1'); sessionStorage.setItem('e2e.init', '1'); if (p && !localStorage.getItem('rasco.prefs.v1')) localStorage.setItem('rasco.prefs.v1', p); }, [prefs ? JSON.stringify(prefs) : null, startup]);
+  await page.addInitScript(([p, s]) => { if (!s && !sessionStorage.getItem('e2e.init')) sessionStorage.setItem('rasco.startup.session', '1'); sessionStorage.setItem('e2e.init', '1'); localStorage.setItem('rasco.firstrun.done', '1'); if (p && !localStorage.getItem('rasco.prefs.v1')) localStorage.setItem('rasco.prefs.v1', p); }, [prefs ? JSON.stringify(prefs) : null, startup]);
   return { ctx, page };
 }
 
-const ROUTES = ['/', '/games', '/games/mode-city-rp', '/games/mode-city-wars', '/games/almaz-online', '/news', '/wiki', '/downloads', '/community', '/about', '/settings', '/admin', '/no-such-page'];
+const ROUTES = ['/', '/games', '/games/mode-city-rp', '/games/mode-city-wars', '/games/almaz-online', '/news', '/wiki', '/downloads', '/community', '/about', '/settings', '/search', '/calendar', '/network', '/authors', '/archive', '/updates', '/clock', '/translations', '/diagnostics', '/admin', '/no-such-page'];
 const WIDTHS = [360, 390, 768, 1280, 1920];
 
 await check('all routes render via deep link, have one h1, no console errors', async () => {
@@ -79,7 +79,7 @@ await check('every internal link resolves (no dead links) and every button has a
     for (const n of await page.$$eval('button', (bs) => bs.filter((b) => !(b.getAttribute('aria-label') || b.textContent.trim())).map((b) => b.outerHTML.slice(0, 80)))) unnamed.push(`${r}: ${n}`);
   }
   for (const h of seen) {
-    if (/\.(zip|png|jpg|webp)$/.test(h)) { const s = (await page.request.get(base + h)).status(); if (s !== 200) dead.push(`${h} ${s}`); continue; }
+    if (/\.(zip|png|jpg|webp|xml)$/.test(h)) { const s = (await page.request.get(base + h)).status(); if (s !== 200) dead.push(`${h} ${s}`); continue; }
     await page.goto(base + h); await page.waitForSelector('main h1');
     if (await page.locator('.notfound').count()) dead.push(h);
   }
@@ -92,7 +92,7 @@ await check('MODE CITY RP: zero images, explicit no-media text, no Play link, da
   await page.goto(base + '/games/mode-city-rp'); await page.waitForSelector('main h1');
   const imgs = await page.locator('main img').count();
   const text = await page.locator('main').innerText();
-  const play = await page.locator('main a', { hasText: /^プレイ/ }).count();
+  const play = await page.locator('main a:not([href^="#"])', { hasText: /^プレイ/ }).count(); // in-page section links ("プレイ" = gameplay section) are not play links
   assert(imgs === 0, `RP page has ${imgs} images`);
   assert(text.includes('ゲーム画面は未公開 / Gameplay media not yet available'), 'no-media text missing');
   assert(text.includes('未定'), 'release should be 未定');
@@ -142,12 +142,12 @@ await check('four themes apply and persist across reload', async () => {
   await ctx.close();
 });
 
-await check('six UI languages switch, persist; Arabic is RTL with mirrored layout', async () => {
+await check('15 UI languages switch (flag + name picker), persist; Arabic is RTL with mirrored layout', async () => {
   const { ctx, page } = await newPage();
   const out = {};
-  for (const l of ['en', 'ru', 'ko', 'fr', 'ar', 'ja']) {
+  for (const l of ['en', 'bn', 'es', 'fr', 'de', 'pt', 'ru', 'ar', 'hi', 'ko', 'zh-Hans', 'zh-Hant', 'id', 'am', 'ja']) {
     await page.goto(base + '/settings'); await page.waitForSelector('main h1');
-    await page.selectOption('.field select', l);
+    await page.check(`input[name="lang"][value="${l}"]`);
     await page.reload(); await page.waitForSelector('main h1');
     const s = await page.evaluate((P) => ({ lang: document.documentElement.lang, dir: document.documentElement.dir, nav: document.querySelector(`#sidebar a[href="${P}/games"]`).textContent.trim(), sideX: Math.round(document.querySelector('#sidebar').getBoundingClientRect().left) }), P);
     assert(s.lang === l, `lang ${s.lang}`);
@@ -169,7 +169,8 @@ await check('startup: shown on a new visit, skippable, not repeated within the s
   const { ctx, page } = await newPage({ startup: true });
   await page.goto(base + '/'); await page.waitForSelector('.startup');
   const greet = await page.locator('.startup-greet').innerText();
-  await page.click('.startup-skip'); await page.waitForSelector('.startup', { state: 'detached' });
+  // REV.02: no visible skip button; a screen-reader skip button and Esc remain
+  await page.locator('.startup button.sr-only').evaluate((b) => b.click()); await page.waitForSelector('.startup', { state: 'detached' });
   await page.reload(); await page.waitForSelector('main h1'); await page.waitForTimeout(300);
   assert(await page.locator('.startup').count() === 0, 'repeated within session');
   await ctx.close();
@@ -318,6 +319,9 @@ await check('admin mode: hidden from nav, noindex, block editing with live previ
   if (shots) await page.screenshot({ path: `${shots}/admin-news.png`, fullPage: true });
   // save
   await page.getByRole('tab', { name: /保存して送信/ }).click();
+  // PHASE 05: the button stays disabled until the Level-0 (public) confirmation is checked
+  assert(await page.getByRole('button', { name: /保存して送信（プルリクエストを作成）/ }).isDisabled(), 'save allowed without Level-0 confirmation');
+  await page.getByLabel(/機密レベル0/).check();
   await page.getByRole('button', { name: /保存して送信（プルリクエストを作成）/ }).click();
   await page.getByRole('link', { name: /pull\/1|プルリクエスト/ }).first().waitFor();
   const tree = gh.find((c) => c.u.endsWith('/git/trees')).body.tree.map((t) => t.path);

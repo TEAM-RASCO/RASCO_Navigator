@@ -48,6 +48,8 @@ function Gallery({ game }: { game: Game }) {
   }, [show, open, items.length]);
   useEffect(() => { if (open === null) { setShow(false); setZoom(false); } }, [open]);
   const cur = open === null ? null : items[open];
+  const [load, setLoad] = useState(!prefs.dataSaver); // Q250: gallery images load on request in data saver mode
+  if (!load) return <p><button type="button" className="btn" onClick={() => setLoad(true)}>{t('saver.loadGallery').replace('{n}', String(items.length))}</button></p>;
   return (
     <>
       <ul className="gallery">

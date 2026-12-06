@@ -104,6 +104,27 @@ export function importPrefs(text: string, langs?: readonly string[]): Prefs | nu
   } catch { return null; }
 }
 
+/** Q259 settings categories for per-category reset (and the control panel sections, Q258) */
+export const PREF_CATEGORIES = {
+  appearance: ['theme', 'cursor', 'bgAnim', 'toolbar', 'sidebarWidth', 'sidebarOpen', 'background'],
+  sound: ['sound', 'volume', 'sfxVolume', 'mediaVolume', 'haptics'],
+  language: ['locale', 'clocks', 'clockMs'],
+  accessibility: ['motion', 'fontLarge'],
+  performance: ['perf', 'dataSaver', 'forceDesktop'],
+  startup: ['startup'],
+} as const satisfies Record<string, readonly (keyof Prefs)[]>;
+export type PrefCategory = keyof typeof PREF_CATEGORIES;
+
+export function resetCategory(p: Prefs, cat: PrefCategory, langs?: readonly string[]): Prefs {
+  const d = defaultPrefs(langs) as unknown as Record<string, unknown>;
+  const out = { ...p } as unknown as Record<string, unknown>;
+  for (const k of PREF_CATEGORIES[cat]) out[k] = d[k];
+  return out as unknown as Prefs;
+}
+
+/** Q257: one saved preset slot on this device */
+export const PRESET_KEY = 'rasco.prefs.preset';
+
 /** Startup screen policy: 'every' = each new visit (browser session), 'daily' = first visit of the local day. */
 export function shouldShowStartup(mode: StartupMode, session: Pick<Storage, 'getItem'> | null, local: Pick<Storage, 'getItem'> | null, now = new Date()): boolean {
   if (mode === 'never') return false;
@@ -149,6 +170,9 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     el.dataset.bganim = prefs.bgAnim && !reducedMotion ? 'on' : 'off';
     el.dataset.toolbar = prefs.toolbar;
     el.dataset.layout = prefs.forceDesktop ? 'desktop' : 'auto';
+    // Q209: desktop layout on a phone = a desktop-width viewport (the browser zooms out); off restores device width
+    const vp = document.querySelector('meta[name="viewport"]');
+    if (vp) vp.setAttribute('content', prefs.forceDesktop && window.screen.width < 900 ? 'width=1200' : 'width=device-width, initial-scale=1, viewport-fit=cover');
     el.dataset.bg = String(prefs.background);
     el.style.setProperty('--sidebar-w', `${prefs.sidebarWidth}px`);
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(el).getPropertyValue('--theme-color').trim() || '#1d4f9c');

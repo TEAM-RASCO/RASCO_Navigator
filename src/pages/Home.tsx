@@ -17,7 +17,7 @@ function HomePanel({ id, title, children, layout, index, count }: { id: string; 
   const { t } = usePrefs();
   const collapsed = layout.state.collapsed.includes(id);
   return (
-    <section className="panel" aria-labelledby={`hp-${id}`} data-collapsed={collapsed ? '1' : '0'} data-size={layout.state.wide.includes(id) ? 'wide' : 'normal'}>
+    <section className={`panel ${id.startsWith("feat-") ? "panel-featured" : `panel-${id}`}`} aria-labelledby={`hp-${id}`} data-collapsed={collapsed ? '1' : '0'} data-size={layout.state.wide.includes(id) ? 'wide' : 'normal'}>
       <div className="panel-title">
         <h2 id={`hp-${id}`}>{title}</h2>
         <span className="panel-tools">

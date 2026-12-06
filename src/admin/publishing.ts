@@ -15,3 +15,13 @@ export function addHistory(news: NewsFile, editedIds: string[], summary: string,
     }),
   };
 }
+
+const esc = (x: string) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+/** Q231: plain paragraphs (blank-line separated) → escaped <p> HTML for the optional English body */
+export function paragraphsToHtml(text: string): string {
+  return text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean).map((p) => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
+}
+/** inverse of paragraphsToHtml (for editing) */
+export function htmlToParagraphs(html: string): string {
+  return html.split(/<\/p>/).map((p) => p.replace(/<br\s*\/?>/g, '\n').replace(/<[^>]*>/g, '').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').trim()).filter(Boolean).join('\n\n');
+}
