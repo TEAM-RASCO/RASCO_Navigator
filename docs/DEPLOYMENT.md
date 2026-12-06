@@ -22,10 +22,11 @@
 - ロールバック：ホスティングの「以前のデプロイに戻す」、または main で `git revert` してマージ。
 - Service Worker はビルドごとにキャッシュ名が変わり、古いキャッシュは自動削除。利用者には「新しいバージョンがあります → 更新する」が表示されます。
 
-## ドメイン（rascoalmaz.online・未確認）
-1. 登録状況と所有者を確認（未確認）。
-2. ホスティング側でカスタムドメインを追加し、指示された DNS レコード（CNAME など）を設定。HTTPS を有効化。
-3. 確定したら `.env` に `VITE_SITE_ORIGIN=https://rascoalmaz.online` を設定（canonical 等に使用）。
+## ドメイン（teamrasco.website）
+オーナーから共有されたドメインは `teamrasco.website`（取得先: star8）です。DNS・HTTPS の状態は公開前にオーナーが確認してください。
+1. GitHub の Settings → Pages → Custom domain に `teamrasco.website` を入力し、DNS の確認後に「Enforce HTTPS」を有効化。
+2. DNS（取得先の管理画面）: apex に GitHub Pages の A/AAAA レコード、`www` に `team-rasco.github.io` の CNAME。メール用の MX/TXT は消さない。
+3. リポジトリ Variables: `SITE_BASE=/`、`SITE_ORIGIN=https://teamrasco.website` を設定して pages ワークフローを再実行。
 
 ## 環境変数
 `.env.example` を参照。すべて任意。未設定なら該当機能は「準備中」と表示されます。

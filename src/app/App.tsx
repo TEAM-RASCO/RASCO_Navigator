@@ -16,9 +16,11 @@ import { AboutPage } from '../pages/About';
 import { SettingsPage } from '../pages/Settings';
 import { NotFoundPage } from '../pages/NotFound';
 import { useTitle } from '../ui/common';
+import { supabaseConfigured } from '../services/supabase';
 
 // Admin mode is not part of the public navigation and is loaded only when /admin is opened.
 const AdminPage = lazy(() => import('../admin/AdminPage').then((m) => ({ default: m.AdminPage })));
+const StaffConsole = lazy(() => import('../staff/StaffConsole').then((m) => ({ default: m.StaffConsole })));
 
 function Page({ route }: { route: Route }) {
   switch (route.name) {
@@ -33,7 +35,8 @@ function Page({ route }: { route: Route }) {
     case 'community': return <CommunityPage />;
     case 'about': return <AboutPage />;
     case 'settings': return <SettingsPage />;
-    case 'admin': return <Suspense fallback={<p className="loading">…</p>}><AdminPage /></Suspense>;
+    case 'admin': return <Suspense fallback={<p className="loading">…</p>}>{supabaseConfigured ? <StaffConsole /> : <AdminPage />}</Suspense>;
+    case 'adminGithub': return <Suspense fallback={<p className="loading">…</p>}><AdminPage /></Suspense>;
     case 'notFound': return <NotFoundPage />;
   }
 }

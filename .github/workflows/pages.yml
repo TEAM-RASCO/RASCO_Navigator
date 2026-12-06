@@ -36,6 +36,12 @@ jobs:
           VITE_CONTACT_FORM_URL: ${{ vars.CONTACT_FORM_URL }}
           VITE_FEEDBACK_FORM_URL: ${{ vars.FEEDBACK_FORM_URL }}
           VITE_VOTE_API_BASE: ${{ vars.VOTE_API_BASE }}
+          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          VITE_DISCORD_TEAM: ${{ vars.DISCORD_TEAM }}
+          VITE_DISCORD_ALMAZ: ${{ vars.DISCORD_ALMAZ }}
+          VITE_DISCORD_WARS: ${{ vars.DISCORD_WARS }}
+          VITE_DISCORD_RP: ${{ vars.DISCORD_RP }}
       - run: npm run scan
       - uses: actions/upload-pages-artifact@v5
         with:

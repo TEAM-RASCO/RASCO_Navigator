@@ -225,7 +225,11 @@ await check('community/contact and votes show truthful unconfigured states (no f
   const { ctx, page } = await newPage();
   await page.goto(base + '/community'); await page.waitForSelector('main h1');
   assert(await page.locator('main a[href^="http"], main a[href^="mailto"]').count() === 0, 'external contact link present');
-  assert(await page.locator('[data-unset="true"]').count() === 4, 'unset states missing');
+  // 4 contact rows + Discord for each of the 3 games
+  assert(await page.locator('[data-unset="true"]').count() === 7, 'unset states missing');
+  // on-site forms are not offered without a backend; nothing pretends to send
+  assert(await page.locator('main form').count() === 0, 'form shown without backend');
+  assert(await page.locator('main .notice-warn').count() >= 2, 'form unavailable notice missing');
   await page.goto(base + '/games/mode-city-wars'); await page.waitForSelector('main h1');
   assert(await page.locator('.vote button:disabled').count() === 2, 'vote buttons should be disabled');
   assert(await page.locator('.vote-count').count() === 0, 'vote counts shown without backend');

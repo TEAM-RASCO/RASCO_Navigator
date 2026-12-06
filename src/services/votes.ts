@@ -4,7 +4,7 @@
 
 export type VoteChoice = 'normal' | 'strong';
 export interface VoteSummary { normal: number; strong: number; mine: VoteChoice | null }
-export type VoteResult = { ok: true; summary: VoteSummary } | { ok: false; reason: 'unavailable' | 'error' };
+export type VoteResult = { ok: true; summary: VoteSummary } | { ok: false; reason: 'unavailable' | 'offline' | 'error' };
 
 export interface VoteAdapter {
   readonly available: boolean;
@@ -46,6 +46,44 @@ export class HttpVoteAdapter implements VoteAdapter {
   set(id: string, choice: VoteChoice | null) { return this.call({ url: this.url(id), method: 'PUT', body: JSON.stringify({ choice }) }); }
 }
 
-export function createVoteAdapter(apiBase: string | null): VoteAdapter {
+/** Minimal slice of the Supabase client used here (keeps the adapter testable without the SDK). */
+export interface VoteClient {
+  auth: {
+    getSession(): Promise<{ data: { session: unknown | null } }>;
+    signInAnonymously(): Promise<{ error: { code?: string; message?: string } | null }>;
+  };
+  rpc(fn: string, args: Record<string, unknown>): PromiseLike<{ data: unknown; error: { code?: string; message?: string } | null }>;
+}
+
+/**
+ * Supabase-backed votes. Counts come from the get_interest_summary RPC (aggregates + the caller's own choice only).
+ * Voting signs the visitor in with an anonymous Supabase identity on first use. One vote per game per identity is
+ * enforced by the database (primary key game_id + voter_id). An anonymous identity is not a unique person.
+ */
+export class SupabaseVoteAdapter implements VoteAdapter {
+  readonly available = true;
+  constructor(private client: () => Promise<VoteClient>, private offline: () => boolean = () => false) {}
+  private async run(fn: string, args: Record<string, unknown>, needIdentity: boolean): Promise<VoteResult> {
+    if (this.offline()) return { ok: false, reason: 'offline' };
+    try {
+      const c = await this.client();
+      if (needIdentity) {
+        const { data } = await c.auth.getSession();
+        if (!data.session) {
+          const { error } = await c.auth.signInAnonymously();
+          if (error) return { ok: false, reason: /anonymous|disabled|not.?enabled/i.test(`${error.code} ${error.message}`) ? 'unavailable' : 'error' };
+        }
+      }
+      const { data, error } = await c.rpc(fn, args);
+      if (error) return { ok: false, reason: 'error' };
+      return isSummary(data) ? { ok: true, summary: data } : { ok: false, reason: 'error' };
+    } catch { return { ok: false, reason: this.offline() ? 'offline' : 'error' }; }
+  }
+  get(id: string) { return this.run('get_interest_summary', { p_game_id: id }, false); }
+  set(id: string, choice: VoteChoice | null) { return this.run('set_interest_vote', { p_game_id: id, p_choice: choice }, true); }
+}
+
+export function createVoteAdapter(apiBase: string | null, supabase?: (() => Promise<VoteClient>) | null, offline?: () => boolean): VoteAdapter {
+  if (supabase) return new SupabaseVoteAdapter(supabase, offline);
   return apiBase ? new HttpVoteAdapter(apiBase) : new UnconfiguredVoteAdapter();
 }
