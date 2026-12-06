@@ -1,10 +1,16 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { detectLocale, isLocale, RTL_LOCALES, translate, type Locale, type MessageKey } from '../i18n';
 
-export const THEMES = ['navigator-blue', 'emerald', 'professional', 'almaz-heritage'] as const;
+// REV.01–03: five themes. Stored ids are kept for compatibility (emerald = Navigator Emerald, professional = RASCO
+// Professional, almaz-heritage = ALMAZ Edition); argent-crimson is the fifth theme (Q29/Q32/Q97).
+export const THEMES = ['navigator-blue', 'emerald', 'professional', 'almaz-heritage', 'argent-crimson'] as const;
 export type Theme = (typeof THEMES)[number];
 export type StartupMode = 'every' | 'daily' | 'never';
 export type MotionPref = 'system' | 'reduce' | 'full';
+/** REV.06 Q245: Lite (static, silent, standard cursor) / Standard / Ultra */
+export const PERF_MODES = ['lite', 'standard', 'ultra'] as const;
+export type PerfMode = (typeof PERF_MODES)[number];
+export type ToolbarMode = 'fixed' | 'collapsed';
 
 export interface Prefs {
   theme: Theme;
@@ -15,13 +21,39 @@ export interface Prefs {
   fontLarge: boolean;
   startup: StartupMode;
   sidebarOpen: boolean;
+  /** Q245–247; null = not decided yet (a short benchmark proposes one on first visit) */
+  perf: PerfMode | null;
+  /** Q90: master (volume) + effects + media (BGM channel re-read as media, 08 §7) */
+  sfxVolume: number;
+  mediaVolume: number;
+  /** Q39 site-only custom cursor with left/right glow (off in Lite) */
+  cursor: boolean;
+  /** Q38 theme background animation */
+  bgAnim: boolean;
+  /** Q42 toolbar fixed or collapsed */
+  toolbar: ToolbarMode;
+  /** Q43 sidebar width (px) */
+  sidebarWidth: number;
+  /** Q240 additional clocks (IANA zone ids) and Q241 millisecond display */
+  clocks: string[];
+  clockMs: boolean;
+  /** Q250 data saver: images/videos load only on request */
+  dataSaver: boolean;
+  /** Q206 optional vibration on supported devices */
+  haptics: boolean;
+  /** Q209 use the desktop layout on a phone */
+  forceDesktop: boolean;
 }
 
 export const PREFS_KEY = 'rasco.prefs.v1';
 export const LAST_STARTUP_KEY = 'rasco.startup.last';
 
 export function defaultPrefs(langs?: readonly string[]): Prefs {
-  return { theme: 'navigator-blue', locale: detectLocale(langs), sound: false, volume: 0.5, motion: 'system', fontLarge: false, startup: 'every', sidebarOpen: true };
+  return {
+    theme: 'navigator-blue', locale: detectLocale(langs), sound: false, volume: 0.5, motion: 'system', fontLarge: false, startup: 'every', sidebarOpen: true,
+    perf: null, sfxVolume: 0.8, mediaVolume: 0.8, cursor: true, bgAnim: true, toolbar: 'fixed', sidebarWidth: 232, clocks: [], clockMs: false,
+    dataSaver: false, haptics: false, forceDesktop: false,
+  };
 }
 
 /** Reads stored preferences, dropping anything invalid (old versions, hand edits). */
@@ -38,7 +70,34 @@ export function loadPrefs(storage: Pick<Storage, 'getItem'> | null, langs?: read
     fontLarge: typeof raw.fontLarge === 'boolean' ? raw.fontLarge : d.fontLarge,
     startup: raw.startup === 'daily' || raw.startup === 'never' || raw.startup === 'every' ? raw.startup : d.startup,
     sidebarOpen: typeof raw.sidebarOpen === 'boolean' ? raw.sidebarOpen : d.sidebarOpen,
+    perf: (PERF_MODES as readonly string[]).includes(raw.perf as string) ? (raw.perf as PerfMode) : d.perf,
+    sfxVolume: unit(raw.sfxVolume, d.sfxVolume),
+    mediaVolume: unit(raw.mediaVolume, d.mediaVolume),
+    cursor: bool(raw.cursor, d.cursor),
+    bgAnim: bool(raw.bgAnim, d.bgAnim),
+    toolbar: raw.toolbar === 'collapsed' || raw.toolbar === 'fixed' ? raw.toolbar : d.toolbar,
+    sidebarWidth: typeof raw.sidebarWidth === 'number' && raw.sidebarWidth >= 180 && raw.sidebarWidth <= 360 ? Math.round(raw.sidebarWidth) : d.sidebarWidth,
+    clocks: Array.isArray(raw.clocks) ? (raw.clocks as unknown[]).filter((z): z is string => typeof z === 'string' && /^[A-Za-z_]+(\/[A-Za-z0-9_+-]+){0,2}$|^UTC$/.test(z)).slice(0, 12) : d.clocks,
+    clockMs: bool(raw.clockMs, d.clockMs),
+    dataSaver: bool(raw.dataSaver, d.dataSaver),
+    haptics: bool(raw.haptics, d.haptics),
+    forceDesktop: bool(raw.forceDesktop, d.forceDesktop),
   };
+}
+const bool = (v: unknown, d: boolean) => (typeof v === 'boolean' ? v : d);
+const unit = (v: unknown, d: number) => (typeof v === 'number' && v >= 0 && v <= 1 ? v : d);
+
+/** Q256 settings export: a plain JSON document (no secrets are ever part of the preferences). */
+export function exportPrefs(p: Prefs): string {
+  return JSON.stringify({ format: 'rasco-navigator-settings', version: 1, exportedAt: new Date().toISOString(), prefs: p }, null, 2);
+}
+/** Q256 settings import: validated through loadPrefs, unknown or invalid values are dropped. */
+export function importPrefs(text: string, langs?: readonly string[]): Prefs | null {
+  try {
+    const doc = JSON.parse(text) as { format?: string; prefs?: unknown };
+    if (doc?.format !== 'rasco-navigator-settings' || typeof doc.prefs !== 'object' || !doc.prefs) return null;
+    return loadPrefs({ getItem: () => JSON.stringify(doc.prefs) }, langs);
+  } catch { return null; }
 }
 
 /** Startup screen policy: 'every' = each new visit (browser session), 'daily' = first visit of the local day. */
@@ -72,7 +131,8 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     return () => mq.removeEventListener('change', on);
   }, []);
 
-  const reducedMotion = prefs.motion === 'reduce' || (prefs.motion === 'system' && systemReduce);
+  const lite = prefs.perf === 'lite';
+  const reducedMotion = lite || prefs.motion === 'reduce' || (prefs.motion === 'system' && systemReduce);
 
   useEffect(() => {
     const el = document.documentElement;
@@ -81,6 +141,12 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     el.dir = RTL_LOCALES.has(prefs.locale) ? 'rtl' : 'ltr';
     el.dataset.motion = reducedMotion ? 'reduce' : 'full';
     el.dataset.font = prefs.fontLarge ? 'large' : 'normal';
+    el.dataset.perf = prefs.perf ?? 'standard';
+    el.dataset.bganim = prefs.bgAnim && !reducedMotion ? 'on' : 'off';
+    el.dataset.toolbar = prefs.toolbar;
+    el.dataset.layout = prefs.forceDesktop ? 'desktop' : 'auto';
+    el.style.setProperty('--sidebar-w', `${prefs.sidebarWidth}px`);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(el).getPropertyValue('--theme-color').trim() || '#1d4f9c');
     try { safeStorage('localStorage')?.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch { /* ignore */ }
   }, [prefs, reducedMotion]);
 

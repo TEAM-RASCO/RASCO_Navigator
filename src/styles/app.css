@@ -62,7 +62,11 @@ h1, h2, h3 { line-height: 1.3; }
 .statusbar { display: flex; align-items: center; gap: 10px; min-height: var(--status-h); padding: 3px 12px; font-size: .78rem; background: var(--status-bg); border-top: 1px solid var(--border); color: var(--text); flex-wrap: wrap; }
 .status-dot { width: 10px; height: 10px; border-radius: 50%; background: #2fa84f; box-shadow: 0 0 0 1px rgba(0,0,0,.3); }
 .status-dot.off { background: #c0392b; }
-.status-copy { margin-inline-start: auto; }
+.status-spacer { flex: 1; }
+.status-version, .status-clock { font-variant-numeric: tabular-nums; padding: 0 8px; border-inline-start: 1px solid var(--border); }
+.status-mute { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; min-height: 24px; border: 1px solid var(--border); border-radius: var(--radius-s); background: var(--surface); color: var(--text); cursor: pointer; }
+.status-mute[aria-pressed="true"] { background: var(--surface-2); }
+.status-copy { opacity: .85; }
 .link-btn { background: none; border: 0; padding: 0; color: var(--link); text-decoration: underline; cursor: pointer; }
 
 /* ---------- panels / generic ---------- */
@@ -232,6 +236,7 @@ h1, h2, h3 { line-height: 1.3; }
   .grid-games { grid-template-columns: minmax(0, 1fr); }
   .gallery { grid-template-columns: minmax(0, 1fr); }
   .status-copy { margin-inline-start: 0; width: 100%; }
+  .status-version { display: none; }
 }
 @media (forced-colors: active) {
   .nav-item.active, .btn-primary { border: 2px solid CanvasText; }

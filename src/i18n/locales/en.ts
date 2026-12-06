@@ -233,4 +233,9 @@ export const en: Messages = {
   'support.error.unavailable': "The form is not accepting messages right now. Please try again later.",
   'support.error.rate_limited': "Too many messages in a short time. Please wait a while and try again.",
   'support.error.error': "Could not send. Please try again later.",
+  "status.version": "Version",
+  "status.clock": "Current time",
+  "status.mute": "Mute",
+  "status.unmute": "Unmute",
+  "status.online": "Online",
 };

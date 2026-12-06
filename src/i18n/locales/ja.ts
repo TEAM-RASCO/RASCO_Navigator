@@ -232,7 +232,14 @@ export const ja = {
   'support.error.unavailable': "現在フォームを受け付けていません。時間をおいてお試しください。",
   'support.error.rate_limited': "短時間に送信が集中したため、しばらく時間をおいてからお試しください。",
   'support.error.error': "送信できませんでした。時間をおいてもう一度お試しください。",
+  "status.version": "版",
+  "status.clock": "現在時刻",
+  "status.mute": "ミュート",
+  "status.unmute": "ミュート解除",
+  "status.online": "接続中",
 } as const;
 
 export type MessageKey = keyof typeof ja;
 export type Messages = Record<MessageKey, string>;
+/** Locales other than ja/en may be incomplete: missing keys fall back to English and are listed as untranslated. */
+export type PartialMessages = Partial<Messages>;

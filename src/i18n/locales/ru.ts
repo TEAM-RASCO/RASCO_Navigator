@@ -1,7 +1,7 @@
-import type { Messages } from './ja';
+import type { PartialMessages } from './ja';
 
 // Draft translation written by the implementer (not machine translation). Native review recommended before launch.
-export const ru: Messages = {
+export const ru: PartialMessages = {
   'meta.langName': 'Русский',
   'site.name': 'RASCO Navigator',
   'site.team': 'TEAM RASCO',
