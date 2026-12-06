@@ -1,3 +1,4 @@
+import { asset } from '../config/build';
 import { usePrefs } from '../app/prefs';
 import { Link } from '../app/router';
 import { featuredGames, nearReleaseGames, newsSorted } from '../content';
@@ -18,7 +19,7 @@ export function HomePage() {
     <div className="page home">
       <section className="home-hero" aria-labelledby="home-title">
         <div className="home-hero-art">
-          <img src="/brand/rasco-landscape.jpg" alt="TEAM RASCO" width={1536} height={864} decoding="async" />
+          <img src={asset("/brand/rasco-landscape.jpg")} alt="TEAM RASCO" width={1536} height={864} decoding="async" />
         </div>
         <div className="home-hero-text">
           <p className="home-greet">{t(greetingKey(new Date().getHours()))}</p>

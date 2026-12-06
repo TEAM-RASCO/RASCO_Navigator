@@ -1,3 +1,4 @@
+import { asset } from '../config/build';
 import { usePrefs } from '../app/prefs';
 import { Link } from '../app/router';
 import { wiki } from '../content';
@@ -8,6 +9,7 @@ import { Icon } from '../ui/Icons';
 import { NotFoundPage } from './NotFound';
 
 export const WIKI_ZIP = '/downloads/rasco-wiki-public.zip';
+export const wikiZipHref = () => asset(WIKI_ZIP);
 
 export function WikiPage() {
   const { t, prefs } = usePrefs();
@@ -22,7 +24,7 @@ export function WikiPage() {
           ))}
         </ul>
       )}
-      <p><a className="btn" href={WIKI_ZIP} download><Icon name="downloads" size={20} /> {t('wiki.zip')}</a></p>
+      <p><a className="btn" href={wikiZipHref()} download="rasco-wiki-public.zip"><Icon name="downloads" size={20} /> {t('wiki.zip')}</a></p>
       <p className="muted small">{t('wiki.zipNote')}</p>
     </div>
   );

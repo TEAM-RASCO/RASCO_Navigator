@@ -1,3 +1,4 @@
+import { asset } from '../config/build';
 import { useEffect, useRef } from 'react';
 import { usePrefs } from '../app/prefs';
 import { Link } from '../app/router';
@@ -29,7 +30,7 @@ export function Sidebar({ current, drawerOpen, onClose }: { current: string; dra
   return (
     <nav id="sidebar" ref={ref} className="sidebar" aria-label={t('nav.label')}>
       <div className="sidebar-head">
-        <img className="sidebar-logo" src="/brand/rasco-dark-transparent.png" alt="TEAM RASCO" width={1254} height={1254} decoding="async" />
+        <img className="sidebar-logo" src={asset("/brand/rasco-dark-transparent.png")} alt="TEAM RASCO" width={1254} height={1254} decoding="async" />
         <button type="button" className="tb-btn drawer-close only-mobile" onClick={onClose} aria-label={t('toolbar.sidebarClose')}><Icon name="close" /></button>
       </div>
       <ul className="nav-list">

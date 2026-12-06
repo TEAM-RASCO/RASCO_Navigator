@@ -1,3 +1,4 @@
+import { asset } from '../config/build';
 import { usePrefs } from '../app/prefs';
 import { PageHeader, Panel } from '../ui/common';
 
@@ -8,7 +9,7 @@ export function AboutPage() {
     <div className="page about">
       <PageHeader title={t('about.title')} />
       <div className="about-art">
-        <img src="/brand/rasco-slogan.jpg" alt="TEAM RASCO — MAKE WORLDS. MOVE PEOPLE." width={1536} height={1086} loading="lazy" decoding="async" />
+        <img src={asset("/brand/rasco-slogan.jpg")} alt="TEAM RASCO — MAKE WORLDS. MOVE PEOPLE." width={1536} height={1086} loading="lazy" decoding="async" />
       </div>
       <Panel title="TEAM RASCO" id="a-team">
         <p>{t('about.body')}</p>

@@ -1,3 +1,4 @@
+import { SINGLE } from '../config/build';
 import { createContext, useCallback, useContext, useEffect, useState, type AnchorHTMLAttributes, type MouseEvent, type ReactNode } from 'react';
 
 // Small History-API router: real URLs (deep links, refresh, back/forward). Static hosts serve dist/404.html (a copy
@@ -48,17 +49,23 @@ export function sectionOf(r: Route): string {
 interface RouterCtx { path: string; route: Route; navigate: (to: string, opts?: { replace?: boolean }) => void }
 const Ctx = createContext<RouterCtx | null>(null);
 
+/** current path: real URL path, or the URL hash ("#/games") in the single-file build */
+const currentPath = () => (SINGLE ? (window.location.hash.replace(/^#/, '') || '/') : window.location.pathname);
+export const hrefFor = (to: string) => (SINGLE ? `#${to}` : to);
+
 export function RouterProvider({ children, onNavigate }: { children: ReactNode; onNavigate?: () => void }) {
-  const [path, setPath] = useState(() => window.location.pathname);
+  const [path, setPath] = useState(currentPath);
   useEffect(() => {
-    const on = () => { setPath(window.location.pathname); onNavigate?.(); };
+    const on = () => { setPath(currentPath()); onNavigate?.(); };
     window.addEventListener('popstate', on);
-    return () => window.removeEventListener('popstate', on);
+    if (SINGLE) window.addEventListener('hashchange', on);
+    return () => { window.removeEventListener('popstate', on); window.removeEventListener('hashchange', on); };
   }, [onNavigate]);
   const navigate = useCallback((to: string, opts?: { replace?: boolean }) => {
-    if (to === window.location.pathname) return;
-    if (opts?.replace) window.history.replaceState(null, '', to); else window.history.pushState(null, '', to);
-    setPath(window.location.pathname);
+    if (to === currentPath()) return;
+    const url = hrefFor(to);
+    if (opts?.replace) window.history.replaceState(null, '', url); else window.history.pushState(null, '', url);
+    setPath(currentPath());
     onNavigate?.();
   }, [onNavigate]);
   return <Ctx.Provider value={{ path, route: matchRoute(path), navigate }}>{children}</Ctx.Provider>;
@@ -79,5 +86,5 @@ export function Link({ to, onClick, ...rest }: { to: string } & AnchorHTMLAttrib
     e.preventDefault();
     navigate(to);
   };
-  return <a href={to} onClick={click} aria-current={path === to ? 'page' : undefined} {...rest} />;
+  return <a href={hrefFor(to)} onClick={click} aria-current={path === to ? 'page' : undefined} {...rest} />;
 }

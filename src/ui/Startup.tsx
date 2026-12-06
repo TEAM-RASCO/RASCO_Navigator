@@ -1,3 +1,4 @@
+import { asset } from '../config/build';
 import { useEffect, useRef } from 'react';
 import { usePrefs } from '../app/prefs';
 import { playSound } from '../app/sound';
@@ -32,7 +33,7 @@ export function Startup({ onDone }: { onDone: () => void }) {
   return (
     <div className="startup" role="dialog" aria-modal="true" aria-label={t('startup.label')} onClick={onDone}>
       <div className="startup-inner">
-        <img className="startup-logo" src="/brand/rasco-primary-square.jpg" alt="TEAM RASCO" width={1536} height={1536} />
+        <img className="startup-logo" src={asset("/brand/rasco-primary-square.jpg")} alt="TEAM RASCO" width={1536} height={1536} />
         <p className="startup-greet">{greet}</p>
         <p className="startup-welcome">{t('startup.welcome')}</p>
         <p className="startup-slogan" lang="en">MAKE WORLDS. MOVE PEOPLE.</p>

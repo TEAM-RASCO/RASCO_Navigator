@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "RASCO Navigator — TEAM RASCO official portal (static-first)",
+  "description": "RASCO Navigator \u2014 TEAM RASCO official portal (static-first)",
   "scripts": {
     "dev": "vite",
     "build": "npm run validate && tsc -p tsconfig.json --noEmit && vite build && node scripts/postbuild.mjs",
@@ -11,7 +11,8 @@
     "validate": "vitest run tests/unit/content.test.ts",
     "test": "vitest run",
     "test:e2e": "node tests/e2e/run.mjs",
-    "scan": "node scripts/scan-leaks.mjs"
+    "scan": "node scripts/scan-leaks.mjs",
+    "build:single": "node scripts/build-single.mjs"
   },
   "dependencies": {
     "react": "19.2.0",

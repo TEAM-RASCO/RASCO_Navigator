@@ -23,6 +23,13 @@ CHROME_PATH=/usr/bin/google-chrome npm run test:e2e   # ブラウザ受け入れ
 npm run scan         # 秘密情報・非公開パス・ゲームソース・巨大ファイルの混入チェック
 ```
 
+## 単一 HTML ファイル版
+```bash
+npm run build:single   # dist-single/rasco-navigator.html（約 2.5MB）
+```
+JS・CSS・ロゴ・ゲーム画面（960px）・Wiki ZIP をすべて 1 ファイルに埋め込みます。ダブルクリックでそのまま開けます（file://）。
+通常版との違い：ページの URL が `#/games` 形式、オフライン用 Service Worker とアプリのインストールはなし（1 ファイルでは仕組み上使えないため）、画像は 960px の 1 サイズのみ。
+
 ## 構成
 | パス | 内容 |
 |---|---|

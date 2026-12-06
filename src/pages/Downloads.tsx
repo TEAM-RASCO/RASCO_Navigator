@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { usePrefs } from '../app/prefs';
+import { SINGLE } from '../config/build';
 import { gamesSorted } from '../content';
 import { Notice, PageHeader, Panel } from '../ui/common';
 import { Icon } from '../ui/Icons';
-import { WIKI_ZIP } from './Wiki';
+import { wikiZipHref } from './Wiki';
 
 interface BeforeInstallPromptEvent extends Event { prompt(): Promise<void>; userChoice: Promise<{ outcome: string }> }
 
@@ -27,14 +28,14 @@ export function DownloadsPage() {
           <ul>{downloadable.map((g) => <li key={g.id}><a href={g.playUrl!} rel="noopener noreferrer" target="_blank">{g.name}</a></li>)}</ul>
         )}
       </Panel>
-      <Panel title={t('downloads.app')} id="d-app">
+      {!SINGLE && <Panel title={t('downloads.app')} id="d-app">
         <p>{t('downloads.appNote')}</p>
         {installed ? <Notice>{t('downloads.installed')}</Notice>
           : prompt ? <button type="button" className="btn btn-primary" onClick={() => { void prompt.prompt(); void prompt.userChoice.finally(() => setPrompt(null)); }}>{t('downloads.install')}</button>
           : <Notice>{t('downloads.installUnsupported')}</Notice>}
-      </Panel>
+      </Panel>}
       <Panel title={t('downloads.wiki')} id="d-wiki">
-        <p><a className="btn" href={WIKI_ZIP} download><Icon name="downloads" size={20} /> {t('wiki.zip')}</a></p>
+        <p><a className="btn" href={wikiZipHref()} download="rasco-wiki-public.zip"><Icon name="downloads" size={20} /> {t('wiki.zip')}</a></p>
         <p className="muted small">{t('wiki.zipNote')}</p>
       </Panel>
     </div>

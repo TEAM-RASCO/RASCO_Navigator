@@ -1,6 +1,7 @@
 import { usePrefs } from '../app/prefs';
 import { Link } from '../app/router';
 import { mediaUrl } from '../content';
+import { asset, SINGLE, SINGLE_MEDIA_WIDTH } from '../config/build';
 import type { Game, GameMedia } from '../content/schema';
 import { pickText } from '../i18n';
 import { LText, StatusBadge } from './common';
@@ -11,6 +12,10 @@ export function MediaImg({ m, sizes, className, eager }: { m: GameMedia; sizes: 
   const alt = pickText(prefs.locale, m.alt);
   const w = [...m.widths].sort((a, b) => a - b);
   const fallback = w.find((x) => x >= 960) ?? w[w.length - 1];
+  if (SINGLE) {
+    const one = w.includes(SINGLE_MEDIA_WIDTH) ? SINGLE_MEDIA_WIDTH : fallback;
+    return <img className={className} src={asset(mediaUrl(m.src, one))} width={m.width} height={m.height} alt={alt.text} lang={alt.lang} decoding="async" />;
+  }
   return (
     <img className={className} src={mediaUrl(m.src, fallback)} srcSet={w.map((x) => `${mediaUrl(m.src, x)} ${x}w`).join(', ')} sizes={sizes}
       width={m.width} height={m.height} alt={alt.text} lang={alt.lang} loading={eager ? 'eager' : 'lazy'} decoding="async" />

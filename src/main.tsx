@@ -13,7 +13,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
 
 // Service worker (production build only). A waiting worker is surfaced in the status bar; the page reloads once the
 // new version takes control, so cached shells never stay stale silently.
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+if ('serviceWorker' in navigator && import.meta.env.PROD && import.meta.env.VITE_SINGLE !== '1') {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').then((reg) => {
       const announce = (w: ServiceWorker | null) => { if (w && navigator.serviceWorker.controller) window.dispatchEvent(new CustomEvent('rasco:sw-update', { detail: w })); };

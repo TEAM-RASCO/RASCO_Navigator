@@ -1,3 +1,4 @@
+import { asset } from '../config/build';
 import { usePrefs } from '../app/prefs';
 import { useRouter, Link } from '../app/router';
 import { playSound } from '../app/sound';
@@ -20,7 +21,7 @@ export function Toolbar({ onToggleSidebar, sidebarOpen, drawerOpen }: { onToggle
           <Icon name="sidebar" className="only-desktop" /><Icon name="menu" className="only-mobile" />
         </button>
         <Link to="/" className="brand" aria-label={`${t('site.name')} — ${t('nav.home')}`}>
-          <span className="brand-logo" aria-hidden="true"><img src="/brand/rasco-primary-square.jpg" alt="" width={1536} height={1536} decoding="async" /></span>
+          <span className="brand-logo" aria-hidden="true"><img src={asset("/brand/rasco-primary-square.jpg")} alt="" width={1536} height={1536} decoding="async" /></span>
           <span className="brand-text"><span className="brand-name">RASCO Navigator</span><span className="brand-slogan">MAKE WORLDS. MOVE PEOPLE.</span></span>
         </Link>
         <div className="tb-nav">
