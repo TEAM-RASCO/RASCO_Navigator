@@ -150,10 +150,6 @@ export const ar: PartialMessages = {
   'settings.reset': 'إعادة ضبط الإعدادات',
   'settings.saved': 'تُحفظ الإعدادات على هذا الجهاز.',
 
-  'theme.navigator-blue': 'Navigator Blue',
-  'theme.emerald': 'Emerald',
-  'theme.professional': 'Professional',
-  'theme.almaz-heritage': 'ALMAZ Heritage',
 
   'notFound.title': 'الصفحة غير موجودة',
   'notFound.body': 'ربما نُقلت الصفحة التي تبحث عنها أو حُذفت.',

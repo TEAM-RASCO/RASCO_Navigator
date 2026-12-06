@@ -150,10 +150,6 @@ export const ko: PartialMessages = {
   'settings.reset': '설정 초기화',
   'settings.saved': '설정은 이 기기에 저장됩니다.',
 
-  'theme.navigator-blue': 'Navigator Blue',
-  'theme.emerald': 'Emerald',
-  'theme.professional': 'Professional',
-  'theme.almaz-heritage': 'ALMAZ Heritage',
 
   'notFound.title': '페이지를 찾을 수 없습니다',
   'notFound.body': '찾으시는 페이지가 이동되었거나 삭제되었을 수 있습니다.',

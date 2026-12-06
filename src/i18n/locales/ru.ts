@@ -150,10 +150,6 @@ export const ru: PartialMessages = {
   'settings.reset': 'Сбросить настройки',
   'settings.saved': 'Настройки сохраняются на этом устройстве.',
 
-  'theme.navigator-blue': 'Navigator Blue',
-  'theme.emerald': 'Emerald',
-  'theme.professional': 'Professional',
-  'theme.almaz-heritage': 'ALMAZ Heritage',
 
   'notFound.title': 'Страница не найдена',
   'notFound.body': 'Возможно, страница была перемещена или удалена.',

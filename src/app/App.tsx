@@ -6,6 +6,8 @@ import { Toolbar } from '../ui/Toolbar';
 import { Sidebar } from '../ui/Sidebar';
 import { StatusBar } from '../ui/StatusBar';
 import { Startup } from '../ui/Startup';
+import { CustomCursor } from '../ui/Cursor';
+import { asset } from '../config/build';
 import { HomePage } from '../pages/Home';
 import { GamesPage, GameDetailPage } from '../pages/Games';
 import { NewsPage, ArticlePage } from '../pages/News';
@@ -68,6 +70,21 @@ function Shell() {
     return () => window.removeEventListener('rasco:replay-startup', on);
   }, []);
 
+  // full-screen rebuild effect on theme change (Q23/Q61); content, forms and state are untouched
+  const [shift, setShift] = useState(0);
+  const lastTheme = useRef(prefs.theme);
+  useEffect(() => {
+    if (lastTheme.current === prefs.theme) return;
+    lastTheme.current = prefs.theme;
+    setShift((n) => n + 1);
+    playSound('open', prefs.sound, prefs.volume);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefs.theme]);
+
+  // in-site exit (Q60): close animation + sound, then a standby screen; only this operation is guaranteed (not tab close)
+  const [standby, setStandby] = useState(false);
+  const exit = () => { playSound('close', prefs.sound, prefs.volume); setStandby(true); };
+
   const toggleSidebar = () => {
     if (window.matchMedia('(max-width: 899px)').matches) setDrawer((d) => !d);
     else set({ sidebarOpen: !prefs.sidebarOpen });
@@ -77,8 +94,9 @@ function Shell() {
 
   return (
     <div className="app" data-sidebar={sidebarVisible ? 'open' : 'closed'} data-drawer={drawer ? 'open' : 'closed'}>
+      <div className="bg-anim" aria-hidden="true" />
       <a className="skip-link" href="#main">{t('skip.toMain')}</a>
-      <Toolbar onToggleSidebar={toggleSidebar} sidebarOpen={sidebarVisible} drawerOpen={drawer} />
+      <Toolbar onToggleSidebar={toggleSidebar} sidebarOpen={sidebarVisible} drawerOpen={drawer} onExit={exit} />
       <div className="app-body">
         <Sidebar current={sectionOf(route)} drawerOpen={drawer} onClose={() => setDrawer(false)} />
         {drawer && <div className="drawer-scrim" onClick={() => setDrawer(false)} aria-hidden="true" />}
@@ -88,6 +106,17 @@ function Shell() {
       </div>
       <StatusBar />
       {startup && <Startup onDone={closeStartup} />}
+      {shift > 0 && <div key={shift} className="theme-shift" aria-hidden="true" onAnimationEnd={() => setShift(0)} />}
+      {standby && (
+        <div className="standby" role="dialog" aria-modal="true" aria-labelledby="standby-title">
+          <div className="standby-inner">
+            <img src={asset('/brand/rasco-primary-square.jpg')} alt="" width={160} height={160} />
+            <h2 id="standby-title">{t('standby.title')}</h2>
+            <button type="button" className="btn btn-primary" autoFocus onClick={() => { setStandby(false); setStartup(true); }}>{t('standby.resume')}</button>
+          </div>
+        </div>
+      )}
+      <CustomCursor />
     </div>
   );
 }

@@ -150,10 +150,6 @@ export const fr: PartialMessages = {
   'settings.reset': 'Réinitialiser les paramètres',
   'settings.saved': 'Les paramètres sont enregistrés sur cet appareil.',
 
-  'theme.navigator-blue': 'Navigator Blue',
-  'theme.emerald': 'Emerald',
-  'theme.professional': 'Professional',
-  'theme.almaz-heritage': 'ALMAZ Heritage',
 
   'notFound.title': 'Page introuvable',
   'notFound.body': 'La page recherchée a peut-être été déplacée ou supprimée.',

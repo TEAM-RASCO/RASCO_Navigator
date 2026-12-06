@@ -43,6 +43,8 @@ export interface Prefs {
   haptics: boolean;
   /** Q209 use the desktop layout on a phone */
   forceDesktop: boolean;
+  /** Q21 official background (0 = theme default, 1–3 = official variants; no user uploads) */
+  background: 0 | 1 | 2 | 3;
 }
 
 export const PREFS_KEY = 'rasco.prefs.v1';
@@ -52,7 +54,7 @@ export function defaultPrefs(langs?: readonly string[]): Prefs {
   return {
     theme: 'navigator-blue', locale: detectLocale(langs), sound: false, volume: 0.5, motion: 'system', fontLarge: false, startup: 'every', sidebarOpen: true,
     perf: null, sfxVolume: 0.8, mediaVolume: 0.8, cursor: true, bgAnim: true, toolbar: 'fixed', sidebarWidth: 232, clocks: [], clockMs: false,
-    dataSaver: false, haptics: false, forceDesktop: false,
+    dataSaver: false, haptics: false, forceDesktop: false, background: 0,
   };
 }
 
@@ -82,6 +84,7 @@ export function loadPrefs(storage: Pick<Storage, 'getItem'> | null, langs?: read
     dataSaver: bool(raw.dataSaver, d.dataSaver),
     haptics: bool(raw.haptics, d.haptics),
     forceDesktop: bool(raw.forceDesktop, d.forceDesktop),
+    background: raw.background === 1 || raw.background === 2 || raw.background === 3 || raw.background === 0 ? raw.background : d.background,
   };
 }
 const bool = (v: unknown, d: boolean) => (typeof v === 'boolean' ? v : d);
@@ -145,6 +148,7 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     el.dataset.bganim = prefs.bgAnim && !reducedMotion ? 'on' : 'off';
     el.dataset.toolbar = prefs.toolbar;
     el.dataset.layout = prefs.forceDesktop ? 'desktop' : 'auto';
+    el.dataset.bg = String(prefs.background);
     el.style.setProperty('--sidebar-w', `${prefs.sidebarWidth}px`);
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(el).getPropertyValue('--theme-color').trim() || '#1d4f9c');
     try { safeStorage('localStorage')?.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch { /* ignore */ }

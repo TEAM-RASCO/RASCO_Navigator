@@ -21,7 +21,7 @@ export type Route =
   | { name: 'notFound'; path: string };
 
 export function matchRoute(pathname: string): Route {
-  const p = pathname.replace(/\/+$/, '') || '/';
+  const p = pathname.split(/[?#]/)[0].replace(/\/+$/, '') || '/';
   const seg = p.split('/').filter(Boolean).map((s) => { try { return decodeURIComponent(s); } catch { return s; } });
   if (seg.length === 0) return { name: 'home' };
   const [a, b, ...rest] = seg;
@@ -56,7 +56,9 @@ const Ctx = createContext<RouterCtx | null>(null);
 
 /** current path: real URL path, or the URL hash ("#/games") in the single-file build */
 const stripBase = (p: string) => (BASE !== '/' && (p + '/').startsWith(BASE) ? '/' + p.slice(BASE.length) : p);
-const currentPath = () => (SINGLE ? (window.location.hash.replace(/^#/, '') || '/') : stripBase(window.location.pathname));
+const currentPath = () => (SINGLE ? (window.location.hash.replace(/^#/, '') || '/') : stripBase(window.location.pathname) + window.location.search);
+/** query parameters of the current in-site path (works for both real URLs and the single-file hash routing) */
+export const queryOf = (path: string) => new URLSearchParams(path.includes('?') ? path.slice(path.indexOf('?') + 1) : '');
 export const hrefFor = (to: string) => (SINGLE ? `#${to}` : BASE.replace(/\/$/, '') + to);
 
 export function RouterProvider({ children, onNavigate }: { children: ReactNode; onNavigate?: () => void }) {
