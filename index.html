@@ -7,7 +7,6 @@
     <meta name="description" content="TEAM RASCO 公式ポータル RASCO Navigator。MAKE WORLDS. MOVE PEOPLE." />
     <meta name="theme-color" content="#1d4f9c" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="alternate" type="application/rss+xml" title="RASCO Navigator — News Center" href="/feed.xml" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/rasco-mark-192.png" />
     <link rel="apple-touch-icon" href="/icons/rasco-mark-180.png" />
     <meta property="og:title" content="RASCO Navigator — TEAM RASCO" />
@@ -19,13 +18,11 @@
         var p = JSON.parse(localStorage.getItem('rasco.prefs.v1') || '{}');
         if (p.theme) document.documentElement.dataset.theme = p.theme;
         if (p.locale) { document.documentElement.lang = p.locale; document.documentElement.dir = p.locale === 'ar' ? 'rtl' : 'ltr'; }
-        if (p.forceDesktop && screen.width < 900) document.querySelector('meta[name="viewport"]').setAttribute('content', 'width=1200');
       } catch (e) {}
     </script>
   </head>
   <body>
-    <noscript>RASCO Navigator を表示するには JavaScript を有効にしてください。/ Please enable JavaScript to use RASCO Navigator. — <a href="%BASE_URL%simple/">簡易版 / Simple version</a></noscript>
-    <script nomodule>location.replace('%BASE_URL%simple/');</script>
+    <noscript>RASCO Navigator を表示するには JavaScript を有効にしてください。/ Please enable JavaScript to use RASCO Navigator.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

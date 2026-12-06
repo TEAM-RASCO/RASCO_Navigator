@@ -5,9 +5,7 @@ import path from 'node:path';
 import catalog from '../../src/content/catalog.json';
 import news from '../../src/content/news.json';
 import wiki from '../../src/content/wiki.json';
-import authors from '../../src/content/authors.json';
-import changelog from '../../src/content/changelog.json';
-import { validateCatalog, validateNews, validateWiki, validateAuthors, validateChangelog, isPublishedAt, type Catalog } from '../../src/content/schema';
+import { validateCatalog, validateNews, validateWiki, type Catalog } from '../../src/content/schema';
 
 const pub = path.resolve(__dirname, '../../public');
 const webpSize = (f: string) => {
@@ -25,20 +23,6 @@ describe('public content', () => {
   it('catalog validates', () => expect(validateCatalog(cat)).toEqual([]));
   it('news validates', () => expect(validateNews(news, new Set(cat.games.map((g) => g.id)))).toEqual([]));
   it('wiki validates', () => expect(validateWiki(wiki)).toEqual([]));
-  it('authors validate', () => expect(validateAuthors(authors, new Set(cat.games.map((g) => g.id)))).toEqual([]));
-  it('changelog validates', () => expect(validateChangelog(changelog)).toEqual([]));
-  it('news with authors validates', () => expect(validateNews(news, new Set(cat.games.map((g) => g.id)), new Set(authors.authors.map((a) => a.id)))).toEqual([]));
-  it('news schema rejects bad category, author, publishAt and non-public confidentiality', () => {
-    const bad = { schemaVersion: 1, articles: [{ id: 'x', date: '2026-12-06', title: { ja: 'x' }, bodyHtml: '<p>x</p>', category: 'gossip', authorIds: ['nobody'], publishAt: 'tomorrow', confidentiality: 3 }] };
-    const e = validateNews(bad, new Set(), new Set(['cartoon']));
-    expect(e.join('\n')).toMatch(/category/); expect(e.join('\n')).toMatch(/author/); expect(e.join('\n')).toMatch(/publishAt/); expect(e.join('\n')).toMatch(/confidentiality/);
-  });
-  it('scheduled articles stay hidden until publishAt', () => {
-    const t = Date.parse('2026-12-24T09:00:00Z');
-    expect(isPublishedAt({ publishAt: '2026-12-24T18:00:00+09:00' }, t - 1)).toBe(false);
-    expect(isPublishedAt({ publishAt: '2026-12-24T18:00:00+09:00' }, t)).toBe(true);
-    expect(isPublishedAt({ publishAt: null }, t)).toBe(true);
-  });
 
   it('MODE CITY RP: planned, no build, zero media, no play link, no date', () => {
     const rp = cat.games.find((g) => g.id === 'mode-city-rp')!;

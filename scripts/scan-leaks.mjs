@@ -23,9 +23,7 @@ for (const f of walk(root)) {
   const relp = path.relative(root, f);
   if (relp === '.gitignore') continue;
   const s = fs.readFileSync(f, 'utf8');
-  // OAuth field names inside the Supabase SDK (e.g. token:"access_token") are names, not secret values
-  const t = s.replace(/(token)\s*:\s*["'](access|refresh|provider|provider_refresh|id)_token["']/gi, '');
-  for (const [name, re] of rules) if (re.test(t)) findings.push(`${relp}: ${name}`);
+  for (const [name, re] of rules) if (re.test(s)) findings.push(`${relp}: ${name}`);
 }
 const big = walk(root).filter((f) => !f.includes(`${path.sep}node_modules${path.sep}`) && fs.statSync(f).size > 5 * 1024 * 1024).map((f) => path.relative(root, f));
 for (const b of big) findings.push(`${b}: file larger than 5 MB`);
