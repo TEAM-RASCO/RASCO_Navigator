@@ -1,4 +1,4 @@
-import { SINGLE } from '../config/build';
+import { BASE, SINGLE } from '../config/build';
 import { createContext, useCallback, useContext, useEffect, useState, type AnchorHTMLAttributes, type MouseEvent, type ReactNode } from 'react';
 
 // Small History-API router: real URLs (deep links, refresh, back/forward). Static hosts serve dist/404.html (a copy
@@ -51,8 +51,9 @@ interface RouterCtx { path: string; route: Route; navigate: (to: string, opts?: 
 const Ctx = createContext<RouterCtx | null>(null);
 
 /** current path: real URL path, or the URL hash ("#/games") in the single-file build */
-const currentPath = () => (SINGLE ? (window.location.hash.replace(/^#/, '') || '/') : window.location.pathname);
-export const hrefFor = (to: string) => (SINGLE ? `#${to}` : to);
+const stripBase = (p: string) => (BASE !== '/' && (p + '/').startsWith(BASE) ? '/' + p.slice(BASE.length) : p);
+const currentPath = () => (SINGLE ? (window.location.hash.replace(/^#/, '') || '/') : stripBase(window.location.pathname));
+export const hrefFor = (to: string) => (SINGLE ? `#${to}` : BASE.replace(/\/$/, '') + to);
 
 export function RouterProvider({ children, onNavigate }: { children: ReactNode; onNavigate?: () => void }) {
   const [path, setPath] = useState(currentPath);

@@ -6,6 +6,7 @@ const VERSION = '__VERSION__';
 const SHELL = `rasco-shell-${VERSION}`;
 const MEDIA = 'rasco-media-v1';
 const PRECACHE = __PRECACHE__;
+const BASE = '__BASE__';
 const MEDIA_MAX = 60;
 
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(SHELL).then((c) => c.addAll(PRECACHE))); });
@@ -26,18 +27,18 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin) return;              // never cache third-party / API responses
   if (req.headers.has('authorization')) return;
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then((r) => { if (r.ok) { const copy = r.clone(); caches.open(SHELL).then((c) => c.put('/', copy)); } return r; })
-      .catch(() => caches.match('/', { cacheName: SHELL })));
+    e.respondWith(fetch(req).then((r) => { if (r.ok) { const copy = r.clone(); caches.open(SHELL).then((c) => c.put(BASE, copy)); } return r; })
+      .catch(() => caches.match(BASE, { cacheName: SHELL })));
     return;
   }
-  if (url.pathname.startsWith('/media/')) {
+  if (url.pathname.startsWith(BASE + 'media/')) {
     e.respondWith(caches.open(MEDIA).then(async (c) => {
       const hit = await c.match(req); if (hit) return hit;
       const r = await fetch(req); if (r.ok) { c.put(req, r.clone()); trim(MEDIA, MEDIA_MAX); } return r;
     }));
     return;
   }
-  if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/') || url.pathname.startsWith('/brand/')) {
+  if (['assets/', 'icons/', 'brand/'].some((d) => url.pathname.startsWith(BASE + d))) {
     e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((r) => { if (r.ok) { const copy = r.clone(); caches.open(SHELL).then((c) => c.put(req, copy)); } return r; })));
   }
 });

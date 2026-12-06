@@ -1,0 +1,51 @@
+name: pages
+# Builds the site and publishes it to GitHub Pages whenever main changes (e.g. after a pull request from admin mode
+# is merged). Requires: Settings → Pages → Source = "GitHub Actions".
+# Deploy base path: repository variable SITE_BASE. Unset = "/RASCO_Navigator/" (https://team-rasco.github.io/RASCO_Navigator/).
+# After connecting a custom domain, set SITE_BASE to "/" and SITE_ORIGIN to "https://<domain>".
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/configure-pages@v5
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+        env:
+          VITE_BASE: ${{ vars.SITE_BASE || format('/{0}/', github.event.repository.name) }}
+          VITE_SITE_ORIGIN: ${{ vars.SITE_ORIGIN }}
+          VITE_GITHUB_REPO: ${{ vars.ADMIN_REPO }}
+          VITE_DISCORD_URL: ${{ vars.DISCORD_URL }}
+          VITE_CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
+          VITE_CONTACT_FORM_URL: ${{ vars.CONTACT_FORM_URL }}
+          VITE_FEEDBACK_FORM_URL: ${{ vars.FEEDBACK_FORM_URL }}
+          VITE_VOTE_API_BASE: ${{ vars.VOTE_API_BASE }}
+      - run: npm run scan
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

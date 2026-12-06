@@ -1,6 +1,15 @@
-# デプロイ・ドメイン（手順のみ。未実施）
+# デプロイ・ドメイン
 
-**現時点でデプロイ、DNS 変更、サービス登録、課金は一切行っていません。実行には承認が必要です。**
+**公開先は GitHub Pages に決定（2026-12-06、リポジトリは公開）。DNS 変更・ドメイン購入・課金は未実施で、実行には承認が必要です。**
+
+## GitHub Pages（採用）
+- `.github/workflows/pages.yml` が main への push（＝プルリクエストのマージ）ごとに、テスト → ビルド → 漏えいスキャン → Pages へ公開を行います。数分で反映されます。
+- 初回だけ：リポジトリの Settings → Pages → Source を **GitHub Actions** にする。
+- 公開 URL（ドメインなし）：`https://team-rasco.github.io/RASCO_Navigator/`。サイトは `VITE_BASE`（既定はリポジトリ名のパス）の下で動くようにビルドされます。
+- サイトの設定値は、Settings → Secrets and variables → Actions → **Variables** で設定します（公開される値なので Secrets ではなく Variables）：
+  `SITE_BASE`、`SITE_ORIGIN`、`ADMIN_REPO`、`DISCORD_URL`、`CONTACT_EMAIL`、`CONTACT_FORM_URL`、`FEEDBACK_FORM_URL`、`VOTE_API_BASE`。
+- 独自ドメインをつないだら：Settings → Pages → Custom domain にドメインを入れて Enforce HTTPS をオン、Variables で `SITE_BASE=/`、`SITE_ORIGIN=https://<ドメイン>` を設定し、Actions の pages を再実行。
+- 利用条件：GitHub Pages はオンラインビジネス（販売・決済が主目的のサイト、SaaS）には使えません。サイト容量 1GB、帯域の目安 月 100GB。
 
 ## 方針
 - `npm run build` の `dist/` をそのまま静的ホスティングに置くだけで動きます（無料枠で運用可能）。
