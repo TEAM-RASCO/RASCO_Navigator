@@ -1,0 +1,268 @@
+// Browser acceptance checks against a running production preview (npm run build && npm run preview).
+// Usage: CHROME_PATH=/path/to/chrome node tests/e2e/run.mjs [baseUrl] [shotDir]
+// Uses playwright-core with an installed Chrome/Chromium (no browser download). Prints PASS/FAIL lines and a JSON summary.
+import { chromium } from 'playwright-core';
+import fs from 'node:fs';
+
+const base = process.argv[2] ?? 'http://localhost:4173';
+const shots = process.argv[3] ?? '';
+if (shots) fs.mkdirSync(shots, { recursive: true });
+const exe = process.env.CHROME_PATH ?? ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((p) => fs.existsSync(p));
+const browser = await chromium.launch({ executablePath: exe });
+const results = [];
+const check = async (name, fn) => {
+  try { const d = await fn(); results.push({ name, result: 'PASS', detail: d ?? null }); console.log('PASS', name, d ? JSON.stringify(d).slice(0, 200) : ''); }
+  catch (e) { results.push({ name, result: 'FAIL', detail: String(e).slice(0, 500) }); console.log('FAIL', name, String(e).slice(0, 500)); }
+};
+const assert = (c, m) => { if (!c) throw new Error(m); };
+async function newPage({ width = 1280, height = 800, prefs = null, startup = false, locale = 'ja-JP', reduced = false } = {}) {
+  const ctx = await browser.newContext({ viewport: { width, height }, locale, reducedMotion: reduced ? 'reduce' : 'no-preference', hasTouch: width < 900, isMobile: width < 600 });
+  const page = await ctx.newPage();
+  page.errors = [];
+  page.on('console', (m) => { if (m.type() === 'error') page.errors.push(m.text()); });
+  page.on('pageerror', (e) => page.errors.push(String(e)));
+  await page.addInitScript(([p, s]) => { if (!s && !sessionStorage.getItem('e2e.init')) sessionStorage.setItem('rasco.startup.session', '1'); sessionStorage.setItem('e2e.init', '1'); if (p && !localStorage.getItem('rasco.prefs.v1')) localStorage.setItem('rasco.prefs.v1', p); }, [prefs ? JSON.stringify(prefs) : null, startup]);
+  return { ctx, page };
+}
+
+const ROUTES = ['/', '/games', '/games/mode-city-rp', '/games/mode-city-wars', '/games/almaz-online', '/news', '/wiki', '/downloads', '/community', '/about', '/settings', '/no-such-page'];
+const WIDTHS = [360, 390, 768, 1280, 1920];
+
+await check('all routes render via deep link, have one h1, no console errors', async () => {
+  const { ctx, page } = await newPage();
+  const out = {};
+  for (const r of ROUTES) {
+    const res = await page.goto(base + r); await page.waitForSelector('main h1');
+    assert(res.status() < 500, `${r} status ${res.status()}`);
+    const h1 = await page.locator('main h1').count();
+    assert(h1 === 1, `${r}: ${h1} h1`);
+    out[r] = await page.locator('main h1').innerText();
+  }
+  assert(page.errors.length === 0, page.errors.join('\n'));
+  await ctx.close(); return out;
+});
+
+await check('no horizontal scroll at 360/390/768/1280/1920 on every route', async () => {
+  const bad = [];
+  for (const w of WIDTHS) {
+    const { ctx, page } = await newPage({ width: w, height: 900 });
+    for (const r of ROUTES) {
+      await page.goto(base + r); await page.waitForSelector('main h1'); await page.waitForTimeout(150);
+      const sw = await page.evaluate(() => document.documentElement.scrollWidth);
+      if (sw > w) bad.push(`${w}px ${r}: scrollWidth ${sw}`);
+      if (shots && ['/', '/games/almaz-online', '/games/mode-city-rp', '/settings'].includes(r)) await page.screenshot({ path: `${shots}/w${w}${r.replace(/\//g, '_') || '_home'}.png`, fullPage: true });
+    }
+    await ctx.close();
+  }
+  assert(bad.length === 0, bad.join('\n')); return { widths: WIDTHS, routes: ROUTES.length };
+});
+
+await check('client navigation, back/forward and refresh keep the route', async () => {
+  const { ctx, page } = await newPage();
+  await page.goto(base + '/');
+  await page.click('#sidebar a[href="/games"]'); await page.waitForURL('**/games');
+  await page.click('a[href="/games/almaz-online"]'); await page.waitForURL('**/games/almaz-online');
+  await page.goBack(); await page.waitForURL('**/games'); assert((await page.locator('main h1').innerText()).length > 0, 'no h1 after back');
+  await page.goForward(); await page.waitForURL('**/games/almaz-online');
+  await page.reload(); await page.waitForSelector('main h1');
+  assert((await page.locator('main h1').innerText()) === 'ALMAZ ONLINE', 'refresh lost route');
+  await ctx.close();
+});
+
+await check('every internal link resolves (no dead links) and every button has an accessible name', async () => {
+  const { ctx, page } = await newPage();
+  const seen = new Set(); const dead = []; const unnamed = [];
+  for (const r of ROUTES.filter((x) => x !== '/no-such-page')) {
+    await page.goto(base + r); await page.waitForSelector('main h1');
+    for (const h of await page.$$eval('a[href^="/"]', (as) => as.map((a) => a.getAttribute('href')))) seen.add(h);
+    for (const n of await page.$$eval('button', (bs) => bs.filter((b) => !(b.getAttribute('aria-label') || b.textContent.trim())).map((b) => b.outerHTML.slice(0, 80)))) unnamed.push(`${r}: ${n}`);
+  }
+  for (const h of seen) {
+    if (/\.(zip|png|jpg|webp)$/.test(h)) { const s = (await page.request.get(base + h)).status(); if (s !== 200) dead.push(`${h} ${s}`); continue; }
+    await page.goto(base + h); await page.waitForSelector('main h1');
+    if (await page.locator('.notfound').count()) dead.push(h);
+  }
+  assert(!dead.length && !unnamed.length, [...dead, ...unnamed].join('\n'));
+  await ctx.close(); return { links: [...seen] };
+});
+
+await check('MODE CITY RP: zero images, explicit no-media text, no Play link, date unset', async () => {
+  const { ctx, page } = await newPage();
+  await page.goto(base + '/games/mode-city-rp'); await page.waitForSelector('main h1');
+  const imgs = await page.locator('main img').count();
+  const text = await page.locator('main').innerText();
+  const play = await page.locator('main a', { hasText: /^プレイ/ }).count();
+  assert(imgs === 0, `RP page has ${imgs} images`);
+  assert(text.includes('ゲーム画面は未公開 / Gameplay media not yet available'), 'no-media text missing');
+  assert(text.includes('未定'), 'release should be 未定');
+  assert(play === 0, 'play link present');
+  await page.goto(base + '/'); await page.waitForSelector('main h1');
+  assert(await page.locator('[data-game="mode-city-rp"] img').count() === 0, 'RP card has an image on home');
+  await ctx.close();
+});
+
+await check('home: RP and WARS side by side in the near-release panel, ALMAZ featured', async () => {
+  const { ctx, page } = await newPage({ width: 1280 });
+  await page.goto(base + '/'); await page.waitForSelector('main h1');
+  const soon = await page.$$eval('.panel-soon .game-card', (cs) => cs.map((c) => ({ id: c.dataset.game, top: Math.round(c.getBoundingClientRect().top) })));
+  assert(soon.length === 2 && soon[0].id === 'mode-city-rp' && soon[1].id === 'mode-city-wars', JSON.stringify(soon));
+  assert(soon[0].top === soon[1].top, 'not side by side');
+  assert(await page.locator('.panel-featured article[data-game="almaz-online"]').count() === 1, 'ALMAZ not featured');
+  await ctx.close(); return soon;
+});
+
+await check('captured media: every published image loads with real pixels and alt text', async () => {
+  const { ctx, page } = await newPage({ width: 1920, height: 1080 });
+  const out = {};
+  for (const g of ['mode-city-wars', 'almaz-online']) {
+    await page.goto(base + `/games/${g}`); await page.waitForSelector('main h1');
+    await page.evaluate(async () => { for (const i of document.querySelectorAll('main img')) { i.loading = 'eager'; } await new Promise((r) => setTimeout(r, 1500)); });
+    const imgs = await page.$$eval('main img', (is) => is.map((i) => ({ src: i.currentSrc, ok: i.complete && i.naturalWidth > 0, alt: i.alt })));
+    const bad = imgs.filter((i) => !i.ok || !i.alt);
+    assert(!bad.length, JSON.stringify(bad));
+    out[g] = imgs.length;
+  }
+  await ctx.close(); return out;
+});
+
+await check('four themes apply and persist across reload', async () => {
+  const { ctx, page } = await newPage();
+  const seen = {};
+  for (const th of ['emerald', 'professional', 'almaz-heritage', 'navigator-blue']) {
+    await page.goto(base + '/settings'); await page.waitForSelector('main h1');
+    await page.click(`label[data-theme-preview="${th}"]`);
+    await page.reload(); await page.waitForSelector('main h1');
+    const cur = await page.evaluate(() => [document.documentElement.dataset.theme, getComputedStyle(document.querySelector('.toolbar')).backgroundImage.slice(0, 60)]);
+    assert(cur[0] === th, `theme ${th} not persisted (${cur[0]})`);
+    seen[th] = cur[1];
+    if (shots) await page.screenshot({ path: `${shots}/theme_${th}.png` });
+  }
+  assert(new Set(Object.values(seen)).size === 4, 'themes look identical');
+  await ctx.close();
+});
+
+await check('six UI languages switch, persist; Arabic is RTL with mirrored layout', async () => {
+  const { ctx, page } = await newPage();
+  const out = {};
+  for (const l of ['en', 'ru', 'ko', 'fr', 'ar', 'ja']) {
+    await page.goto(base + '/settings'); await page.waitForSelector('main h1');
+    await page.selectOption('.field select', l);
+    await page.reload(); await page.waitForSelector('main h1');
+    const s = await page.evaluate(() => ({ lang: document.documentElement.lang, dir: document.documentElement.dir, nav: document.querySelector('#sidebar a[href="/games"]').textContent.trim(), sideX: Math.round(document.querySelector('#sidebar').getBoundingClientRect().left) }));
+    assert(s.lang === l, `lang ${s.lang}`);
+    assert(s.dir === (l === 'ar' ? 'rtl' : 'ltr'), `dir ${s.dir}`);
+    if (l === 'ar') { assert(s.sideX > 600, `sidebar not mirrored in RTL (left=${s.sideX})`); if (shots) await page.screenshot({ path: `${shots}/rtl_ar_settings.png` }); }
+    out[l] = s.nav;
+  }
+  await ctx.close(); return out;
+});
+
+await check('browser language preference is used on first visit (fr-FR → fr)', async () => {
+  const { ctx, page } = await newPage({ locale: 'fr-FR' });
+  await page.goto(base + '/'); await page.waitForSelector('main h1');
+  const lang = await page.evaluate(() => document.documentElement.lang);
+  assert(lang === 'fr', lang); await ctx.close();
+});
+
+await check('startup: shown on a new visit, skippable, not repeated within the session, "never" respected', async () => {
+  const { ctx, page } = await newPage({ startup: true });
+  await page.goto(base + '/'); await page.waitForSelector('.startup');
+  const greet = await page.locator('.startup-greet').innerText();
+  await page.click('.startup-skip'); await page.waitForSelector('.startup', { state: 'detached' });
+  await page.reload(); await page.waitForSelector('main h1'); await page.waitForTimeout(300);
+  assert(await page.locator('.startup').count() === 0, 'repeated within session');
+  await ctx.close();
+  const b = await newPage({ startup: true });
+  await b.page.goto(base + '/'); await b.page.waitForSelector('.startup');
+  await b.page.keyboard.press('Escape'); await b.page.waitForSelector('.startup', { state: 'detached' });
+  await b.ctx.close();
+  const n = await newPage({ startup: true, prefs: { startup: 'never' } });
+  await n.page.goto(base + '/'); await n.page.waitForSelector('main h1'); await n.page.waitForTimeout(400);
+  assert(await n.page.locator('.startup').count() === 0, 'shown despite never');
+  await n.ctx.close();
+  const r = await newPage({ startup: true, reduced: true });
+  await r.page.goto(base + '/'); await r.page.waitForSelector('.startup');
+  const t0 = Date.now(); await r.page.waitForSelector('.startup', { state: 'detached', timeout: 5000 });
+  const motion = await r.page.evaluate(() => document.documentElement.dataset.motion);
+  await r.ctx.close();
+  assert(motion === 'reduce', 'reduced motion not applied');
+  return { greet, reducedAutoCloseMs: Date.now() - t0 };
+});
+
+await check('sound is muted by default and toggles with aria-pressed', async () => {
+  const { ctx, page } = await newPage();
+  await page.goto(base + '/'); await page.waitForSelector('main h1');
+  const btn = page.locator('.tb-sound');
+  assert(await btn.getAttribute('aria-pressed') === 'false', 'not muted by default');
+  await btn.click(); assert(await btn.getAttribute('aria-pressed') === 'true', 'toggle failed');
+  await ctx.close();
+});
+
+await check('keyboard: skip link first, focus visible, sidebar toggle, mobile drawer with Esc', async () => {
+  const { ctx, page } = await newPage();
+  await page.goto(base + '/'); await page.waitForSelector('main h1');
+  await page.keyboard.press('Tab');
+  assert(await page.evaluate(() => document.activeElement.classList.contains('skip-link')), 'skip link not first');
+  const ring = await page.evaluate(() => getComputedStyle(document.activeElement).boxShadow);
+  assert(ring && ring !== 'none', 'no focus ring');
+  await page.click('.tb-sidebar'); assert(await page.evaluate(() => document.querySelector('.app').dataset.sidebar) === 'closed', 'sidebar did not close');
+  await page.reload(); await page.waitForSelector('main h1');
+  assert(await page.evaluate(() => document.querySelector('.app').dataset.sidebar) === 'closed', 'sidebar state not persisted');
+  await page.click('.tb-sidebar');
+  await ctx.close();
+  const m = await newPage({ width: 390, height: 844 });
+  await m.page.goto(base + '/'); await m.page.waitForSelector('main h1');
+  await m.page.click('.tb-sidebar'); await m.page.waitForTimeout(300);
+  assert(await m.page.evaluate(() => document.querySelector('.app').dataset.drawer) === 'open', 'drawer not open');
+  if (shots) await m.page.screenshot({ path: `${shots}/mobile_drawer.png` });
+  await m.page.keyboard.press('Escape'); await m.page.waitForTimeout(300);
+  assert(await m.page.evaluate(() => document.querySelector('.app').dataset.drawer) === 'closed', 'Esc did not close drawer');
+  await m.ctx.close();
+});
+
+await check('community/contact and votes show truthful unconfigured states (no fake links or counts)', async () => {
+  const { ctx, page } = await newPage();
+  await page.goto(base + '/community'); await page.waitForSelector('main h1');
+  assert(await page.locator('main a[href^="http"], main a[href^="mailto"]').count() === 0, 'external contact link present');
+  assert(await page.locator('[data-unset="true"]').count() === 4, 'unset states missing');
+  await page.goto(base + '/games/mode-city-wars'); await page.waitForSelector('main h1');
+  assert(await page.locator('.vote button:disabled').count() === 2, 'vote buttons should be disabled');
+  assert(await page.locator('.vote-count').count() === 0, 'vote counts shown without backend');
+  await ctx.close();
+});
+
+await check('PWA: manifest, icons, service worker, offline shell', async () => {
+  const { ctx, page } = await newPage();
+  await page.goto(base + '/'); await page.waitForSelector('main h1');
+  const man = await (await page.request.get(base + '/manifest.webmanifest')).json();
+  for (const i of man.icons) assert((await page.request.get(base + i.src)).status() === 200, `icon ${i.src}`);
+  assert(man.icons.some((i) => i.sizes === '512x512') && man.icons.some((i) => i.sizes === '192x192'), 'icon sizes');
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await page.reload(); await page.waitForSelector('main h1');
+  const controlled = await page.evaluate(() => !!navigator.serviceWorker.controller);
+  const caches_ = await page.evaluate(async () => (await caches.keys()));
+  await ctx.setOffline(true);
+  await page.goto(base + '/games'); await page.waitForSelector('main h1', { timeout: 10000 });
+  const offlineStatus = await page.locator('.statusbar [role="status"]').innerText();
+  await ctx.setOffline(false);
+  assert(controlled, 'page not controlled by SW');
+  return { caches: caches_, offlineStatus };
+});
+
+await check('public wiki ZIP downloads and contains only public text files', async () => {
+  const { ctx, page } = await newPage();
+  const r = await page.request.get(base + '/downloads/rasco-wiki-public.zip');
+  assert(r.status() === 200, `status ${r.status()}`);
+  const buf = await r.body();
+  const names = []; let p = buf.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+  const n = buf.readUInt16LE(p + 10); p = buf.readUInt32LE(p + 16);
+  for (let i = 0; i < n; i++) { const l = buf.readUInt16LE(p + 28), e = buf.readUInt16LE(p + 30), c = buf.readUInt16LE(p + 32); names.push(buf.toString('utf8', p + 46, p + 46 + l)); p += 46 + l + e + c; }
+  assert(names.every((x) => /\.(md|json)$/.test(x)), names.join(','));
+  await ctx.close(); return names;
+});
+
+await browser.close();
+const summary = { base, date: new Date().toISOString(), pass: results.filter((r) => r.result === 'PASS').length, fail: results.filter((r) => r.result === 'FAIL').length, results };
+if (shots) fs.writeFileSync(`${shots}/e2e-results.json`, JSON.stringify(summary, null, 2));
+console.log(`\n${summary.pass} passed, ${summary.fail} failed`);
+process.exit(summary.fail ? 1 : 0);

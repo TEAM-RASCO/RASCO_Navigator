@@ -1,0 +1,131 @@
+/* Design tokens. One place for every theme; components only use var(--*). All text/background pairs below were
+   chosen for WCAG AA contrast (checked by tests/unit/contrast.test.ts for the main pairs). */
+
+:root {
+  --font-ui: "Trebuchet MS", Verdana, Tahoma, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, "Yu Gothic UI", "Noto Sans JP", "Noto Sans KR", "Noto Sans Arabic", system-ui, sans-serif;
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --radius-l: 16px;
+  --toolbar-h: 64px;
+  --address-h: 30px;
+  --status-h: 28px;
+  --sidebar-w: 232px;
+  --shadow-panel: 0 1px 0 rgba(255,255,255,.6) inset, 0 2px 6px rgba(0,0,0,.18);
+  --brand-charcoal: #282828; /* background colour of the supplied JPEG logos */
+  --brand-offwhite: #f4f1ea;
+  --focus: #ffbf00;
+  --focus-ring: 0 0 0 3px var(--focus), 0 0 0 5px #000;
+  --dur: .18s;
+}
+
+/* Navigator Blue — default */
+:root, [data-theme="navigator-blue"] {
+  --side-solid: #e6eefa;
+  --bg: #dfe9f7;
+  --bg-grad: linear-gradient(180deg, #e9f1fc 0%, #cfdff4 100%);
+  --surface: #ffffff;
+  --surface-2: #f2f6fc;
+  --text: #13233d;
+  --text-muted: #44546d;
+  --link: #0b4fb3;
+  --border: #9db4d6;
+  --tb-grad: linear-gradient(180deg, #4f8fe6 0%, #2b67c8 45%, #1d4f9c 55%, #1a4690 100%);
+  --tb-text: #ffffff;
+  --tb-btn-hover: rgba(255,255,255,.18);
+  --addr-bg: #edf3fb;
+  --side-grad: linear-gradient(180deg, #f7faff 0%, #dde8f8 100%);
+  --side-item-hover: #c9dbf5;
+  --side-item-active: linear-gradient(180deg, #ffe9a6 0%, #ffd055 100%);
+  --side-item-active-text: #2a1f00;
+  --panel-title-grad: linear-gradient(180deg, #6aa2ec 0%, #2f6bc9 100%);
+  --panel-title-text: #ffffff;
+  --accent: #1d5fd1;
+  --accent-text: #ffffff;
+  --accent-2: #f08c00;
+  --status-bg: linear-gradient(180deg, #d8e4f5, #bdd0ec);
+  --theme-color: #1d4f9c;
+}
+
+[data-theme="emerald"] {
+  --side-solid: #e4f4ea;
+  --bg: #dff2e6;
+  --bg-grad: linear-gradient(180deg, #ecf8f0 0%, #cbe9d6 100%);
+  --surface: #ffffff;
+  --surface-2: #f0f9f3;
+  --text: #0f2a1b;
+  --text-muted: #3d5a49;
+  --link: #0a6b3a;
+  --border: #93c6a7;
+  --tb-grad: linear-gradient(180deg, #3cb371 0%, #1f8a50 45%, #156b3c 55%, #135f35 100%);
+  --tb-text: #ffffff;
+  --tb-btn-hover: rgba(255,255,255,.18);
+  --addr-bg: #eef8f1;
+  --side-grad: linear-gradient(180deg, #f6fcf8 0%, #d8efe1 100%);
+  --side-item-hover: #c4e6d0;
+  --side-item-active: linear-gradient(180deg, #fff1b8 0%, #ffd866 100%);
+  --side-item-active-text: #2a1f00;
+  --panel-title-grad: linear-gradient(180deg, #4fbf80 0%, #1c7f48 100%);
+  --panel-title-text: #ffffff;
+  --accent: #137a43;
+  --accent-text: #ffffff;
+  --accent-2: #c45f00;
+  --status-bg: linear-gradient(180deg, #d6eedd, #bfe2ca);
+  --theme-color: #156b3c;
+}
+
+[data-theme="professional"] {
+  --side-solid: #eceef1;
+  --bg: #e7e8ea;
+  --bg-grad: linear-gradient(180deg, #f1f2f4 0%, #dcdee2 100%);
+  --surface: #ffffff;
+  --surface-2: #f5f6f7;
+  --text: #1b1d21;
+  --text-muted: #4a4f57;
+  --link: #1f4e8c;
+  --border: #b4b9c1;
+  --tb-grad: linear-gradient(180deg, #6b727d 0%, #4a515b 45%, #3a4049 55%, #353b43 100%);
+  --tb-text: #ffffff;
+  --tb-btn-hover: rgba(255,255,255,.16);
+  --addr-bg: #f2f3f5;
+  --side-grad: linear-gradient(180deg, #fafbfc 0%, #e3e5e9 100%);
+  --side-item-hover: #d6d9de;
+  --side-item-active: linear-gradient(180deg, #e2ebf7 0%, #c4d6ee 100%);
+  --side-item-active-text: #10243f;
+  --panel-title-grad: linear-gradient(180deg, #7d8591 0%, #4f5661 100%);
+  --panel-title-text: #ffffff;
+  --accent: #2c5aa0;
+  --accent-text: #ffffff;
+  --accent-2: #9a5b00;
+  --status-bg: linear-gradient(180deg, #e2e4e8, #cdd1d7);
+  --theme-color: #3a4049;
+}
+
+/* ALMAZ Heritage — CANDIDATE palette derived from the actual ALMAZ ONLINE client UI tokens
+   (apps/client/src/ui/style.css: ink #181c22, charcoal #292d33, paper #e9e3d6, brass #c6a36c, brass-dk #8a6d3e).
+   Provisional until the ALMAZ brand palette is confirmed. */
+[data-theme="almaz-heritage"] {
+  --side-solid: #ebe4d5;
+  --bg: #d9d2c2;
+  --bg-grad: linear-gradient(180deg, #e9e3d6 0%, #d3cab6 100%);
+  --surface: #f7f3ea;
+  --surface-2: #efe8da;
+  --text: #181c22;
+  --text-muted: #4b4f55;
+  --link: #6b4f1f;
+  --border: #b8a888;
+  --tb-grad: linear-gradient(180deg, #3a3f46 0%, #292d33 45%, #1f2329 55%, #181c22 100%);
+  --tb-text: #f4f1e8;
+  --tb-btn-hover: rgba(198,163,108,.22);
+  --addr-bg: #efe8da;
+  --side-grad: linear-gradient(180deg, #f4efe4 0%, #e2d9c6 100%);
+  --side-item-hover: #e0d2b2;
+  --side-item-active: linear-gradient(180deg, #d9bb86 0%, #c6a36c 100%);
+  --side-item-active-text: #181c22;
+  --panel-title-grad: linear-gradient(180deg, #3a3f46 0%, #292d33 100%);
+  --panel-title-text: #f4f1e8;
+  --accent: #8a6d3e;
+  --accent-text: #ffffff;
+  --accent-2: #8a6d3e;
+  --status-bg: linear-gradient(180deg, #e2d9c6, #cfc3a8);
+  --theme-color: #181c22;
+}

@@ -1,0 +1,18 @@
+# dependencies / build output
+node_modules/
+dist/
+coverage/
+test-results/
+# secrets and local data
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.log
+.DS_Store
+Thumbs.db
+# private workspace must never enter this repository
+WORK_PRIVATE/
+GAME_PROJECTS/
+captures/

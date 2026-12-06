@@ -1,0 +1,646 @@
+{
+  "schemaVersion": 1,
+  "games": [
+    {
+      "id": "mode-city-rp",
+      "name": "MODE CITY RP",
+      "status": "planned",
+      "nearRelease": true,
+      "featured": false,
+      "order": 1,
+      "buildAvailable": false,
+      "mediaStatus": "not_available",
+      "media": [],
+      "releaseDate": null,
+      "playUrl": null,
+      "description": {
+        "ja": "都市型オンラインロールプレイを目指す開発予定作品。",
+        "en": "A planned title aiming to be an urban online role-playing game."
+      }
+    },
+    {
+      "id": "mode-city-wars",
+      "name": "MODE CITY WARS",
+      "status": "upcoming",
+      "nearRelease": true,
+      "featured": false,
+      "order": 2,
+      "buildAvailable": true,
+      "mediaStatus": "available",
+      "media": [
+        {
+          "captureId": "wars-civic-district",
+          "kind": "hero",
+          "src": "/media/games/mode-city-wars/wars-civic-district",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "normal",
+          "alt": {
+            "ja": "ドーム屋根の大きな庁舎の前の通りに立つプレイヤーキャラクター",
+            "en": "The player character standing on the street in front of a large domed civic building"
+          },
+          "caption": {
+            "ja": "シビック地区。ドーム屋根の庁舎が並ぶ街並み",
+            "en": "Civic District, with its domed government building"
+          }
+        },
+        {
+          "captureId": "wars-spawn-downtown",
+          "kind": "gameplay",
+          "src": "/media/games/mode-city-wars/wars-spawn-downtown",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "normal",
+          "alt": {
+            "ja": "ビルが立ち並ぶダウンタウンの交差点に立つプレイヤーとゲーム画面の表示",
+            "en": "The player at a downtown intersection lined with buildings, with the game HUD visible"
+          },
+          "caption": {
+            "ja": "ダウンタウンのスタート地点（通常の画面表示）",
+            "en": "Downtown starting point (normal HUD)"
+          }
+        },
+        {
+          "captureId": "wars-drive-moped",
+          "kind": "gameplay",
+          "src": "/media/games/mode-city-wars/wars-drive-moped",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "normal",
+          "alt": {
+            "ja": "歩道でスクーターに乗るプレイヤーキャラクターの後ろ姿",
+            "en": "The player character riding a scooter on the sidewalk, seen from behind"
+          },
+          "caption": {
+            "ja": "スクーターに乗って街を移動",
+            "en": "Getting around the city by scooter"
+          }
+        },
+        {
+          "captureId": "wars-neon-casino",
+          "kind": "scenery",
+          "src": "/media/games/mode-city-wars/wars-neon-casino",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "normal",
+          "alt": {
+            "ja": "夜のカジノ地区。明かりのともる高層ビルと光る建物",
+            "en": "The casino district at night, with lit high-rises and glowing buildings"
+          },
+          "caption": {
+            "ja": "夜のネオン・カジノ地区",
+            "en": "Neon Casino district at night"
+          }
+        },
+        {
+          "captureId": "wars-downtown-bank",
+          "kind": "scenery",
+          "src": "/media/games/mode-city-wars/wars-downtown-bank",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "normal",
+          "alt": {
+            "ja": "雨の夜のダウンタウン。街灯に照らされた通りとビル",
+            "en": "Downtown on a rainy night, with the street and buildings lit by streetlights"
+          },
+          "caption": {
+            "ja": "雨の夜のダウンタウン",
+            "en": "Downtown on a rainy night"
+          }
+        },
+        {
+          "captureId": "wars-albany-corridor-albany-gate",
+          "kind": "scenery",
+          "src": "/media/games/mode-city-wars/wars-albany-corridor-albany-gate",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "normal",
+          "alt": {
+            "ja": "高層ビルが立つ広場の前の通りに立つプレイヤー",
+            "en": "The player on a street in front of a plaza with high-rise towers"
+          },
+          "caption": {
+            "ja": "アルバニー回廊の高層ビル街",
+            "en": "High-rises in the Albany Corridor"
+          }
+        },
+        {
+          "captureId": "wars-downtown-gun-store",
+          "kind": "scenery",
+          "src": "/media/games/mode-city-wars/wars-downtown-gun-store",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "normal",
+          "alt": {
+            "ja": "れんが造りの建物が並ぶ昼のダウンタウンの交差点",
+            "en": "A downtown intersection in daytime lined with brick buildings"
+          },
+          "caption": {
+            "ja": "昼のダウンタウンの交差点",
+            "en": "A downtown intersection by day"
+          }
+        },
+        {
+          "captureId": "wars-offshore-islands",
+          "kind": "scenery",
+          "src": "/media/games/mode-city-wars/wars-offshore-islands",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "normal",
+          "alt": {
+            "ja": "島の緑地に立つれんがの壁と塔",
+            "en": "A brick wall and tower on the green of an island"
+          },
+          "caption": {
+            "ja": "オフショア諸島地区",
+            "en": "The Offshore Islands district"
+          }
+        },
+        {
+          "captureId": "wars-commercial-port",
+          "kind": "scenery",
+          "src": "/media/games/mode-city-wars/wars-commercial-port",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "normal",
+          "alt": {
+            "ja": "港の高速道路から見える遠くの高層ビル群",
+            "en": "The distant skyline seen from a highway at the commercial port"
+          },
+          "caption": {
+            "ja": "商業港から望むスカイライン",
+            "en": "The skyline from the Commercial Port"
+          }
+        },
+        {
+          "captureId": "wars-old-harbor",
+          "kind": "scenery",
+          "src": "/media/games/mode-city-wars/wars-old-harbor",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "normal",
+          "alt": {
+            "ja": "朝の旧港。赤レンガの建物と海に架かる高架橋",
+            "en": "The Old Harbor in the morning, with a red-brick building and an elevated bridge over the water"
+          },
+          "caption": {
+            "ja": "朝の旧港（曇り）",
+            "en": "Old Harbor on a cloudy morning"
+          }
+        },
+        {
+          "captureId": "wars-beach",
+          "kind": "scenery",
+          "src": "/media/games/mode-city-wars/wars-beach",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "normal",
+          "alt": {
+            "ja": "海辺の地区の通り。遊園地のコースターとゲートが見える",
+            "en": "A seaside street with an amusement park coaster and gate in view"
+          },
+          "caption": {
+            "ja": "ビーチ地区の遊園地",
+            "en": "The amusement park in the Beach district"
+          }
+        },
+        {
+          "captureId": "wars-airport",
+          "kind": "scenery",
+          "src": "/media/games/mode-city-wars/wars-airport",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "normal",
+          "alt": {
+            "ja": "空港前の道路。店舗の並ぶターミナル沿いの通り",
+            "en": "The road outside the airport, along the terminal with its storefronts"
+          },
+          "caption": {
+            "ja": "空港地区の道路",
+            "en": "The Airport road"
+          }
+        },
+        {
+          "captureId": "wars-motor-arena-old-dome-stadium",
+          "kind": "scenery",
+          "src": "/media/games/mode-city-wars/wars-motor-arena-old-dome-stadium",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "normal",
+          "alt": {
+            "ja": "夕方の大通り。奥にドーム型のアリーナが見える",
+            "en": "A wide avenue in the evening with a domed arena in the distance"
+          },
+          "caption": {
+            "ja": "夕方のモーターアリーナ／旧ドーム地区",
+            "en": "Motor Arena / Old Dome district in the evening"
+          }
+        },
+        {
+          "captureId": "wars-south-works",
+          "kind": "scenery",
+          "src": "/media/games/mode-city-wars/wars-south-works",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "normal",
+          "alt": {
+            "ja": "工業地区の道路と長い赤茶色の工場の建物",
+            "en": "An industrial road beside a long rust-coloured factory building"
+          },
+          "caption": {
+            "ja": "サウス・ワークス工業地区",
+            "en": "The South Works industrial district"
+          }
+        },
+        {
+          "captureId": "wars-eastern-estates",
+          "kind": "scenery",
+          "src": "/media/games/mode-city-wars/wars-eastern-estates",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "normal",
+          "alt": {
+            "ja": "緑地の中に建つ大きな集合住宅",
+            "en": "A large apartment block surrounded by green space"
+          },
+          "caption": {
+            "ja": "イースタン・エステーツ地区",
+            "en": "The Eastern Estates district"
+          }
+        },
+        {
+          "captureId": "wars-feature-city-map",
+          "kind": "feature",
+          "src": "/media/games/mode-city-wars/wars-feature-city-map",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "normal",
+          "alt": {
+            "ja": "道路や地区が描かれた街全体の地図画面",
+            "en": "The full city map screen showing roads and districts"
+          },
+          "caption": {
+            "ja": "街全体の地図（M キー）",
+            "en": "The city map (M key)"
+          }
+        },
+        {
+          "captureId": "wars-feature-phone",
+          "kind": "feature",
+          "src": "/media/games/mode-city-wars/wars-feature-phone",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "normal",
+          "alt": {
+            "ja": "ゲーム内スマートフォンのアプリ画面を開いたプレイヤー",
+            "en": "The player with the in-game smartphone app screen open"
+          },
+          "caption": {
+            "ja": "ゲーム内スマートフォン",
+            "en": "The in-game phone"
+          }
+        }
+      ],
+      "releaseDate": null,
+      "playUrl": null,
+      "description": {
+        "ja": "都市を舞台とするオンラインアクションサンドボックス。",
+        "en": "An online action sandbox set in a city."
+      }
+    },
+    {
+      "id": "almaz-online",
+      "name": "ALMAZ ONLINE",
+      "status": "in_development",
+      "nearRelease": false,
+      "featured": true,
+      "order": 3,
+      "buildAvailable": true,
+      "mediaStatus": "available",
+      "media": [
+        {
+          "captureId": "almaz-noon-plaza",
+          "kind": "hero",
+          "src": "/media/games/almaz-online/almaz-noon-plaza",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "normal",
+          "alt": {
+            "ja": "昼の町の広場。白い大きな建物と石畳の道に立つプレイヤー",
+            "en": "The town plaza at noon: the player on a paved path before a large white building"
+          },
+          "caption": {
+            "ja": "昼の ALMAZ の町の広場",
+            "en": "ALMAZ town plaza at noon"
+          }
+        },
+        {
+          "captureId": "almaz-spawn-test1",
+          "kind": "gameplay",
+          "src": "/media/games/almaz-online/almaz-spawn-test1",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "normal",
+          "alt": {
+            "ja": "木々と家並みに囲まれた町の通りに立つプレイヤーとゲーム画面の表示",
+            "en": "The player on a town street among trees and houses, with the game HUD visible"
+          },
+          "caption": {
+            "ja": "町の通り（通常の画面表示）",
+            "en": "A town street (normal HUD)"
+          }
+        },
+        {
+          "captureId": "almaz-forest-afternoon",
+          "kind": "scenery",
+          "src": "/media/games/almaz-online/almaz-forest-afternoon",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "normal",
+          "alt": {
+            "ja": "午後の森の斜面。赤土の道と大きな木々",
+            "en": "A forested slope in the afternoon, with a red-earth track and tall trees"
+          },
+          "caption": {
+            "ja": "午後の森",
+            "en": "The forest in the afternoon"
+          }
+        },
+        {
+          "captureId": "almaz-escarpment",
+          "kind": "scenery",
+          "src": "/media/games/almaz-online/almaz-escarpment",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "normal",
+          "alt": {
+            "ja": "草原に立つプレイヤーと大きな木。遠くまで広がる平原",
+            "en": "The player in a grassland by a large tree, with plains stretching into the distance"
+          },
+          "caption": {
+            "ja": "東の大断崖（グレート・イースタン・エスカープメント）付近の草原",
+            "en": "Grassland near the Great Eastern Escarpment"
+          }
+        },
+        {
+          "captureId": "almaz-dusk-town",
+          "kind": "scenery",
+          "src": "/media/games/almaz-online/almaz-dusk-town",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "normal",
+          "alt": {
+            "ja": "夕暮れの町。暗くなりかけた広場と家並み",
+            "en": "The town at dusk, with the plaza and houses growing dark"
+          },
+          "caption": {
+            "ja": "夕暮れの町",
+            "en": "The town at dusk"
+          }
+        },
+        {
+          "captureId": "almaz-night-lanterns",
+          "kind": "scenery",
+          "src": "/media/games/almaz-online/almaz-night-lanterns",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "normal",
+          "alt": {
+            "ja": "夜の町。ランタンの明かりがともる建物の前のプレイヤー",
+            "en": "The town at night: the player before buildings lit by lanterns"
+          },
+          "caption": {
+            "ja": "夜の町とランタンの明かり",
+            "en": "The town at night by lantern light"
+          }
+        },
+        {
+          "captureId": "almaz-biret-main",
+          "kind": "scenery",
+          "src": "/media/games/almaz-online/almaz-biret-main",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "normal",
+          "alt": {
+            "ja": "赤土の広場の向こうに家並みが続く鉄道の町",
+            "en": "A railway town with houses beyond an open red-earth square"
+          },
+          "caption": {
+            "ja": "鉄道の町ビレト",
+            "en": "BIRET, the railway town"
+          }
+        },
+        {
+          "captureId": "almaz-kesel-slope",
+          "kind": "scenery",
+          "src": "/media/games/almaz-online/almaz-kesel-slope",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "normal",
+          "alt": {
+            "ja": "赤土の地面と石造りの家々が並ぶ鉱山の町",
+            "en": "A mining town with stone houses on red earth"
+          },
+          "caption": {
+            "ja": "鉱山の町ケセル",
+            "en": "KESEL, the mining town"
+          }
+        },
+        {
+          "captureId": "almaz-plaza-clean",
+          "kind": "scenery",
+          "src": "/media/games/almaz-online/almaz-plaza-clean",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "hidden",
+          "alt": {
+            "ja": "画面表示を消した状態の町の広場と白い大きな建物",
+            "en": "The town plaza and a large white building with the HUD hidden"
+          },
+          "caption": {
+            "ja": "町の広場（撮影用に画面表示を非表示）",
+            "en": "The town plaza (HUD hidden for this shot)"
+          }
+        },
+        {
+          "captureId": "almaz-character-creator",
+          "kind": "feature",
+          "src": "/media/games/almaz-online/almaz-character-creator",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "creator UI",
+          "alt": {
+            "ja": "体型や外見を調整するキャラクター作成画面",
+            "en": "The character creator screen for adjusting body and appearance"
+          },
+          "caption": {
+            "ja": "キャラクター作成",
+            "en": "Character creator"
+          }
+        },
+        {
+          "captureId": "almaz-lobby",
+          "kind": "feature",
+          "src": "/media/games/almaz-online/almaz-lobby",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "lobby UI",
+          "alt": {
+            "ja": "町を背景に中央にキャラクターが立つロビー画面",
+            "en": "The lobby screen with the character standing in the centre of a town backdrop"
+          },
+          "caption": {
+            "ja": "ロビー画面",
+            "en": "The lobby"
+          }
+        }
+      ],
+      "releaseDate": null,
+      "playUrl": null,
+      "description": {
+        "ja": "大規模オープンワールドオンラインゲーム。",
+        "en": "A large-scale open-world online game."
+      }
+    }
+  ]
+}

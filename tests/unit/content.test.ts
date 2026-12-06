@@ -1,0 +1,79 @@
+// Build gate: catalog / news / wiki must validate and every referenced media file must exist at its real size.
+import { describe, expect, it } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import catalog from '../../src/content/catalog.json';
+import news from '../../src/content/news.json';
+import wiki from '../../src/content/wiki.json';
+import { validateCatalog, validateNews, validateWiki, type Catalog } from '../../src/content/schema';
+
+const pub = path.resolve(__dirname, '../../public');
+const webpSize = (f: string) => {
+  const b = fs.readFileSync(f);
+  if (b.toString('ascii', 0, 4) !== 'RIFF' || b.toString('ascii', 8, 12) !== 'WEBP') throw new Error(`${f} is not WebP`);
+  const chunk = b.toString('ascii', 12, 16);
+  if (chunk === 'VP8X') return { w: 1 + b.readUIntLE(24, 3), h: 1 + b.readUIntLE(27, 3) };
+  if (chunk === 'VP8 ') return { w: b.readUInt16LE(26) & 0x3fff, h: b.readUInt16LE(28) & 0x3fff };
+  if (chunk === 'VP8L') { const n = b.readUInt32LE(21); return { w: (n & 0x3fff) + 1, h: ((n >> 14) & 0x3fff) + 1 }; }
+  throw new Error(`${f}: unknown WebP chunk ${chunk}`);
+};
+
+describe('public content', () => {
+  const cat = catalog as Catalog;
+  it('catalog validates', () => expect(validateCatalog(cat)).toEqual([]));
+  it('news validates', () => expect(validateNews(news, new Set(cat.games.map((g) => g.id)))).toEqual([]));
+  it('wiki validates', () => expect(validateWiki(wiki)).toEqual([]));
+
+  it('MODE CITY RP: planned, no build, zero media, no play link, no date', () => {
+    const rp = cat.games.find((g) => g.id === 'mode-city-rp')!;
+    expect(rp.status).toBe('planned');
+    expect(rp.buildAvailable).toBe(false);
+    expect(rp.media).toHaveLength(0);
+    expect(rp.mediaStatus).toBe('not_available');
+    expect(rp.playUrl).toBeNull();
+    expect(rp.releaseDate).toBeNull();
+    expect(fs.existsSync(path.join(pub, 'media/games/mode-city-rp'))).toBe(false);
+  });
+  it('RP and WARS are near-release; ALMAZ is featured and not released', () => {
+    const by = Object.fromEntries(cat.games.map((g) => [g.id, g]));
+    expect(by['mode-city-rp'].nearRelease && by['mode-city-wars'].nearRelease).toBe(true);
+    expect(by['almaz-online'].featured).toBe(true);
+    expect(by['almaz-online'].status).not.toBe('released');
+  });
+  it('no release dates or play links are set (none verified)', () => {
+    for (const g of cat.games) { expect(g.releaseDate).toBeNull(); expect(g.playUrl).toBeNull(); }
+  });
+  it('every media variant exists, is WebP, and has the declared size (no upscaling)', () => {
+    for (const g of cat.games) for (const m of g.media) for (const w of m.widths) {
+      const f = path.join(pub, `${m.src}-${w}.webp`);
+      expect(fs.existsSync(f), f).toBe(true);
+      const s = webpSize(f);
+      expect(s.w).toBe(w);
+      expect(Math.abs(s.h - Math.round((w * m.height) / m.width))).toBeLessThanOrEqual(1);
+    }
+  });
+  it('no unreferenced files in public/media (only reviewed, catalogued media is published)', () => {
+    const dir = path.join(pub, 'media/games');
+    if (!fs.existsSync(dir)) return;
+    const referenced = new Set(cat.games.flatMap((g) => g.media.flatMap((m) => m.widths.map((w) => `${m.src}-${w}.webp`))));
+    const walk = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
+    for (const f of walk(dir)) expect(referenced.has('/' + path.relative(pub, f).split(path.sep).join('/')), f).toBe(true);
+  });
+});
+
+describe('brand assets', () => {
+  const expected: Record<string, string> = {
+    'rasco-primary-square.jpg': 'b818bbe10b7ded6abfcf8f1ee07d8a78a36b0cbf27415e3d0e06e5157c92966a',
+    'rasco-landscape.jpg': '0edccc9ba1be9db177008f7490b637638cab91732023cbb40ed8c85b4de7673c',
+    'rasco-portrait-9x16.jpg': '66750af1b18c428b32a0182e9903c9ab37a2b682c34c91747fd74abd037407c4',
+    'rasco-portrait-3x4.jpg': '5b379ebb36c1b9b8effdb5fade3855e794772e69634dc2c0f5816392bdae1e45',
+    'rasco-square-small-mark.jpg': 'a4e73f7a08c8e46a4bd8f677a776b59facfcf97befe0cec688c158d1e4a0e45c',
+    'rasco-dark-transparent.png': '3f52bb97519fd0f49409e1adee18f0ad582bd4513e32b6840ecd7049221e197f',
+    'rasco-map-slogan.jpg': 'c20391a8f2994d9870c629b96d91bfad9805aac171a96082d48252ff2024d68a',
+    'rasco-slogan.jpg': 'd351747282477832ecfca4e6f998211968a3d14a3bbef8de11a2d5fa6f11fc04',
+  };
+  it('all eight supplied logos are present with original bytes', async () => {
+    const { createHash } = await import('node:crypto');
+    for (const [f, h] of Object.entries(expected)) expect(createHash('sha256').update(fs.readFileSync(path.join(pub, 'brand', f))).digest('hex'), f).toBe(h);
+  });
+});

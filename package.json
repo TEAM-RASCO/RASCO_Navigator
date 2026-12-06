@@ -1,0 +1,30 @@
+{
+  "name": "rasco-navigator",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "RASCO Navigator — TEAM RASCO official portal (static-first)",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run validate && tsc -p tsconfig.json --noEmit && vite build && node scripts/postbuild.mjs",
+    "preview": "vite preview --port 4173",
+    "validate": "vitest run tests/unit/content.test.ts",
+    "test": "vitest run",
+    "test:e2e": "node tests/e2e/run.mjs",
+    "scan": "node scripts/scan-leaks.mjs"
+  },
+  "dependencies": {
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.2",
+    "@vitejs/plugin-react": "5.1.0",
+    "jsdom": "27.0.1",
+    "playwright-core": "1.63.0",
+    "typescript": "5.9.3",
+    "vite": "7.1.12",
+    "vitest": "3.2.4"
+  }
+}

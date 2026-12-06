@@ -1,0 +1,96 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { PrefsProvider, usePrefs, shouldShowStartup, markStartupShown, sessionStore, localStore } from './prefs';
+import { RouterProvider, useRouter, sectionOf, type Route } from './router';
+import { playSound } from './sound';
+import { Toolbar } from '../ui/Toolbar';
+import { Sidebar } from '../ui/Sidebar';
+import { StatusBar } from '../ui/StatusBar';
+import { Startup } from '../ui/Startup';
+import { HomePage } from '../pages/Home';
+import { GamesPage, GameDetailPage } from '../pages/Games';
+import { NewsPage, ArticlePage } from '../pages/News';
+import { WikiPage, WikiArticlePage } from '../pages/Wiki';
+import { DownloadsPage } from '../pages/Downloads';
+import { CommunityPage } from '../pages/Community';
+import { AboutPage } from '../pages/About';
+import { SettingsPage } from '../pages/Settings';
+import { NotFoundPage } from '../pages/NotFound';
+import { useTitle } from '../ui/common';
+
+function Page({ route }: { route: Route }) {
+  switch (route.name) {
+    case 'home': return <HomePage />;
+    case 'games': return <GamesPage />;
+    case 'game': return <GameDetailPage id={route.id} />;
+    case 'news': return <NewsPage />;
+    case 'article': return <ArticlePage id={route.id} />;
+    case 'wiki': return <WikiPage />;
+    case 'wikiArticle': return <WikiArticlePage id={route.id} />;
+    case 'downloads': return <DownloadsPage />;
+    case 'community': return <CommunityPage />;
+    case 'about': return <AboutPage />;
+    case 'settings': return <SettingsPage />;
+    case 'notFound': return <NotFoundPage />;
+  }
+}
+
+function Shell() {
+  const { prefs, set, t } = usePrefs();
+  const { route, path } = useRouter();
+  const [drawer, setDrawer] = useState(false); // mobile drawer (independent of the persisted desktop sidebar state)
+  const [startup, setStartup] = useState(() => shouldShowStartup(prefs.startup, sessionStore(), localStore()));
+  const mainRef = useRef<HTMLElement>(null);
+  const first = useRef(true);
+  useTitle(null);
+
+  // move focus to the main region after client-side navigation (screen readers announce the new page)
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    setDrawer(false);
+    mainRef.current?.focus({ preventScroll: true });
+    mainRef.current?.scrollTo?.({ top: 0 });
+    window.scrollTo({ top: 0 });
+    playSound('navigate', prefs.sound, prefs.volume);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [path]);
+
+  const closeStartup = useCallback(() => { markStartupShown(sessionStore(), localStore()); setStartup(false); }, []);
+  useEffect(() => {
+    const on = () => setStartup(true);
+    window.addEventListener('rasco:replay-startup', on);
+    return () => window.removeEventListener('rasco:replay-startup', on);
+  }, []);
+
+  const toggleSidebar = () => {
+    if (window.matchMedia('(max-width: 899px)').matches) setDrawer((d) => !d);
+    else set({ sidebarOpen: !prefs.sidebarOpen });
+    playSound('toggle', prefs.sound, prefs.volume);
+  };
+  const sidebarVisible = prefs.sidebarOpen;
+
+  return (
+    <div className="app" data-sidebar={sidebarVisible ? 'open' : 'closed'} data-drawer={drawer ? 'open' : 'closed'}>
+      <a className="skip-link" href="#main">{t('skip.toMain')}</a>
+      <Toolbar onToggleSidebar={toggleSidebar} sidebarOpen={sidebarVisible} drawerOpen={drawer} />
+      <div className="app-body">
+        <Sidebar current={sectionOf(route)} drawerOpen={drawer} onClose={() => setDrawer(false)} />
+        {drawer && <div className="drawer-scrim" onClick={() => setDrawer(false)} aria-hidden="true" />}
+        <main id="main" ref={mainRef} tabIndex={-1} className="main" aria-live="off">
+          <Page route={route} />
+        </main>
+      </div>
+      <StatusBar />
+      {startup && <Startup onDone={closeStartup} />}
+    </div>
+  );
+}
+
+export function App() {
+  return (
+    <PrefsProvider>
+      <RouterProvider>
+        <Shell />
+      </RouterProvider>
+    </PrefsProvider>
+  );
+}
