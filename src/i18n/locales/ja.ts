@@ -395,6 +395,10 @@ export const ja = {
   "media.mini": "小型プレイヤーで続ける",
   "media.closeMini": "プレイヤーを閉じる",
   "media.noAutoplay": "自動再生はしません。",
+  "security.title": "脆弱性の報告",
+  "security.text": "サイトやゲームのセキュリティ上の問題を見つけた場合は、専用フォームから報告してください。パスワードや実際の認証情報は入力しないでください。",
+  "security.open": "脆弱性報告フォームを開く",
+  "security.unset": "報告フォームは準備中です。",
 } as const;
 
 export type MessageKey = keyof typeof ja;

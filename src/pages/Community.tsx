@@ -71,6 +71,12 @@ export function CommunityPage() {
       </Panel>
       <SupportForm kind="inquiry" />
       <SupportForm kind="feedback" />
+      <Panel title={t('security.title')} id="c-security">
+        <p>{t('security.text')}</p>
+        {SITE.securityForm
+          ? <a className="btn" href={SITE.securityForm} target="_blank" rel="noopener noreferrer">{t('security.open')} <Icon name="external" size={16} /></a>
+          : <p className="muted">{t('security.unset')}</p>}
+      </Panel>
     </div>
   );
 }

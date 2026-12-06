@@ -6,7 +6,8 @@ import { useEffect, useMemo, useState } from 'react';
 import catalogJson from '../content/catalog.json';
 import newsJson from '../content/news.json';
 import wikiJson from '../content/wiki.json';
-import { validateCatalog, validateNews, validateWiki, type Catalog, type Game, type GameMedia, type NewsArticle, type NewsFile, type WikiArticle, type WikiFile } from '../content/schema';
+import authorsJson from '../content/authors.json';
+import { NEWS_CATEGORIES, validateCatalog, validateNews, validateWiki, type AuthorsFile, type Catalog, type Game, type GameMedia, type NewsArticle, type NewsFile, type WikiArticle, type WikiFile } from '../content/schema';
 import { sanitizeHtml } from '../services/sanitize';
 import { SITE } from '../config/site';
 import { setAssetOverride } from '../config/build';
@@ -14,7 +15,10 @@ import { useTitle } from '../ui/common';
 import { GameCard } from '../ui/GameCard';
 import { BlockEditor, type UploadHandler } from './BlockEditor';
 import { blocksToHtml, blocksToMarkdown, markdownToBlocks, NEWS_BLOCK_TYPES, slugify, WIKI_BLOCK_TYPES, type Block } from './blocks';
-import { GitHubClient, parseRepo, utf8ToBase64, type FileChange, type SaveResult } from './github';
+import { GitHubClient, parseRepo, roleOfLogin, utf8ToBase64, type FileChange, type SaveResult } from './github';
+import { ApprovalCenter } from './ApprovalCenter';
+import { THEMES } from '../app/prefs';
+import { addHistory, localToInstant, zoneOptions, describeInstant } from './publishing';
 import { blobToBase64, toWebpVariants, MAX_UPLOAD_BYTES } from './images';
 
 interface Draft { catalog: Catalog; news: NewsFile; wiki: WikiFile }
@@ -42,7 +46,7 @@ export function AdminPage() {
   const [draft, setDraft] = useState<Draft>(loadDraft);
   const [pending, setPending] = useState<Map<string, Pending>>(new Map());
   const [deletions, setDeletions] = useState<Set<string>>(new Set());
-  const [tab, setTab] = useState<'news' | 'wiki' | 'games' | 'save'>('news');
+  const [tab, setTab] = useState<'news' | 'wiki' | 'games' | 'save' | 'approval'>('news');
   useEffect(() => { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch { /* quota */ } }, [draft]);
   useEffect(() => {
     if (!pending.size) return;
@@ -67,7 +71,7 @@ export function AdminPage() {
     setPending(new Map()); setDeletions(new Set()); setDraft(clone(to));
   };
 
-  const errors = useMemo(() => [...validateCatalog(draft.catalog), ...validateNews(draft.news, new Set(draft.catalog.games.map((g) => g.id))), ...validateWiki(draft.wiki)], [draft]);
+  const errors = useMemo(() => [...validateCatalog(draft.catalog), ...validateNews(draft.news, new Set(draft.catalog.games.map((g) => g.id)), new Set(AUTHORS.authors.map((a) => a.id))), ...validateWiki(draft.wiki)], [draft]);
   const changed = useMemo(() => ({
     catalog: jsonText(draft.catalog) !== jsonText(base.catalog),
     news: jsonText(draft.news) !== jsonText(base.news),
@@ -83,14 +87,15 @@ export function AdminPage() {
       </header>
       <Connection base={base} onLoaded={(d) => { setBase(d); if (!changeCount || window.confirm('GitHub の最新版を読み込みます。今の下書きは破棄されます。よろしいですか？')) resetDraft(d); }} />
       <div className="admin-tabs" role="tablist" aria-label="編集対象">
-        {([['news', 'ニュース'], ['wiki', 'Wiki'], ['games', 'ゲーム情報'], ['save', `保存して送信${changeCount ? `（${changeCount}）` : ''}`]] as const).map(([id, l]) => (
+        {([['news', 'ニュース'], ['wiki', 'Wiki'], ['games', 'ゲーム情報'], ['save', `保存して送信${changeCount ? `（${changeCount}）` : ''}`], ['approval', '承認センター']] as const).map(([id, l]) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} className={`admin-tab${tab === id ? ' on' : ''}`} onClick={() => setTab(id)}>{l}</button>
         ))}
       </div>
       {tab === 'news' && <NewsEditor news={draft.news} games={draft.catalog.games} onChange={(news) => setDraft({ ...draft, news })} addPending={addPending} pending={pending} />}
       {tab === 'wiki' && <WikiEditor wiki={draft.wiki} onChange={(wiki) => setDraft({ ...draft, wiki })} />}
       {tab === 'games' && <GamesEditor catalog={draft.catalog} onChange={(catalog) => setDraft({ ...draft, catalog })} addPending={addPending} dropPath={dropPath} pending={pending} />}
-      {tab === 'save' && <SavePanel draft={draft} changed={changed} pending={pending} deletions={deletions} errors={errors}
+      {tab === 'approval' && <ApprovalCenter />}
+      {tab === 'save' && <SavePanel base={base} draft={draft} changed={changed} pending={pending} deletions={deletions} errors={errors}
         onSaved={() => { setBase(clone(draft)); for (const [p, v] of pending) { URL.revokeObjectURL(v.url); setAssetOverride(p, null); } setPending(new Map()); setDeletions(new Set()); }}
         onDiscard={() => { if (window.confirm('下書きをすべて破棄して、最後に読み込んだ版に戻します。よろしいですか？')) resetDraft(base); }} />}
     </div>
@@ -109,9 +114,11 @@ function Connection({ onLoaded }: { base: Draft; onLoaded: (d: Draft) => void })
     try {
       const gh = new GitHubClient(token.trim(), ref);
       const u = await gh.user();
+      // 08 §2: only Cartoon's and Milo's verified GitHub accounts may use a PAT here
+      if (roleOfLogin(u.login, SITE.admin) === 'denied') { sessionStorage.removeItem(TOKEN_KEY); setToken(''); setState(`${u.login} は許可されたアカウントではないため接続しませんでした。トークンは消去しました。`); return; }
       const push = await gh.canPush();
       sessionStorage.setItem(TOKEN_KEY, token.trim()); localStorage.setItem(REPO_KEY, repo.trim());
-      setState(push ? `接続しました：${u.login}（書き込み権限あり）` : `${u.login} にはこのリポジトリへの書き込み権限がありません。`);
+      setState((push ? `接続しました：${u.login}（書き込み権限あり）` : `${u.login} にはこのリポジトリへの書き込み権限がありません。`) + (SITE.admin.allowedLogins.length ? '' : ' ※許可アカウント一覧（VITE_ADMIN_GITHUB_LOGINS）が未設定です。'));
     } catch (e) { setState(`接続できませんでした（${(e as Error).message}）。トークンとリポジトリ名を確認してください。`); }
   };
   const loadLatest = async () => {
@@ -145,6 +152,45 @@ function Connection({ onLoaded }: { base: Draft; onLoaded: (d: Draft) => void })
 }
 
 /* ---------------------------------------------------------------- news */
+const AUTHORS = authorsJson as AuthorsFile;
+const CATEGORY_JA: Record<string, string> = { official: '公式発表', 'dev-blog': '開発ブログ', 'dev-report': '開発レポート', 'release-notes': 'リリースノート', 'network-notice': 'ネットワーク告知', community: 'コミュニティニュース', 'tech-journal': '技術ジャーナル', press: 'プレスリリース', feature: '特集', archive: '歴史アーカイブ' };
+
+/** Q165: preview in every theme and on PC / phone width */
+function PreviewFrame({ children }: { children: React.ReactNode }) {
+  const [theme, setTheme] = useState<string>(document.documentElement.dataset.theme ?? 'navigator-blue');
+  const [device, setDevice] = useState<'pc' | 'phone'>('pc');
+  return (
+    <section className="admin-preview" aria-label="プレビュー">
+      <p className="muted small">プレビュー（公開時の見た目）
+        <select value={theme} onChange={(e) => setTheme(e.target.value)} aria-label="プレビューのテーマ">{THEMES.map((t) => <option key={t} value={t}>{t}</option>)}</select>
+        <select value={device} onChange={(e) => setDevice(e.target.value as 'pc' | 'phone')} aria-label="プレビューの端末"><option value="pc">PC</option><option value="phone">スマホ幅（390px）</option></select>
+      </p>
+      <div className="preview-frame" data-theme={theme} style={{ maxWidth: device === 'phone' ? 390 : undefined }}>{children}</div>
+    </section>
+  );
+}
+
+/** Q168/Q169/Q286: scheduled publication, minute precision, any IANA zone, shown with UTC and a DST/ambiguity check */
+function Schedule({ a, update }: { a: NewsArticle; update: (p: Partial<NewsArticle>) => void }) {
+  const zones = useMemo(zoneOptions, []);
+  const [zone, setZone] = useState(a.publishTz ?? Intl.DateTimeFormat().resolvedOptions().timeZone);
+  const [local, setLocal] = useState('');
+  const r = local ? localToInstant(local, zone) : null;
+  return (
+    <fieldset><legend>予約公開（任意・分単位）</legend>
+      {a.publishAt ? <p className="small">予約中：{describeInstant(a.publishAt, a.publishTz ?? 'UTC')} <button type="button" className="btn-mini" onClick={() => update({ publishAt: null, publishTz: null })}>予約を解除</button></p> : <p className="muted small">予約なし（マージ後すぐ公開）</p>}
+      <label>タイムゾーン<input list="tz-list" value={zone} onChange={(e) => setZone(e.target.value)} /></label>
+      <datalist id="tz-list">{zones.map((z) => <option key={z} value={z} />)}</datalist>
+      <label>現地の日時<input type="datetime-local" step={60} value={local} onChange={(e) => setLocal(e.target.value)} /></label>
+      {r && 'error' in r && <p className="notice notice-warn" role="alert">{r.error}</p>}
+      {r && 'iso' in r && <>
+        <p className="small">{describeInstant(r.iso, zone)}{r.note && <><br /><strong>{r.note}</strong></>}</p>
+        <button type="button" className="btn-mini" onClick={() => { update({ publishAt: r.iso, publishTz: zone, date: r.iso.slice(0, 10) }); setLocal(''); }}>この日時で予約する</button>
+      </>}
+      <p className="muted small">GitHub Actions が約15分ごとに確認して公開します（数分〜十数分の遅れがあり得ます。秒単位の保証はしません）。予約記事も公開リポジトリ上では公開日前に読めるため、機密情報は入れないでください。</p>
+    </fieldset>
+  );
+}
 function NewsEditor({ news, games, onChange, addPending, pending }: { news: NewsFile; games: Game[]; onChange: (n: NewsFile) => void; addPending: (p: string, b: Blob) => void; pending: Map<string, Pending> }) {
   const [sel, setSel] = useState<string | null>(news.articles[0]?.id ?? null);
   const a = news.articles.find((x) => x.id === sel) ?? null;
@@ -159,6 +205,7 @@ function NewsEditor({ news, games, onChange, addPending, pending }: { news: News
     const art: NewsArticle = { id, date: today(), title: { ja: '新しいお知らせ', en: '' }, bodyHtml: '', blocks: [], attachments: [], gameIds: [] };
     onChange({ ...news, articles: [art, ...news.articles] }); setSel(id);
   };
+  const duplicate = () => { if (!a) return; const id = `${today()}-${Date.now().toString(36).slice(-4)}`; onChange({ ...news, articles: [{ ...clone(a), id, date: today(), title: { ...a.title, ja: `${a.title.ja}（複製）` }, top: false, pinned: false, history: [], publishAt: null }, ...news.articles] }); setSel(id); };
   const remove = () => { if (a && window.confirm(`「${a.title.ja}」を削除しますか？`)) { onChange({ ...news, articles: news.articles.filter((x) => x.id !== a.id) }); setSel(null); } };
   const onUpload: UploadHandler = async (kind, file) => {
     if (!a) throw new Error('記事を選んでください');
@@ -196,18 +243,24 @@ function NewsEditor({ news, games, onChange, addPending, pending }: { news: News
               <label>日付<input type="date" value={a.date} onChange={(e) => update({ date: e.target.value })} /></label>
               <label>タイトル（日本語・必須）<input value={a.title.ja} onChange={(e) => update({ title: { ...a.title, ja: e.target.value } })} /></label>
               <label>タイトル（英語）<input value={a.title.en ?? ''} onChange={(e) => update({ title: { ...a.title, en: e.target.value } })} /></label>
+              <label>分類（News Center）<select value={a.category ?? 'official'} onChange={(e) => update({ category: e.target.value as NewsArticle['category'] })}>
+                {NEWS_CATEGORIES.map((c) => <option key={c} value={c}>{CATEGORY_JA[c]}</option>)}</select></label>
+              <fieldset><legend>公開名義（操作アカウントとは別。複数選ぶと共同執筆）</legend>
+                {AUTHORS.authors.map((au) => <label key={au.id} className="check"><input type="checkbox" checked={a.authorIds?.includes(au.id) ?? false} onChange={(e) => update({ authorIds: e.target.checked ? [...(a.authorIds ?? []), au.id] : (a.authorIds ?? []).filter((x) => x !== au.id) })} /> {au.displayName}</label>)}
+              </fieldset>
+              <label className="check"><input type="checkbox" checked={!!a.top} onChange={(e) => update({ top: e.target.checked })} /> トップ記事にする</label>
+              <label className="check"><input type="checkbox" checked={!!a.pinned} onChange={(e) => update({ pinned: e.target.checked })} /> 一覧の先頭に固定する</label>
+              <label>タグ（カンマ区切り）<input value={(a.tags ?? []).join(', ')} onChange={(e) => update({ tags: e.target.value.split(',').map((x) => x.trim()).filter(Boolean).slice(0, 10) })} /></label>
+              <Schedule a={a} update={update} />
               <fieldset><legend>関連ゲーム</legend>
                 {games.map((g) => <label key={g.id} className="check"><input type="checkbox" checked={a.gameIds?.includes(g.id) ?? false} onChange={(e) => update({ gameIds: e.target.checked ? [...(a.gameIds ?? []), g.id] : (a.gameIds ?? []).filter((x) => x !== g.id) })} /> {g.name}</label>)}
               </fieldset>
             </div>
             <h3>本文（日本語）</h3>
             <BlockEditor label="本文" blocks={(a.blocks ?? []) as Block[]} onChange={(blocks) => update({ blocks })} types={NEWS_BLOCK_TYPES} onUpload={onUpload} />
-            <p><button type="button" className="btn btn-danger" onClick={remove}>この記事を削除</button></p>
+            <p className="row"><button type="button" className="btn" onClick={duplicate}>この記事を複製</button> <button type="button" className="btn btn-danger" onClick={remove}>この記事を削除</button></p>
           </section>
-          <section className="admin-preview" aria-label="プレビュー">
-            <p className="muted small">プレビュー（公開時の見た目）</p>
-            <article className="article" lang="ja"><h2>{a.title.ja}</h2><time>{a.date}</time><div className="rich" dangerouslySetInnerHTML={{ __html: preview }} /></article>
-          </section>
+          <PreviewFrame><article className="article" lang="ja"><h2>{a.title.ja}</h2><time>{a.date}</time><div className="rich" dangerouslySetInnerHTML={{ __html: preview }} /></article></PreviewFrame>
         </>
       ) : <p className="muted">左から記事を選ぶか、新しい記事を作ってください。</p>}
     </div>
@@ -353,11 +406,15 @@ function GamesEditor({ catalog, onChange, addPending, dropPath, pending }: { cat
 }
 
 /* ---------------------------------------------------------------- save */
-function SavePanel({ draft, changed, pending, deletions, errors, onSaved, onDiscard }: { draft: Draft; changed: { catalog: boolean; news: boolean; wiki: boolean }; pending: Map<string, Pending>; deletions: Set<string>; errors: string[]; onSaved: () => void; onDiscard: () => void }) {
+function SavePanel({ base, draft, changed, pending, deletions, errors, onSaved, onDiscard }: { base: Draft; draft: Draft; changed: { catalog: boolean; news: boolean; wiki: boolean }; pending: Map<string, Pending>; deletions: Set<string>; errors: string[]; onSaved: () => void; onDiscard: () => void }) {
   const [title, setTitle] = useState('');
   const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle');
   const [msg, setMsg] = useState('');
   const [result, setResult] = useState<SaveResult | null>(null);
+  const [publicOk, setPublicOk] = useState(false);
+  const [reason, setReason] = useState('');
+  const editedIds = draft.news.articles.filter((a) => { const b = base.news.articles.find((x) => x.id === a.id); return b && JSON.stringify({ ...b, history: undefined }) !== JSON.stringify({ ...a, history: undefined }); }).map((a) => a.id);
+  const needReason = editedIds.length > 0;
   const files = [
     ...(changed.catalog ? ['src/content/catalog.json'] : []), ...(changed.news ? ['src/content/news.json'] : []), ...(changed.wiki ? ['src/content/wiki.json'] : []),
     ...[...pending.keys()], ...[...deletions].map((d) => `${d}（削除）`),
@@ -369,14 +426,15 @@ function SavePanel({ draft, changed, pending, deletions, errors, onSaved, onDisc
     try {
       const changes: FileChange[] = [];
       if (changed.catalog) changes.push({ path: 'src/content/catalog.json', base64: utf8ToBase64(jsonText(draft.catalog)) });
-      if (changed.news) changes.push({ path: 'src/content/news.json', base64: utf8ToBase64(jsonText(draft.news)) });
+      // Q15/Q170: an edit of an existing article gets a public history entry with the reason, and is re-approved via the PR
+      if (changed.news) changes.push({ path: 'src/content/news.json', base64: utf8ToBase64(jsonText(addHistory(draft.news, editedIds, reason.trim(), today()))) });
       if (changed.wiki) changes.push({ path: 'src/content/wiki.json', base64: utf8ToBase64(jsonText(draft.wiki)) });
       for (const [p, v] of pending) changes.push({ path: p, base64: await blobToBase64(v.blob) });
       for (const d of deletions) changes.push({ path: d, base64: null });
       const gh = new GitHubClient(token, ref);
       const who = (await gh.user()).login;
       const prTitle = title.trim() || `管理画面からの更新（${new Date().toLocaleDateString('ja-JP')}）`;
-      const body = [`管理者モードから ${who} が送信しました。`, '', '変更したファイル:', ...files.map((f) => `- ${f}`), '',
+      const body = [`管理者モードから ${who} が送信しました（操作アカウント）。公開名義は記事データの authorIds に従います。`, '', reason.trim() ? `修正理由: ${reason.trim()}` : '', '公開範囲の確認: 送信者が「機密レベル0（PUBLIC）の内容だけ」であることを確認済み。', '', '変更したファイル:', ...files.map((f) => `- ${f}`), '',
         pending.size ? '新しい画像・ファイルが含まれています。ゲーム画面の場合は、実際のビルドから撮影したものか確認してからマージしてください。' : '',
         'CI（テスト・ビルド・漏えいスキャン）が通ったことを確認してからマージしてください。'].join('\n');
       const r = await gh.saveAsPullRequest(changes, prTitle, body, 'admin');
@@ -395,8 +453,10 @@ function SavePanel({ draft, changed, pending, deletions, errors, onSaved, onDisc
         {files.length ? <><p>変更されたファイル：</p><ul>{files.map((f) => <li key={f}><code>{f}</code></li>)}</ul></> : <p className="muted">変更はありません。</p>}
         {errors.length > 0 && <div className="notice notice-warn" role="alert"><p>このままでは保存できません。次の点を直してください：</p><ul>{errors.map((e) => <li key={e}>{e}</li>)}</ul></div>}
         <label className="field">変更の説明（任意）<input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="例：12月12日のお知らせを追加" /></label>
+        {needReason && <label className="field">修正理由（既存の記事を変更したため必須。公開編集履歴に載ります）<input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={200} /></label>}
+        <label className="check"><input type="checkbox" checked={publicOk} onChange={(e) => setPublicOk(e.target.checked)} /> 送信する内容は<strong>一般公開してよいもの（機密レベル0）だけ</strong>です。このリポジトリとプルリクエストは公開されており、予約記事も公開日前に GitHub 上で読めることを理解しました。</label>
         <div className="row">
-          <button type="button" className="btn btn-primary" disabled={!files.length || errors.length > 0 || state === 'busy'} onClick={() => void save()}>保存して送信（プルリクエストを作成）</button>
+          <button type="button" className="btn btn-primary" disabled={!files.length || errors.length > 0 || state === 'busy' || !publicOk || (needReason && !reason.trim())} onClick={() => void save()}>保存して送信（プルリクエストを作成）</button>
           <button type="button" className="btn" onClick={exportFiles}>JSON を書き出す（手動用）</button>
           <button type="button" className="btn btn-danger" onClick={onDiscard}>下書きを破棄</button>
         </div>

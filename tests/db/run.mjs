@@ -249,6 +249,39 @@ test('A03 audit log readable only with audit.read', () => {
   expectDenied(as('authenticated', OWNER, `delete from public.audit_events`), 'audit delete');
 });
 
+// ---- Master Spec PHASE 05 (migrations 000200/000300): six levels, individual permissions, access expiry
+test('M01 six levels: role_level mapping and CONTRIBUTOR drafts only', () => {
+  eq(su(`select string_agg(public.role_level(r)::text, ',' order by r) from unnest(array['OWNER','CO_FOUNDER','ADMINISTRATOR','EDITOR','CONTRIBUTOR']::public.staff_role[]) r`), '5,4,3,2,1');
+  su(`update public.staff_accounts set role = 'CONTRIBUTOR' where user_id = '${TRANS}'`);
+  eq(as('authenticated', TRANS, `select public.has_cap('content.edit')`).out, 't', 'contributor edits');
+  eq(as('authenticated', TRANS, `select public.has_cap('content.submit')`).out, 'f', 'contributor cannot submit');
+  su(`update public.staff_accounts set role = 'TRANSLATOR' where user_id = '${TRANS}'`);
+});
+test('M02 access expiry stops every capability automatically; only staff.manage may set it', () => {
+  expectDenied(as('authenticated', EDITOR, `select public.set_access_expiry('${REVIEWER}', now() - interval '1 minute')`), 'editor sets expiry');
+  expectDenied(as('authenticated', ADMIN, `select public.set_access_expiry('${REVIEWER}', now() - interval '1 minute')`), 'admin lacks staff.manage');
+  expectOk(as('authenticated', OWNER, `select public.set_access_expiry('${REVIEWER}', now() - interval '1 minute')`));
+  eq(as('authenticated', REVIEWER, `select public.has_cap('content.review')`).out, 'f', 'expired');
+  eq(as('authenticated', REVIEWER, `select (public.my_staff_context() ->> 'capabilities')`).out, '[]', 'context shows no caps');
+  expectOk(as('authenticated', OWNER, `select public.set_access_expiry('${REVIEWER}', null)`));
+  eq(as('authenticated', REVIEWER, `select public.has_cap('content.review')`).out, 't', 'restored');
+  expectDenied(as('authenticated', OWNER, `select public.set_access_expiry('${OWNER}', now())`), 'own expiry');
+  eq(su(`select count(*) from public.audit_events where action = 'staff.access_expiry'`), '2');
+});
+test('M03 individual permissions: grant and revoke, never staff management; low roles refused', () => {
+  expectOk(as('authenticated', OWNER, `select public.set_individual_caps('${EDITOR}', array['translation.edit'], array['content.submit'])`));
+  eq(as('authenticated', EDITOR, `select public.has_cap('translation.edit')`).out, 't', 'extra granted');
+  eq(as('authenticated', EDITOR, `select public.has_cap('content.submit')`).out, 'f', 'revoked');
+  expectDenied(as('authenticated', OWNER, `select public.set_individual_caps('${EDITOR}', array['staff.manage'], '{}')`), 'staff.manage as extra');
+  expectDenied(as('authenticated', EDITOR, `select public.set_individual_caps('${EDITOR}', array['content.publish'], '{}')`), 'self grant');
+  expectDenied(as('authenticated', CO, `select public.set_individual_caps('${EDITOR}', array['content.publish'], '{}')`), 'co-founder lacks staff.manage');
+  expectDenied(as('anon', null, `select public.set_individual_caps('${EDITOR}', array['content.publish'], '{}')`), 'anonymous');
+  expectOk(as('authenticated', OWNER, `select public.set_individual_caps('${EDITOR}', '{}', '{}')`));
+});
+test('M04 fifteen content locales exist (Q228)', () => {
+  eq(su(`select count(*) from unnest(enum_range(null::public.locale_code))`), '15');
+});
+
 for (const [name, fn] of queue) {
   try { await fn(); results.push([name, 'PASS']); console.log('PASS', name); }
   catch (e) { results.push([name, 'FAIL']); console.log('FAIL', name, '\n   ', String(e.message).split('\n').slice(0, 4).join('\n    ')); }

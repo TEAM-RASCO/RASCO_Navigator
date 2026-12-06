@@ -7,6 +7,7 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  workflow_call: # used by scheduled-publish.yml
 permissions:
   contents: read
   pages: write
@@ -39,6 +40,10 @@ jobs:
           VITE_VOTE_API_BASE: ${{ vars.VOTE_API_BASE }}
           VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          VITE_SECURITY_FORM_URL: ${{ vars.SECURITY_FORM_URL }}
+          VITE_ADMIN_GITHUB_LOGINS: ${{ vars.ADMIN_GITHUB_LOGINS }}
+          VITE_FOUNDER_GITHUB_LOGIN: ${{ vars.FOUNDER_GITHUB_LOGIN }}
+          VITE_APPROVER_GITHUB_LOGINS: ${{ vars.APPROVER_GITHUB_LOGINS }}
           VITE_DISCORD_TEAM: ${{ vars.DISCORD_TEAM }}
           VITE_DISCORD_ALMAZ: ${{ vars.DISCORD_ALMAZ }}
           VITE_DISCORD_WARS: ${{ vars.DISCORD_WARS }}

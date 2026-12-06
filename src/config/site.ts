@@ -27,6 +27,9 @@ export function publicKeyOnly(v: unknown): string | null {
 }
 
 const env = import.meta.env;
+function logins(v: unknown): string[] {
+  return (clean(v) ?? '').split(',').map((x) => x.trim().toLowerCase()).filter((x) => /^[a-z0-9](?:[a-z0-9-]{0,38})$/.test(x));
+}
 
 export const SITE = {
   name: 'RASCO Navigator',
@@ -56,5 +59,15 @@ export const SITE = {
     key: publicKeyOnly(env.VITE_SUPABASE_PUBLISHABLE_KEY),
   },
   /** admin mode: team repository "owner/name" and base branch that pull requests target (unset until the repo exists) */
-  admin: { repo: clean(env.VITE_GITHUB_REPO), base: clean(env.VITE_GITHUB_BASE) ?? 'main' },
+  admin: {
+    repo: clean(env.VITE_GITHUB_REPO), base: clean(env.VITE_GITHUB_BASE) ?? 'main',
+    /** 08 §2: GitHub logins allowed to use a PAT here — Cartoon and Milo only (comma separated, case-insensitive) */
+    allowedLogins: logins(env.VITE_ADMIN_GITHUB_LOGINS),
+    /** Q01/Q181: Cartoon's GitHub login (Founder, emergency publishing) */
+    founderLogin: logins(env.VITE_FOUNDER_GITHUB_LOGIN)[0] ?? null,
+    /** Q174: delegated final approvers (subset of allowedLogins) */
+    approverLogins: logins(env.VITE_APPROVER_GITHUB_LOGINS),
+  },
+  /** Q309: dedicated Google Form for vulnerability reports. Unset = no link is shown (never a placeholder link). */
+  securityForm: httpsOnly(env.VITE_SECURITY_FORM_URL),
 } as const;

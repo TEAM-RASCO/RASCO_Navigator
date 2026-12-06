@@ -396,4 +396,8 @@ export const en: Messages = {
   "media.mini": "Continue in mini player",
   "media.closeMini": "Close player",
   "media.noAutoplay": "Never autoplays.",
+  "security.title": "Report a security vulnerability",
+  "security.text": "If you find a security problem in the site or our games, please report it with the dedicated form. Do not enter passwords or real credentials.",
+  "security.open": "Open the vulnerability report form",
+  "security.unset": "The report form is being prepared.",
 };

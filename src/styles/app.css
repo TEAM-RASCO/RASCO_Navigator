@@ -461,3 +461,6 @@ html[data-route="game"] .toolbar { display: none; }
 .rmp-ctl input[type="range"] { flex: 1; min-width: 100px; } .rmp-time { font-variant-numeric: tabular-nums; font-size: .8rem; }
 .rmp-host { position: fixed; inset-inline-end: 12px; bottom: calc(var(--status-h) + 12px); width: min(360px, calc(100vw - 24px)); z-index: 60; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
 html[data-route="game"] .sidebar { top: 0; height: calc(100dvh - var(--status-h)); }
+.preview-frame { background: var(--bg); padding: 10px; border: 1px dashed var(--border); border-radius: var(--radius-s); color: var(--text); margin-inline: auto; }
+.approval-list { list-style: none; padding: 0; display: grid; gap: 10px; }
+.ci-success { color: #137a43; } .ci-failure { color: #a31515; } .ci-pending { color: #9a5b00; }
