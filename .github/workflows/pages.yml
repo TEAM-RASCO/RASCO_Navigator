@@ -41,9 +41,11 @@ jobs:
           VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
           VITE_SECURITY_FORM_URL: ${{ vars.SECURITY_FORM_URL }}
-          VITE_ADMIN_GITHUB_LOGINS: ${{ vars.ADMIN_GITHUB_LOGINS }}
-          VITE_FOUNDER_GITHUB_LOGIN: ${{ vars.FOUNDER_GITHUB_LOGIN }}
-          VITE_APPROVER_GITHUB_LOGINS: ${{ vars.APPROVER_GITHUB_LOGINS }}
+          # admin allowlist (public GitHub logins; they end up in the public bundle either way). Repository
+          # variables override these defaults.
+          VITE_ADMIN_GITHUB_LOGINS: ${{ vars.ADMIN_GITHUB_LOGINS || 'ontoonto0828-bit,Milo-admin' }}
+          VITE_FOUNDER_GITHUB_LOGIN: ${{ vars.FOUNDER_GITHUB_LOGIN || 'ontoonto0828-bit' }}
+          VITE_APPROVER_GITHUB_LOGINS: ${{ vars.APPROVER_GITHUB_LOGINS || 'Milo-admin' }}
           VITE_DISCORD_TEAM: ${{ vars.DISCORD_TEAM }}
           VITE_DISCORD_ALMAZ: ${{ vars.DISCORD_ALMAZ }}
           VITE_DISCORD_WARS: ${{ vars.DISCORD_WARS }}
