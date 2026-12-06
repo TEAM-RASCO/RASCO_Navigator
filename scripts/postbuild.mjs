@@ -53,6 +53,23 @@ const end = Buffer.alloc(22); end.writeUInt32LE(0x06054b50, 0); end.writeUInt16L
 fs.mkdirSync(path.join(dist, 'downloads'), { recursive: true });
 fs.writeFileSync(path.join(dist, 'downloads/rasco-wiki-public.zip'), Buffer.concat([...chunks, cd, end]));
 
+// 2b) RSS 2.0 feed of published news (REV.05 Q148). Scheduled articles (publishAt in the future) are excluded.
+{
+  const news = JSON.parse(fs.readFileSync(path.join(root, 'src/content/news.json'), 'utf8'));
+  const origin = (process.env.VITE_SITE_ORIGIN || 'https://teamrasco.website').replace(/\/$/, '');
+  const site = origin + BASE;
+  const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const text = (h) => String(h).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 400);
+  const now = Date.now();
+  const items = news.articles.filter((a) => !a.publishAt || Date.parse(a.publishAt) <= now).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 50);
+  const xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>',
+    '<title>RASCO Navigator — News Center</title>', `<link>${esc(site)}news</link>`, `<atom:link href="${esc(site)}feed.xml" rel="self" type="application/rss+xml"/>`,
+    '<description>TEAM RASCO official news. MAKE WORLDS. MOVE PEOPLE.</description>', '<language>ja</language>',
+    ...items.map((a) => `<item><title>${esc(a.title.ja)}</title><link>${esc(site)}news/${esc(a.id)}</link><guid isPermaLink="true">${esc(site)}news/${esc(a.id)}</guid><pubDate>${new Date(a.publishAt || `${a.date}T00:00:00+09:00`).toUTCString()}</pubDate><category>${esc(a.category || 'official')}</category><description>${esc(text(a.bodyHtml))}</description></item>`),
+    '</channel></rss>'].join('\n');
+  fs.writeFileSync(path.join(dist, 'feed.xml'), xml + '\n');
+}
+
 // 3) service worker: precache the app shell + brand + icons (not game media: fetched on demand, cached at runtime)
 const all = walk(dist).filter((f) => !f.endsWith('.map') && !f.endsWith('404.html') && !f.endsWith('sw.js'));
 const precache = all.filter((f) => /\/(assets|icons)\//.test(f) || /index\.html$|manifest\.webmanifest$/.test(f) || /\/brand\/rasco-(primary-square|dark-transparent|landscape)\./.test(f)).map(rel);

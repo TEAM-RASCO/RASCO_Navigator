@@ -16,6 +16,13 @@ export type Route =
   | { name: 'community' }
   | { name: 'about' }
   | { name: 'settings' }
+  | { name: 'search' }
+  | { name: 'authors' }
+  | { name: 'author'; id: string }
+  | { name: 'calendar' }
+  | { name: 'network' }
+  | { name: 'archive' }
+  | { name: 'updates' }
   | { name: 'admin' }
   | { name: 'adminGithub' }
   | { name: 'notFound'; path: string };
@@ -34,6 +41,8 @@ export function matchRoute(pathname: string): Route {
     case 'admin':
       // /admin = staff console (or the GitHub editor when no account backend is configured); /admin/github = GitHub editor
       return !b ? { name: 'admin' } : b === 'github' ? { name: 'adminGithub' } : { name: 'notFound', path: p };
+    case 'authors': return b ? (id ? { name: 'author', id } : { name: 'notFound', path: p }) : { name: 'authors' };
+    case 'search': case 'calendar': case 'network': case 'archive': case 'updates':
     case 'downloads': case 'community': case 'about': case 'settings':
       return b ? { name: 'notFound', path: p } : { name: a };
     default: return { name: 'notFound', path: p };
@@ -46,6 +55,7 @@ export function sectionOf(r: Route): string {
     case 'game': return 'games';
     case 'article': return 'news';
     case 'wikiArticle': return 'wiki';
+    case 'author': return 'authors';
     case 'notFound': return '';
     default: return r.name;
   }

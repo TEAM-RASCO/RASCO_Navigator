@@ -33,6 +33,15 @@ export interface Game {
   releaseDate: string | null;
   playUrl: string | null;
   description: LocalText;
+  /** Q126/Q127/Q128 development stage + manual percentage + feature breakdown (manual input only; omit if unknown) */
+  progress?: { stage: LocalText; percent: number; updated: string; features?: { name: LocalText; percent: number }[] } | null;
+  /** Q105 minimum / recommended / maximum requirements (omit if not announced) */
+  requirements?: { tier: 'minimum' | 'recommended' | 'maximum'; items: { label: LocalText; value: LocalText }[] }[] | null;
+  /** Q135/Q137 game version history */
+  updates?: { version: string; date: string; kind: 'major' | 'minor' | 'fix' | 'emergency'; summary: LocalText }[];
+  /** Q129 optional public roadmap, Q130 schedule changes / delays */
+  roadmap?: { label: LocalText; target: string | null; done: boolean }[];
+  scheduleChanges?: { date: string; from: string | null; to: string | null; reason: LocalText }[];
 }
 export interface Catalog { schemaVersion: 1; games: Game[] }
 
@@ -55,6 +64,8 @@ export interface NewsArticle {
   top?: boolean;
   pinned?: boolean;
   tags?: string[];
+  /** Q147 manually chosen related articles (automatic ones are added by shared game / tag / category) */
+  relatedIds?: string[];
   /**
    * Scheduled publication (Q168/Q286, minute precision): ISO date-time with offset, e.g. 2026-12-24T18:00:00+09:00.
    * The article is excluded from the built site until this time; the scheduled workflow rebuilds the site.
@@ -130,6 +141,9 @@ export function validateCatalog(c: unknown): string[] {
     if (g.releaseDate !== null && !ISO_DATE.test(String(g.releaseDate))) e.push(`${p}: releaseDate must be null or YYYY-MM-DD (verified only)`);
     if (g.playUrl !== null && !isSafeUrl(g.playUrl)) e.push(`${p}: playUrl must be null or a safe URL`);
     if (g.playUrl && g.status !== 'released') e.push(`${p}: playUrl only allowed for released games`);
+    if (g.progress && !(g.progress.percent >= 0 && g.progress.percent <= 100 && ISO_DATE.test(g.progress.updated))) e.push(`${p}: progress percent 0-100 and updated date required`);
+    for (const u of g.updates ?? []) if (!ISO_DATE.test(u.date) || !['major', 'minor', 'fix', 'emergency'].includes(u.kind)) e.push(`${p}: update ${u.version} needs date and kind`);
+    for (const r of g.roadmap ?? []) if (r.target !== null && !ISO_DATE.test(r.target)) e.push(`${p}: roadmap target must be null or YYYY-MM-DD`);
     if (!Array.isArray(g.media)) { e.push(`${p}: media[] required`); continue; }
     if (g.mediaStatus === 'available' && g.media.length === 0) e.push(`${p}: mediaStatus available but no media`);
     if (g.mediaStatus !== 'available' && g.media.length > 0) e.push(`${p}: media present but mediaStatus is ${g.mediaStatus}`);
@@ -169,6 +183,15 @@ export function validateNews(n: unknown, gameIds: Set<string>, authorIds?: Set<s
 }
 
 /** Articles visible at `now` (scheduled ones are hidden until publishAt). */
+/** Q147: manual related first, then automatic (shared games x3, shared tags x2, same category x1) */
+export function relatedArticles(a: NewsArticle, all: NewsArticle[], n = 4): NewsArticle[] {
+  const manual = (a.relatedIds ?? []).map((id) => all.find((x) => x.id === id)).filter((x): x is NewsArticle => !!x && x.id !== a.id);
+  const scored = all.filter((x) => x.id !== a.id && !manual.includes(x)).map((x) => ({ x, s:
+    3 * (x.gameIds ?? []).filter((g) => a.gameIds?.includes(g)).length + 2 * (x.tags ?? []).filter((g) => a.tags?.includes(g)).length + ((x.category ?? 'official') === (a.category ?? 'official') ? 1 : 0) }))
+    .filter((r) => r.s > 0).sort((p, q) => q.s - p.s || q.x.date.localeCompare(p.x.date)).map((r) => r.x);
+  return [...manual, ...scored].slice(0, n);
+}
+
 export const isPublishedAt = (a: Pick<NewsArticle, 'publishAt'>, now = Date.now()) => !a.publishAt || Date.parse(a.publishAt) <= now;
 
 export function validateAuthors(f: unknown, gameIds: Set<string>): string[] {

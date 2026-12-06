@@ -18,6 +18,16 @@ export const NAV: Array<{ id: string; to: string; icon: IconName; label: Message
   { id: 'settings', to: '/settings', icon: 'settings', label: 'nav.settings' },
 ];
 
+/** Information center links added by the Master Spec (REV.04/05/07); the original eight items above are unchanged. */
+export const NAV_INFO: Array<{ id: string; to: string; icon: IconName; label: MessageKey }> = [
+  { id: 'search', to: '/search', icon: 'globe', label: 'nav.search' },
+  { id: 'calendar', to: '/calendar', icon: 'games', label: 'nav.calendar' },
+  { id: 'network', to: '/network', icon: 'globe', label: 'nav.network' },
+  { id: 'authors', to: '/authors', icon: 'community', label: 'nav.authors' },
+  { id: 'archive', to: '/archive', icon: 'wiki', label: 'nav.archive' },
+  { id: 'updates', to: '/updates', icon: 'news', label: 'nav.updates' },
+];
+
 export function Sidebar({ current, drawerOpen, onClose }: { current: string; drawerOpen: boolean; onClose: () => void }) {
   const { t, prefs, set } = usePrefs();
   const ref = useRef<HTMLElement>(null);
@@ -44,6 +54,14 @@ export function Sidebar({ current, drawerOpen, onClose }: { current: string; dra
           </li>
         ))}
       </ul>
+      <div className="nav-sub">
+        <p className="nav-sub-title">{t('nav.info')}</p>
+        <ul className="nav-list">
+          {NAV_INFO.map((n) => (
+            <li key={n.id}><Link to={n.to} className={`nav-item${current === n.id ? ' active' : ''}`} aria-current={current === n.id ? 'page' : undefined}><Icon name={n.icon} size={20} /><span>{t(n.label)}</span></Link></li>
+          ))}
+        </ul>
+      </div>
       <SidebarResize width={prefs.sidebarWidth} onChange={(w) => set({ sidebarWidth: w })} label={t('sidebar.resize')} />
     </nav>
   );

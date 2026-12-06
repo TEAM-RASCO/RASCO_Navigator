@@ -17,6 +17,9 @@ import { CommunityPage } from '../pages/Community';
 import { AboutPage } from '../pages/About';
 import { SettingsPage } from '../pages/Settings';
 import { NotFoundPage } from '../pages/NotFound';
+import { SearchPage, useSearchShortcut } from '../pages/Search';
+import { ArchivePage, AuthorPage, AuthorsPage, CalendarPage, NetworkPage, UpdatesPage } from '../pages/Info';
+import { MiniPlayerHost } from '../ui/MediaPlayer';
 import { useTitle } from '../ui/common';
 import { supabaseConfigured } from '../services/supabase';
 
@@ -37,6 +40,13 @@ function Page({ route }: { route: Route }) {
     case 'community': return <CommunityPage />;
     case 'about': return <AboutPage />;
     case 'settings': return <SettingsPage />;
+    case 'search': return <SearchPage />;
+    case 'authors': return <AuthorsPage />;
+    case 'author': return <AuthorPage id={route.id} />;
+    case 'calendar': return <CalendarPage />;
+    case 'network': return <NetworkPage />;
+    case 'archive': return <ArchivePage />;
+    case 'updates': return <UpdatesPage />;
     case 'admin': return <Suspense fallback={<p className="loading">…</p>}>{supabaseConfigured ? <StaffConsole /> : <AdminPage />}</Suspense>;
     case 'adminGithub': return <Suspense fallback={<p className="loading">…</p>}><AdminPage /></Suspense>;
     case 'notFound': return <NotFoundPage />;
@@ -45,7 +55,10 @@ function Page({ route }: { route: Route }) {
 
 function Shell() {
   const { prefs, set, t } = usePrefs();
-  const { route, path } = useRouter();
+  const { route, path, navigate } = useRouter();
+  useSearchShortcut(navigate);
+  // Q99: game pages hide the top toolbar (the page keeps back / home links)
+  useEffect(() => { document.documentElement.dataset.route = route.name; }, [route.name]);
   const [drawer, setDrawer] = useState(false); // mobile drawer (independent of the persisted desktop sidebar state)
   const [startup, setStartup] = useState(() => shouldShowStartup(prefs.startup, sessionStore(), localStore()));
   const mainRef = useRef<HTMLElement>(null);
@@ -139,6 +152,7 @@ function Shell() {
           </div>
         </div>
       )}
+      <MiniPlayerHost />
       <CustomCursor />
     </div>
   );
