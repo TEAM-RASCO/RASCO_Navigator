@@ -5,10 +5,10 @@
       "version": "2026.12.06",
       "kind": "major",
       "date": "2026-12-06",
-      "status": "unreleased",
+      "status": "released",
       "summary": {
-        "ja": "Master Spec（REV.01–07）に基づく大型更新。第5テーマ Argent Crimson、RASCO Sound System、15言語、ニュース分類・RSS・検索、世界時計などを追加（公開前・Cartoon の確認待ち）。",
-        "en": "Major update based on the Master Spec (REV.01–07): fifth theme Argent Crimson, RASCO Sound System, 15 languages, news categories, RSS, search, world clock and more (not yet released; awaiting Cartoon's review)."
+        "ja": "Master Spec（REV.01–07）に基づく大型更新を公開。第5テーマ Argent Crimson、RASCO Sound System、15言語、ニュース分類・RSS・検索、世界時計などを追加。",
+        "en": "Major update based on the Master Spec (REV.01–07) released: fifth theme Argent Crimson, RASCO Sound System, 15 languages, news categories, RSS, search, world clock and more."
       }
     },
     {
