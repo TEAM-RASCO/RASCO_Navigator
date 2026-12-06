@@ -7,6 +7,10 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   base: '/',
-  build: { outDir: 'dist', emptyOutDir: true, target: 'es2022', sourcemap: false },
+  build: {
+    outDir: 'dist', emptyOutDir: true, target: 'es2022', sourcemap: false,
+    // the single-file build must be one JS module, so lazy chunks (admin mode) are inlined there
+    rollupOptions: process.env.VITE_SINGLE === '1' ? { output: { inlineDynamicImports: true } } : {},
+  },
   test: { environment: 'jsdom', include: ['tests/unit/**/*.test.ts', 'tests/unit/**/*.test.tsx'] },
 });

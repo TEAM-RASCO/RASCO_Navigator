@@ -25,7 +25,7 @@ async function newPage({ width = 1280, height = 800, prefs = null, startup = fal
   return { ctx, page };
 }
 
-const ROUTES = ['/', '/games', '/games/mode-city-rp', '/games/mode-city-wars', '/games/almaz-online', '/news', '/wiki', '/downloads', '/community', '/about', '/settings', '/no-such-page'];
+const ROUTES = ['/', '/games', '/games/mode-city-rp', '/games/mode-city-wars', '/games/almaz-online', '/news', '/wiki', '/downloads', '/community', '/about', '/settings', '/admin', '/no-such-page'];
 const WIDTHS = [360, 390, 768, 1280, 1920];
 
 await check('all routes render via deep link, have one h1, no console errors', async () => {
@@ -259,6 +259,69 @@ await check('public wiki ZIP downloads and contains only public text files', asy
   for (let i = 0; i < n; i++) { const l = buf.readUInt16LE(p + 28), e = buf.readUInt16LE(p + 30), c = buf.readUInt16LE(p + 32); names.push(buf.toString('utf8', p + 46, p + 46 + l)); p += 46 + l + e + c; }
   assert(names.every((x) => /\.(md|json)$/.test(x)), names.join(','));
   await ctx.close(); return names;
+});
+
+await check('admin mode: hidden from nav, noindex, block editing with live preview, image upload, save opens a PR (GitHub API mocked)', async () => {
+  const { ctx, page } = await newPage({ width: 1440, height: 900 });
+  const gh = [];
+  await page.route('https://api.github.com/**', async (route) => {
+    const req = route.request(); const u = new URL(req.url()).pathname; const body = req.postDataJSON?.() ?? null;
+    gh.push({ m: req.method(), u, body, auth: req.headers().authorization });
+    const j = (x, status = 200) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(x) });
+    if (u === '/user') return j({ login: 'tester' });
+    if (u === '/repos/team/site') return j({ permissions: { push: true } });
+    if (u.endsWith('/git/ref/heads/main')) return j({ object: { sha: 'BASE' } });
+    if (u.endsWith('/git/commits/BASE')) return j({ tree: { sha: 'T0' } });
+    if (u.endsWith('/git/blobs')) return j({ sha: 'B' + gh.length }, 201);
+    if (u.endsWith('/git/trees')) return j({ sha: 'T1' }, 201);
+    if (u.endsWith('/git/commits')) return j({ sha: 'C1' }, 201);
+    if (u.endsWith('/git/refs')) return j({}, 201);
+    if (u.endsWith('/pulls')) return j({ html_url: 'https://github.com/team/site/pull/1', number: 1 }, 201);
+    return j({ message: 'not mocked ' + u }, 404);
+  });
+  page.on('dialog', (d) => d.accept());
+  await page.goto(base + '/');
+  assert(await page.locator('nav a[href$="/admin"], aside a[href$="/admin"]').count() === 0, 'admin link visible in navigation');
+  await page.goto(base + '/admin'); await page.waitForSelector('main h1');
+  assert((await page.locator('main h1').innerText()).includes('管理者モード'), 'h1');
+  assert(await page.locator('meta[name="robots"][content*="noindex"]').count() === 1, 'noindex missing');
+  // connect
+  await page.getByLabel('リポジトリ（所有者/名前）').fill('team/site');
+  await page.getByLabel(/アクセストークン/).fill('github_pat_TEST');
+  await page.getByRole('button', { name: '接続を確認' }).click();
+  await page.getByText('接続しました：tester').waitFor();
+  // news article with blocks
+  await page.getByRole('tab', { name: 'ニュース' }).click();
+  await page.getByRole('button', { name: '＋ 新しい記事' }).click();
+  await page.getByLabel('タイトル（日本語・必須）').fill('E2E テスト記事');
+  await page.getByRole('button', { name: '＋ 大見出し' }).click();
+  await page.getByLabel('大見出し', { exact: true }).fill('見出しです');
+  await page.getByRole('button', { name: '＋ 段落' }).click();
+  await page.getByLabel('段落', { exact: true }).fill('本文 **太字** <script>alert(1)</script>');
+  await page.getByRole('button', { name: '＋ 画像' }).click();
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEklEQVR4nGP4z8CAFWEXHbQSACj/P8Fu7N9hAAAAAElFTkSuQmCC', 'base64');
+  await page.locator('.block input[type=file]').setInputFiles({ name: 'shot.png', mimeType: 'image/png', buffer: png });
+  await page.getByText('/news/').first().waitFor();
+  const prev = page.locator('.admin-preview');
+  await prev.locator('h2', { hasText: '見出しです' }).waitFor();
+  assert(await prev.locator('strong', { hasText: '太字' }).count() === 1, 'bold not rendered');
+  assert(await prev.locator('script').count() === 0, 'script leaked into preview');
+  assert(await prev.locator('img').evaluate((i) => i.complete && i.naturalWidth > 0), 'uploaded image not previewed');
+  // reorder: move paragraph above heading
+  await page.getByRole('button', { name: '段落を上へ' }).click();
+  assert((await page.locator('.block-list > li').first().innerText()).includes('段落'), 'reorder failed');
+  if (shots) await page.screenshot({ path: `${shots}/admin-news.png`, fullPage: true });
+  // save
+  await page.getByRole('tab', { name: /保存して送信/ }).click();
+  await page.getByRole('button', { name: /保存して送信（プルリクエストを作成）/ }).click();
+  await page.getByRole('link', { name: /pull\/1|プルリクエスト/ }).first().waitFor();
+  const tree = gh.find((c) => c.u.endsWith('/git/trees')).body.tree.map((t) => t.path);
+  assert(tree.includes('src/content/news.json'), 'news.json not committed');
+  assert(tree.some((p) => /^public\/news\/.+\/shot\.webp$/.test(p)), 'image not committed: ' + tree.join(','));
+  assert(gh.every((c) => c.auth === 'Bearer github_pat_TEST'), 'token not used');
+  assert(!gh.some((c) => ['PATCH', 'PUT', 'DELETE'].includes(c.m)), 'base branch written');
+  assert(page.errors.length === 0, page.errors.join('\n'));
+  await ctx.close(); return { committed: tree };
 });
 
 await browser.close();

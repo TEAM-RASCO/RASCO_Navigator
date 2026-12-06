@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { PrefsProvider, usePrefs, shouldShowStartup, markStartupShown, sessionStore, localStore } from './prefs';
 import { RouterProvider, useRouter, sectionOf, type Route } from './router';
 import { playSound } from './sound';
@@ -17,6 +17,9 @@ import { SettingsPage } from '../pages/Settings';
 import { NotFoundPage } from '../pages/NotFound';
 import { useTitle } from '../ui/common';
 
+// Admin mode is not part of the public navigation and is loaded only when /admin is opened.
+const AdminPage = lazy(() => import('../admin/AdminPage').then((m) => ({ default: m.AdminPage })));
+
 function Page({ route }: { route: Route }) {
   switch (route.name) {
     case 'home': return <HomePage />;
@@ -30,6 +33,7 @@ function Page({ route }: { route: Route }) {
     case 'community': return <CommunityPage />;
     case 'about': return <AboutPage />;
     case 'settings': return <SettingsPage />;
+    case 'admin': return <Suspense fallback={<p className="loading">…</p>}><AdminPage /></Suspense>;
     case 'notFound': return <NotFoundPage />;
   }
 }

@@ -45,6 +45,8 @@ export interface NewsArticle {
   image?: { src: string; alt: LocalText; width: number; height: number } | null;
   attachments?: { label: string; href: string }[];
   gameIds?: string[];
+  /** editor source (admin mode); bodyHtml is generated from it */
+  blocks?: unknown[];
 }
 export interface NewsFile { schemaVersion: 1; articles: NewsArticle[] }
 

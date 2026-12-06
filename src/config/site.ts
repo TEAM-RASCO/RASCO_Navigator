@@ -25,4 +25,6 @@ export const SITE = {
     feedbackForm: httpsOnly(env.VITE_FEEDBACK_FORM_URL),
   },
   votes: { apiBase: httpsOnly(env.VITE_VOTE_API_BASE) },
+  /** admin mode: team repository "owner/name" and base branch that pull requests target (unset until the repo exists) */
+  admin: { repo: clean(env.VITE_GITHUB_REPO), base: clean(env.VITE_GITHUB_BASE) ?? 'main' },
 } as const;

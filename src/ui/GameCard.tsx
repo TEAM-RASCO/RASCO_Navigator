@@ -17,7 +17,7 @@ export function MediaImg({ m, sizes, className, eager }: { m: GameMedia; sizes: 
     return <img className={className} src={asset(mediaUrl(m.src, one))} width={m.width} height={m.height} alt={alt.text} lang={alt.lang} decoding="async" />;
   }
   return (
-    <img className={className} src={mediaUrl(m.src, fallback)} srcSet={w.map((x) => `${mediaUrl(m.src, x)} ${x}w`).join(', ')} sizes={sizes}
+    <img className={className} src={asset(mediaUrl(m.src, fallback))} srcSet={w.map((x) => `${asset(mediaUrl(m.src, x))} ${x}w`).join(', ')} sizes={sizes}
       width={m.width} height={m.height} alt={alt.text} lang={alt.lang} loading={eager ? 'eager' : 'lazy'} decoding="async" />
   );
 }

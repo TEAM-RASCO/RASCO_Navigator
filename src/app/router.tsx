@@ -16,6 +16,7 @@ export type Route =
   | { name: 'community' }
   | { name: 'about' }
   | { name: 'settings' }
+  | { name: 'admin' }
   | { name: 'notFound'; path: string };
 
 export function matchRoute(pathname: string): Route {
@@ -29,7 +30,7 @@ export function matchRoute(pathname: string): Route {
     case 'games': return b ? (id ? { name: 'game', id } : { name: 'notFound', path: p }) : { name: 'games' };
     case 'news': return b ? (id ? { name: 'article', id } : { name: 'notFound', path: p }) : { name: 'news' };
     case 'wiki': return b ? (id ? { name: 'wikiArticle', id } : { name: 'notFound', path: p }) : { name: 'wiki' };
-    case 'downloads': case 'community': case 'about': case 'settings':
+    case 'downloads': case 'community': case 'about': case 'settings': case 'admin':
       return b ? { name: 'notFound', path: p } : { name: a };
     default: return { name: 'notFound', path: p };
   }
