@@ -1,4 +1,32 @@
 {
   "schemaVersion": 1,
-  "articles": []
+  "articles": [
+    {
+      "id": "2026-12-06-0r5w",
+      "date": "2026-12-06",
+      "title": {
+        "ja": "ウェブサイト公開！！",
+        "en": "Our website now available"
+      },
+      "bodyHtml": "<h2>我々のウェブサイトが正式にネット上に公開されました。</h2>\n<p>私たちの苦労して作ったウェブサイトがネット上に公開されました。ゲームのリリース予定日は12/12/2026　です。お楽しみに。</p>",
+      "blocks": [
+        {
+          "id": "bmxbi1z9t0",
+          "type": "h2",
+          "text": "我々のウェブサイトが正式にネット上に公開されました。"
+        },
+        {
+          "id": "bmxbi2onu1",
+          "type": "p",
+          "text": "私たちの苦労して作ったウェブサイトがネット上に公開されました。ゲームのリリース予定日は12/12/2026　です。お楽しみに。"
+        }
+      ],
+      "attachments": [],
+      "gameIds": [
+        "almaz-online",
+        "mode-city-wars",
+        "mode-city-rp"
+      ]
+    }
+  ]
 }
