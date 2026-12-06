@@ -16,6 +16,8 @@ export function MediaImg({ m, sizes, className, eager }: { m: GameMedia; sizes: 
     const one = w.includes(SINGLE_MEDIA_WIDTH) ? SINGLE_MEDIA_WIDTH : fallback;
     return <img className={className} src={asset(mediaUrl(m.src, one))} width={m.width} height={m.height} alt={alt.text} lang={alt.lang} decoding="async" />;
   }
+  // Q250 data saver: always the smallest captured width (low quality), no srcset upgrade
+  if (prefs.dataSaver) return <img className={className} src={asset(mediaUrl(m.src, w[0]))} width={m.width} height={m.height} alt={alt.text} lang={alt.lang} loading="lazy" decoding="async" />;
   return (
     <img className={className} src={asset(mediaUrl(m.src, fallback))} srcSet={w.map((x) => `${asset(mediaUrl(m.src, x))} ${x}w`).join(', ')} sizes={sizes}
       width={m.width} height={m.height} alt={alt.text} lang={alt.lang} loading={eager ? 'eager' : 'lazy'} decoding="async" />

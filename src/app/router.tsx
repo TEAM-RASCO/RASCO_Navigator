@@ -16,11 +16,22 @@ export type Route =
   | { name: 'community' }
   | { name: 'about' }
   | { name: 'settings' }
+  | { name: 'search' }
+  | { name: 'authors' }
+  | { name: 'author'; id: string }
+  | { name: 'calendar' }
+  | { name: 'network' }
+  | { name: 'archive' }
+  | { name: 'updates' }
+  | { name: 'clock' }
+  | { name: 'translations' }
+  | { name: 'diagnostics' }
   | { name: 'admin' }
+  | { name: 'adminGithub' }
   | { name: 'notFound'; path: string };
 
 export function matchRoute(pathname: string): Route {
-  const p = pathname.replace(/\/+$/, '') || '/';
+  const p = pathname.split(/[?#]/)[0].replace(/\/+$/, '') || '/';
   const seg = p.split('/').filter(Boolean).map((s) => { try { return decodeURIComponent(s); } catch { return s; } });
   if (seg.length === 0) return { name: 'home' };
   const [a, b, ...rest] = seg;
@@ -30,7 +41,12 @@ export function matchRoute(pathname: string): Route {
     case 'games': return b ? (id ? { name: 'game', id } : { name: 'notFound', path: p }) : { name: 'games' };
     case 'news': return b ? (id ? { name: 'article', id } : { name: 'notFound', path: p }) : { name: 'news' };
     case 'wiki': return b ? (id ? { name: 'wikiArticle', id } : { name: 'notFound', path: p }) : { name: 'wiki' };
-    case 'downloads': case 'community': case 'about': case 'settings': case 'admin':
+    case 'admin':
+      // /admin = staff console (or the GitHub editor when no account backend is configured); /admin/github = GitHub editor
+      return !b ? { name: 'admin' } : b === 'github' ? { name: 'adminGithub' } : { name: 'notFound', path: p };
+    case 'authors': return b ? (id ? { name: 'author', id } : { name: 'notFound', path: p }) : { name: 'authors' };
+    case 'search': case 'calendar': case 'network': case 'archive': case 'updates': case 'clock': case 'translations': case 'diagnostics':
+    case 'downloads': case 'community': case 'about': case 'settings':
       return b ? { name: 'notFound', path: p } : { name: a };
     default: return { name: 'notFound', path: p };
   }
@@ -42,6 +58,7 @@ export function sectionOf(r: Route): string {
     case 'game': return 'games';
     case 'article': return 'news';
     case 'wikiArticle': return 'wiki';
+    case 'author': return 'authors';
     case 'notFound': return '';
     default: return r.name;
   }
@@ -52,7 +69,9 @@ const Ctx = createContext<RouterCtx | null>(null);
 
 /** current path: real URL path, or the URL hash ("#/games") in the single-file build */
 const stripBase = (p: string) => (BASE !== '/' && (p + '/').startsWith(BASE) ? '/' + p.slice(BASE.length) : p);
-const currentPath = () => (SINGLE ? (window.location.hash.replace(/^#/, '') || '/') : stripBase(window.location.pathname));
+const currentPath = () => (SINGLE ? (window.location.hash.replace(/^#/, '') || '/') : stripBase(window.location.pathname) + window.location.search);
+/** query parameters of the current in-site path (works for both real URLs and the single-file hash routing) */
+export const queryOf = (path: string) => new URLSearchParams(path.includes('?') ? path.slice(path.indexOf('?') + 1) : '');
 export const hrefFor = (to: string) => (SINGLE ? `#${to}` : BASE.replace(/\/$/, '') + to);
 
 export function RouterProvider({ children, onNavigate }: { children: ReactNode; onNavigate?: () => void }) {
