@@ -258,4 +258,11 @@ export const en: Messages = {
   "panel.restore": "Show again",
   "layout.reset": "Reset layout",
   "layout.note": "Panel layout is saved on this device only.",
+  "settings.masterVolume": "Master volume",
+  "settings.sfxVolume": "Sound effects",
+  "settings.mediaVolume": "Media volume (video, music)",
+  "settings.soundPreview": "Preview all sounds (RASCO Sound System)",
+  "settings.soundPreviewNote": "A theme's file is loaded only when you press its preview button. Normal site sounds load the selected theme only.",
+  "settings.soundLite": "All sounds are off in Lite mode.",
+  "settings.soundRights": "All sounds are original, program-synthesised for TEAM RASCO (no samples, OS or game sounds).",
 };

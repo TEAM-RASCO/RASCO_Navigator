@@ -26,16 +26,16 @@ export function Toolbar({ onToggleSidebar, sidebarOpen, drawerOpen, onExit }: { 
           <span className="brand-text"><span className="brand-name">RASCO Navigator</span><span className="brand-slogan">MAKE WORLDS. MOVE PEOPLE.</span></span>
         </Link>
         <div className="tb-nav">
-          <button type="button" className="tb-btn big" onClick={() => { sfx(); window.history.back(); }} aria-label={t('toolbar.back')} title={t('toolbar.back')}>
+          <button type="button" data-hover-sound className="tb-btn big" onClick={() => { sfx(); window.history.back(); }} aria-label={t('toolbar.back')} title={t('toolbar.back')}>
             <Icon name="back" size={28} className="flip-rtl" /><span className="tb-label">{t('toolbar.back')}</span>
           </button>
-          <button type="button" className="tb-btn big" onClick={() => { sfx(); window.history.forward(); }} aria-label={t('toolbar.forward')} title={t('toolbar.forward')}>
+          <button type="button" data-hover-sound className="tb-btn big" onClick={() => { sfx(); window.history.forward(); }} aria-label={t('toolbar.forward')} title={t('toolbar.forward')}>
             <Icon name="forward" size={28} className="flip-rtl" /><span className="tb-label">{t('toolbar.forward')}</span>
           </button>
-          <button type="button" className="tb-btn big hide-xs" onClick={() => { sfx(); window.location.reload(); }} aria-label={t('toolbar.reload')} title={t('toolbar.reload')}>
+          <button type="button" data-hover-sound className="tb-btn big hide-xs" onClick={() => { sfx(); window.location.reload(); }} aria-label={t('toolbar.reload')} title={t('toolbar.reload')}>
             <Icon name="reload" size={28} /><span className="tb-label">{t('toolbar.reload')}</span>
           </button>
-          <button type="button" className="tb-btn big hide-xs" onClick={() => { sfx(); navigate('/'); }} aria-label={t('toolbar.home')} title={t('toolbar.home')}>
+          <button type="button" data-hover-sound className="tb-btn big hide-xs" onClick={() => { sfx(); navigate('/'); }} aria-label={t('toolbar.home')} title={t('toolbar.home')}>
             <Icon name="home" size={28} /><span className="tb-label">{t('toolbar.home')}</span>
           </button>
         </div>

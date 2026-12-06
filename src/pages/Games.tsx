@@ -1,3 +1,4 @@
+import { sfx } from '../app/sound';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePrefs } from '../app/prefs';
 import { Link } from '../app/router';
@@ -98,7 +99,7 @@ export function GameDetailPage({ id }: { id: string }) {
             <dt>{t('game.release')}</dt><dd>{game.releaseDate ?? t('game.releaseUnset')}</dd>
           </dl>
           {game.status === 'released' && game.playUrl
-            ? <a className="btn btn-primary" href={game.playUrl} rel="noopener noreferrer" target="_blank">{t('game.play')} <Icon name="external" size={16} /></a>
+            ? <a className="btn btn-primary" href={game.playUrl} rel="noopener noreferrer" target="_blank" onClick={() => void sfx('S10')}>{t('game.play')} <Icon name="external" size={16} /></a>
             : <Notice>{t('game.playUnavailable')}</Notice>}
         </Panel>
         <InterestVote gameId={game.id} />

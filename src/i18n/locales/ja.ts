@@ -257,6 +257,13 @@ export const ja = {
   "panel.restore": "再表示",
   "layout.reset": "レイアウトを初期化",
   "layout.note": "パネルの配置はこの端末にだけ保存されます。",
+  "settings.masterVolume": "全体音量",
+  "settings.sfxVolume": "効果音",
+  "settings.mediaVolume": "メディア音量（動画・音楽）",
+  "settings.soundPreview": "全音源の試聴（RASCO Sound System）",
+  "settings.soundPreviewNote": "試聴ボタンを押したときだけ、そのテーマの音源を読み込みます。サイト内の通常の音は、選択中のテーマのものだけを読み込みます。",
+  "settings.soundLite": "Lite モードではすべての音が無効になります。",
+  "settings.soundRights": "すべての音は TEAM RASCO のためにプログラムで合成したオリジナル音源です（サンプル・既存の OS やゲームの音は不使用）。",
 } as const;
 
 export type MessageKey = keyof typeof ja;

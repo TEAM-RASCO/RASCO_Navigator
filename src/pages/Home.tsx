@@ -10,6 +10,7 @@ import { greetingKey } from '../ui/Startup';
 import { NAV } from '../ui/Sidebar';
 import { Icon } from '../ui/Icons';
 import { usePanelLayout } from '../ui/layout';
+import { sfx } from '../app/sound';
 
 /** A home panel with layout tools (move / collapse / widen / close). Keyboard and touch operable buttons. */
 function HomePanel({ id, title, children, layout, index, count }: { id: string; title: string; children: ReactNode; layout: ReturnType<typeof usePanelLayout>; index: number; count: number }) {
@@ -23,8 +24,8 @@ function HomePanel({ id, title, children, layout, index, count }: { id: string; 
           <button type="button" className="panel-tool" onClick={() => layout.moveBy(id, -1)} disabled={index === 0} aria-label={`${t('panel.moveUp')}: ${title}`} title={t('panel.moveUp')}>◀</button>
           <button type="button" className="panel-tool" onClick={() => layout.moveBy(id, 1)} disabled={index === count - 1} aria-label={`${t('panel.moveDown')}: ${title}`} title={t('panel.moveDown')}>▶</button>
           <button type="button" className="panel-tool" onClick={() => layout.widen(id)} aria-label={`${t('panel.wide')}: ${title}`} title={t('panel.wide')}>⇔</button>
-          <button type="button" className="panel-tool" onClick={() => layout.collapse(id)} aria-expanded={!collapsed} aria-label={`${collapsed ? t('panel.expand') : t('panel.collapse')}: ${title}`} title={collapsed ? t('panel.expand') : t('panel.collapse')}>{collapsed ? '▾' : '▴'}</button>
-          <button type="button" className="panel-tool" onClick={() => layout.hide(id)} aria-label={`${t('panel.close')}: ${title}`} title={t('panel.close')}>✕</button>
+          <button type="button" className="panel-tool" onClick={() => { void sfx(collapsed ? 'S05' : 'S06'); layout.collapse(id); }} aria-expanded={!collapsed} aria-label={`${collapsed ? t('panel.expand') : t('panel.collapse')}: ${title}`} title={collapsed ? t('panel.expand') : t('panel.collapse')}>{collapsed ? '▾' : '▴'}</button>
+          <button type="button" className="panel-tool" onClick={() => { void sfx('S16'); layout.hide(id); }} aria-label={`${t('panel.close')}: ${title}`} title={t('panel.close')}>✕</button>
         </span>
       </div>
       <div className="panel-body">{children}</div>

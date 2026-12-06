@@ -409,3 +409,6 @@ html[data-motion="full"] .standby-inner { animation: rasco-in .6s ease-out; }
 @keyframes startup-form { 0% { opacity: 0; filter: blur(14px) brightness(2.4); transform: scale(1.15); } 60% { opacity: 1; filter: blur(2px) brightness(1.4); } 100% { opacity: 1; filter: none; transform: none; } }
 [data-motion="reduce"] .startup-forge { display: none; }
 [data-motion="reduce"] .startup-logo, [data-motion="reduce"] .startup-greet, [data-motion="reduce"] .startup-welcome { animation: none; }
+.vol-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 16px; }
+.sound-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; }
+.sound-grid .btn-mini { width: 100%; text-align: start; }

@@ -1,5 +1,5 @@
 import { usePrefs, THEMES, type MotionPref, type StartupMode } from '../app/prefs';
-import { playSound } from '../app/sound';
+import { SoundPanel } from './settings/SoundPanel';
 import { LOCALES, MESSAGES, type MessageKey } from '../i18n';
 import { PageHeader, Panel } from '../ui/common';
 
@@ -32,14 +32,7 @@ export function SettingsPage() {
         <p className="muted small">{t('settings.languageNote')}</p>
       </Panel>
 
-      <Panel title={t('settings.sound')} id="s-sound">
-        <label className="check"><input type="checkbox" checked={prefs.sound} onChange={(e) => { set({ sound: e.target.checked }); playSound('toggle', e.target.checked, prefs.volume); }} /> {t('settings.soundEnable')}</label>
-        <label className="field">
-          <span>{t('settings.soundVolume')}</span>
-          <input type="range" min={0} max={1} step={0.1} value={prefs.volume} onChange={(e) => set({ volume: Number(e.target.value) })} disabled={!prefs.sound} />
-        </label>
-        <button type="button" className="btn" disabled={!prefs.sound} onClick={() => playSound('startup', prefs.sound, prefs.volume)}>{t('settings.soundTest')}</button>
-      </Panel>
+      <SoundPanel />
 
       <Panel title={t('settings.accessibility')} id="s-a11y">
         <fieldset className="radio-list">

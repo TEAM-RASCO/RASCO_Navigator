@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { PrefsProvider, usePrefs, shouldShowStartup, markStartupShown, sessionStore, localStore } from './prefs';
 import { RouterProvider, useRouter, sectionOf, type Route } from './router';
-import { playSound } from './sound';
+import { playSound, sfx, unlockAudio } from './sound';
 import { Toolbar } from '../ui/Toolbar';
 import { Sidebar } from '../ui/Sidebar';
 import { StatusBar } from '../ui/StatusBar';
@@ -77,13 +77,36 @@ function Shell() {
     if (lastTheme.current === prefs.theme) return;
     lastTheme.current = prefs.theme;
     setShift((n) => n + 1);
-    playSound('open', prefs.sound, prefs.volume);
+    void sfx('S11');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [prefs.theme]);
 
   // in-site exit (Q60): close animation + sound, then a standby screen; only this operation is guaranteed (not tab close)
   const [standby, setStandby] = useState(false);
-  const exit = () => { playSound('close', prefs.sound, prefs.volume); setStandby(true); };
+  const exit = () => { void sfx('S02'); setStandby(true); };
+
+  // site-wide click sounds (Q77/Q78): left = S13, right = S14 (touch counts as left, Q205); hover sound only on
+  // elements marked data-hover-sound (Q79). The first gesture also unlocks audio (Q91).
+  useEffect(() => {
+    const down = (e: PointerEvent) => {
+      unlockAudio();
+      if (e.button === 0) void sfx('S13', { x: e.clientX });
+      else if (e.button === 2) void sfx('S14', { x: e.clientX });
+      if (e.pointerType === 'touch' && prefs.haptics && 'vibrate' in navigator) navigator.vibrate?.(8); // Q206
+    };
+    const key = () => unlockAudio();
+    let lastHover: Element | null = null;
+    const over = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      const el = (e.target as Element | null)?.closest?.('[data-hover-sound]') ?? null;
+      if (el && el !== lastHover) void sfx('S03', { x: e.clientX });
+      lastHover = el;
+    };
+    window.addEventListener('pointerdown', down, true);
+    window.addEventListener('keydown', key, true);
+    window.addEventListener('pointerover', over, true);
+    return () => { window.removeEventListener('pointerdown', down, true); window.removeEventListener('keydown', key, true); window.removeEventListener('pointerover', over, true); };
+  }, [prefs.haptics]);
 
   const toggleSidebar = () => {
     if (window.matchMedia('(max-width: 899px)').matches) setDrawer((d) => !d);

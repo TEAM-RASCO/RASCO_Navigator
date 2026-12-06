@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { configureSound } from './sound';
 import { detectLocale, isLocale, RTL_LOCALES, translate, type Locale, type MessageKey } from '../i18n';
 
 // REV.01–03: five themes. Stored ids are kept for compatibility (emerald = Navigator Emerald, professional = RASCO
@@ -152,7 +153,8 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     el.style.setProperty('--sidebar-w', `${prefs.sidebarWidth}px`);
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(el).getPropertyValue('--theme-color').trim() || '#1d4f9c');
     try { safeStorage('localStorage')?.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch { /* ignore */ }
-  }, [prefs, reducedMotion]);
+    configureSound({ enabled: prefs.sound, master: prefs.volume, sfx: prefs.sfxVolume, theme: prefs.theme, lite });
+  }, [prefs, reducedMotion, lite]);
 
   const set = useCallback((p: Partial<Prefs>) => setPrefs((old) => ({ ...old, ...p })), []);
   const reset = useCallback(() => setPrefs(defaultPrefs(navigator.languages)), []);
