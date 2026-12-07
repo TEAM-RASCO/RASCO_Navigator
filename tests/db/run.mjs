@@ -14,8 +14,7 @@ psql(['-d', 'postgres', '-c', `drop database if exists ${DB}`]);
 psql(['-d', 'postgres', '-c', `create database ${DB}`]);
 psql(['-d', DB, '-f', path.join(root, 'supabase/tests/supabase_shim.sql')]);
 for (const f of fs.readdirSync(path.join(root, 'supabase/migrations')).sort()) psql(['-d', DB, '-f', path.join(root, 'supabase/migrations', f)]);
-// Supabase grants the service role full table access by default
-psql(['-d', DB, '-c', 'grant all on all tables in schema public to service_role; grant all on all sequences in schema public to service_role;']);
+// No blanket table grants: like a current Supabase project, the service role only has what the migrations grant.
 
 const U = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const claims = (who, aal = 'aal2') => (who ? JSON.stringify({ sub: who, aal, role: 'authenticated' }) : '');
@@ -43,6 +42,37 @@ su(`insert into auth.users (id, email, email_confirmed_at) values
   ('${SUSP}', 'susp@test.invalid', now()), ('${STRANGER}', 'x@test.invalid', now()), ('${INVITEE}', 'inv@test.invalid', now()),
   ('${VOTER}', null, null), ('${VOTER2}', null, null);`);
 
+test('A01 automatic first owner: only a confirmed dashboard invitation, only once, nothing else', () => {
+  const PUB = U(91), INV1 = U(92), INV2 = U(93), ANON = U(94);
+  // public sign-up (no invited_at) confirming its e-mail: never an owner
+  su(`insert into auth.users (id, email) values ('${PUB}', 'pub@test.invalid'); update auth.users set email_confirmed_at = now() where id = '${PUB}'`);
+  // anonymous identity: skipped
+  su(`insert into auth.users (id, email, invited_at, email_confirmed_at, is_anonymous) values ('${ANON}', null, now(), now(), true)`);
+  eq(su(`select count(*) from public.staff_accounts`), '0', 'no owner from sign-up / anonymous');
+  // invited but not yet confirmed: nothing; confirming the invitation makes them OWNER (ACTIVE)
+  su(`insert into auth.users (id, email, invited_at) values ('${INV1}', 'inv1@test.invalid', now())`);
+  eq(su(`select count(*) from public.staff_accounts`), '0', 'unconfirmed invite');
+  su(`update auth.users set email_confirmed_at = now() where id = '${INV1}'`);
+  eq(su(`select role || '/' || status from public.staff_accounts where user_id = '${INV1}'`), 'OWNER/ACTIVE');
+  eq(su(`select p.display_name from public.staff_accounts s join public.public_author_profiles p using (author_id) where s.user_id = '${INV1}'`), 'Cartoon');
+  // a second confirmed invitation is not promoted
+  su(`insert into auth.users (id, email, invited_at) values ('${INV2}', 'inv2@test.invalid', now()); update auth.users set email_confirmed_at = now() where id = '${INV2}'`);
+  eq(su(`select count(*) from public.staff_accounts`), '1', 'only once');
+  // the trigger function is not callable by clients; the salt exists but is unreadable to them
+  expectDenied(as('authenticated', INV2, `select public.auto_bootstrap_owner()`), 'client call');
+  expectDenied(as('anon', null, `select value from public.app_settings where key = 'support.rate_limit_salt'`), 'salt read');
+  eq(su(`select length(value #>> '{}') from public.app_settings where key = 'support.rate_limit_salt'`), '64');
+  // clean up so the remaining tests start without an owner
+  su(`delete from public.staff_accounts; delete from public.public_author_profiles; delete from auth.users where id in ('${PUB}','${INV1}','${INV2}','${ANON}')`);
+});
+test('S01 service role (Edge Functions) has exactly the table access it needs', () => {
+  expectOk(as('service_role', null, `select count(*) from public.support_delivery`));
+  expectOk(as('service_role', null, `update public.support_delivery set attempts = attempts where false`));
+  expectOk(as('service_role', null, `select count(*) from public.support_tickets`));
+  eq(as('service_role', null, `select length(value #>> '{}') from public.app_settings where key = 'support.rate_limit_salt'`).out, '64');
+  expectDenied(as('service_role', null, `delete from public.support_tickets`), 'delete tickets');
+  expectDenied(as('service_role', null, `select count(*) from public.staff_accounts`), 'staff table');
+});
 test('A02 first owner bootstrap only via service role, only once', () => {
   expectDenied(as('authenticated', OWNER, `select public.bootstrap_first_owner('${OWNER}', 'Owner')`), 'client bootstrap');
   expectOk(as('service_role', null, `select public.bootstrap_first_owner('${OWNER}', 'Owner')`));
