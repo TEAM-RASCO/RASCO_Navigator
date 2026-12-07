@@ -3,7 +3,7 @@
 //   POST /support-submit/retry   header x-cron-secret: SUPPORT_CRON_SECRET  (scheduled retry of failed deliveries)
 // Secrets (Supabase → Edge Functions → Secrets): SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (provided by Supabase),
 //   SUPPORT_DELIVERY_ENABLED, SUPPORT_TO_RASCO, SUPPORT_CC_MILO, SUPPORT_FROM, MAIL_API_KEY, MAIL_PROVIDER (resend|mock),
-//   ALLOWED_ORIGIN, RATE_LIMIT_SALT, SUPPORT_CRON_SECRET, SUPPORT_QUEUE_WHEN_DISABLED (owner-authorized only).
+//   ALLOWED_ORIGIN (default https://teamrasco.website), RATE_LIMIT_SALT (default: generated in the database), SUPPORT_CRON_SECRET, SUPPORT_QUEUE_WHEN_DISABLED (owner-authorized only).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { deliverTicket, publicOutcome, type DeliveryStore, type RecipientRole } from '../_shared/deliver.ts';
 import { corsHeaders, json, sha256Hex, apiKey } from '../_shared/http.ts';
@@ -24,6 +24,18 @@ const store: DeliveryStore = {
     if (error) throw error;
   },
 };
+
+// Salt for the rate-limit hash: the RATE_LIMIT_SALT secret if set, otherwise the value generated inside the database
+// (app_settings 'support.rate_limit_salt', readable only with the service role). Cached per function instance.
+let saltCache: string | null = null;
+async function rateLimitSalt(): Promise<string> {
+  const fromEnv = env('RATE_LIMIT_SALT');
+  if (fromEnv) return fromEnv;
+  if (saltCache !== null) return saltCache;
+  const { data } = await db.from('app_settings').select('value').eq('key', 'support.rate_limit_salt').maybeSingle();
+  saltCache = typeof data?.value === 'string' ? data.value : '';
+  return saltCache;
+}
 
 function provider(): MailProvider {
   return env('MAIL_PROVIDER') === 'mock' ? new MockProvider() : new ResendProvider(env('MAIL_API_KEY') ?? '');
@@ -66,7 +78,7 @@ Deno.serve(async (req) => {
 
   // Rate limit by a salted, daily-rotating hash of the client address (the address itself is never stored).
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
-  const bucket = await sha256Hex(`${env('RATE_LIMIT_SALT') ?? ''}|${new Date().toISOString().slice(0, 10)}|${ip}`);
+  const bucket = await sha256Hex(`${await rateLimitSalt()}|${new Date().toISOString().slice(0, 10)}|${ip}`);
   const limit = Number(env('SUPPORT_MAX_PER_HOUR') ?? '5');
   const { data: allowed, error: rlErr } = await db.rpc('support_rate_hit', { p_bucket: bucket, p_limit: limit });
   if (rlErr) return json({ error: 'server' }, 500, headers);

@@ -3,16 +3,18 @@
 この手順は **TEAM RASCO の契約資格のある管理者** が行います。秘密鍵（secret / service_role キー、メール送信キー）は
 チャット・GitHub・ZIP・`VITE_` 変数に貼らないでください。サイトは秘密鍵を `VITE_SUPABASE_PUBLISHABLE_KEY` に入れても受け付けません。
 
-## 現在の状態（2026-12-06）
+## 現在の状態（2026-12-07）
 | 項目 | 状態 |
 |---|---|
 | プロジェクト | `RASCO Navigator`（ref `xqmdvvjjrtwlmctraali`、無料プラン、PostgreSQL 17） |
-| マイグレーション | 3 本とも適用済み（`rasco_core` / `master_spec_enums` / `master_spec_access`）。関数の中身はローカル検証済みの版と一致（38 関数、ハッシュ比較） |
+| マイグレーション | 5 本適用済み（`rasco_core` / `master_spec_enums` / `master_spec_access` / `auth_automation` / `service_role_grants`） |
 | Edge Functions | `staff-invite`（JWT 必須）・`support-submit`（JWT なし、関数内で検証）を配置済み |
 | サイト | `pages.yml` に公開 URL と publishable key を既定値として設定（Variables で上書き可） |
-| 関数の設定 | **未設定**：`ALLOWED_ORIGIN` / `SITE_ORIGIN`（下の 5 を参照）。未設定の間、招待と問い合わせ送信は 403 で止まります |
-| 認証の設定・最初のオーナー | **未実施**（下の 2・3。所有者の操作が必要） |
-| メール送信 | 無効（有料・外部登録が必要なため、所有者の承認まで設定しません） |
+| 関数の設定 | 不要になりました：許可オリジンと招待後の戻り先は既定で `https://teamrasco.website`、回数制限用のソルトはデータベース内で自動生成（だれも見ていない値）。必要なら Secrets で上書きできます |
+| 最初のオーナー | **自動**：ダッシュボードの「Invite user」で招待された人が招待を受け入れると、オーナーがまだいない場合に限り 1 回だけ OWNER（表示名 Cartoon）になります。一般の登録・匿名・2 人目以降は対象外。手動の SQL は不要 |
+| 一時停止対策 | `supabase-keepalive.yml` が 1 日 1 回、公開データを読み込みます（無料。停止を完全に防ぐ保証はありません） |
+| 所有者の操作が必要 | URL 設定（Site URL / Redirect URLs）、Cartoon 本人の招待、2 段階認証の登録。投票を使う場合は匿名サインインの有効化 |
+| メール送信 | 無効（有料・外部登録が必要なため、所有者の承認まで設定しません）。問い合わせフォームは「現在利用できません」と表示 |
 
 ## 構成
 | 部分 | 場所 |
@@ -45,7 +47,7 @@
 
 ## 3. 最初のオーナー（Cartoon）を作る — 1 回だけ
 1. Authentication → Users → Invite user で Cartoon のログイン用メールに招待（または本人が一時的に許可した登録で作成）し、本人がリンクからパスワードを設定してメール確認を完了。
-2. SQL Editor（service role 権限）で、本人のユーザー ID を確認して実行:
+2. **自動化済み**：招待を受け入れた時点で OWNER になります（`auth_automation` マイグレーション）。自動登録が動かなかった場合だけ、SQL Editor で本人のユーザー ID を確認して実行:
    ```sql
    select public.bootstrap_first_owner('<CartoonのユーザーID>', 'Cartoon');
    ```

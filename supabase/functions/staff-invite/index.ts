@@ -3,7 +3,7 @@
 // The caller's identity comes from their own session; capability is checked again in register_invitation().
 // Sending the invitation e-mail is an externally visible action: run it only after the owner approved the invitee.
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { corsHeaders, json, apiKey } from '../_shared/http.ts';
+import { corsHeaders, json, apiKey, DEFAULT_SITE_ORIGIN } from '../_shared/http.ts';
 import { isValidEmail } from '../_shared/support.ts';
 
 const env = (k: string) => Deno.env.get(k);
@@ -29,7 +29,7 @@ Deno.serve(async (req) => {
   const name = typeof body.display_name === 'string' ? body.display_name.trim().slice(0, 60) : '';
   if (!isValidEmail(email) || !role || !name) return json({ error: 'invalid' }, 400, headers);
 
-  const redirectTo = `${(env('SITE_ORIGIN') ?? '').replace(/\/$/, '')}/admin`;
+  const redirectTo = `${(env('SITE_ORIGIN') || DEFAULT_SITE_ORIGIN).replace(/\/$/, '')}/admin`;
   const { data: inv, error } = await admin.auth.admin.inviteUserByEmail(email, { redirectTo });
   if (error || !inv?.user) return json({ error: 'invite_failed' }, 502, headers);
   const { error: regErr } = await admin.rpc('register_invitation', { p_actor: who.user.id, p_user_id: inv.user.id, p_role: role, p_display_name: name });

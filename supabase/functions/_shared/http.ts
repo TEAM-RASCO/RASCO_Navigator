@@ -1,7 +1,9 @@
 // CORS limited to the approved site origins (ALLOWED_ORIGIN, comma separated). CORS is not authentication.
+/** Public site origin used when the ALLOWED_ORIGIN / SITE_ORIGIN function settings are not set (not a secret). */
+export const DEFAULT_SITE_ORIGIN = 'https://teamrasco.website';
 export function corsHeaders(req: Request, allowed: string | undefined): Record<string, string> {
   const origin = req.headers.get('origin') ?? '';
-  const list = (allowed ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  const list = (allowed || DEFAULT_SITE_ORIGIN).split(',').map((s) => s.trim()).filter(Boolean);
   const h: Record<string, string> = { 'Vary': 'Origin', 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
   if (list.includes(origin)) {
     h['Access-Control-Allow-Origin'] = origin;
