@@ -83,8 +83,9 @@ export function validateSubmission(raw: unknown): ValidationResult {
   const name = (str(r.contact_name) ?? '').trim() || null;
   if (name && (name.length > LIMITS.name || LINEBREAK.test(name) || CTRL.test(name))) e.push('contact_name');
   const email = (str(r.reply_email) ?? '').trim() || null;
-  if (email && !isValidEmail(email)) e.push('reply_email');
-  if (kind === 'inquiry' && r.want_reply === true && !email) e.push('reply_email_required');
+  // Owner decision 2026-12-12: every message needs a reply address in a valid format (staff reply by e-mail by hand).
+  if (!email) e.push('reply_email_required');
+  else if (!isValidEmail(email)) e.push('reply_email');
   const key = str(r.idempotency_key);
   if (!key || !/^[A-Za-z0-9_-]{16,80}$/.test(key)) e.push('idempotency_key');
   if (e.length) return { ok: false, errors: e };

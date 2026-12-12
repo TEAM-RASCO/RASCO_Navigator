@@ -3,7 +3,7 @@
 //   POST /support-submit/retry   header x-cron-secret: SUPPORT_CRON_SECRET  (scheduled retry of failed deliveries)
 // Secrets (Supabase → Edge Functions → Secrets): SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (provided by Supabase),
 //   SUPPORT_DELIVERY_ENABLED, SUPPORT_TO_RASCO, SUPPORT_CC_MILO, SUPPORT_FROM, MAIL_API_KEY, MAIL_PROVIDER (resend|mock),
-//   ALLOWED_ORIGIN (default https://teamrasco.website), RATE_LIMIT_SALT (default: generated in the database), SUPPORT_CRON_SECRET, SUPPORT_QUEUE_WHEN_DISABLED (owner-authorized only).
+//   ALLOWED_ORIGIN (default https://teamrasco.website), RATE_LIMIT_SALT (default: generated in the database), SUPPORT_CRON_SECRET, SUPPORT_QUEUE_WHEN_DISABLED (default: store and reply by hand).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { deliverTicket, publicOutcome, type DeliveryStore, type RecipientRole } from '../_shared/deliver.ts';
 import { corsHeaders, json, sha256Hex, apiKey } from '../_shared/http.ts';
@@ -72,8 +72,9 @@ Deno.serve(async (req) => {
   const v = validateSubmission(body);
   if (!v.ok) return json({ error: 'invalid', fields: v.errors.filter((e) => !e.startsWith('spam')) }, 400, headers);
 
-  // Delivery must be configured for both recipients, unless the owner explicitly authorized a disclosed queue.
-  const queueAllowed = env('SUPPORT_QUEUE_WHEN_DISABLED') === 'true';
+  // Without automatic e-mail the message is stored and staff reply by hand from /admin (owner decision 2026-12-12;
+  // the visitor is told exactly that). Set SUPPORT_QUEUE_WHEN_DISABLED=false to refuse messages instead.
+  const queueAllowed = env('SUPPORT_QUEUE_WHEN_DISABLED') !== 'false';
   if (!cfg.enabled && !queueAllowed) return json({ error: 'unavailable' }, 503, headers);
 
   // Rate limit by a salted, daily-rotating hash of the client address (the address itself is never stored).

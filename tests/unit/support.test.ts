@@ -20,9 +20,13 @@ describe('support intake validation (S01/S03/S05)', () => {
     expect(validateSubmission({ ...base, category: 'nope' }).ok).toBe(false);
     expect(validateSubmission({ ...base, game: 'other-studio-game' }).ok).toBe(false);
   });
-  it('requires a reply address only when an inquiry asks for a reply', () => {
-    expect(validateSubmission({ ...base, want_reply: true }).ok).toBe(false);
-    expect(validateSubmission({ ...base, kind: 'feedback', category: 'design' }).ok).toBe(true);
+  it('always requires a reply address in a valid format (inquiries and feedback)', () => {
+    const errs = (x: Record<string, unknown>) => { const r = validateSubmission(x); return r.ok ? [] : r.errors; };
+    expect(errs({ ...base })).toContain('reply_email_required');
+    expect(errs({ ...base, kind: 'feedback', category: 'design' })).toContain('reply_email_required');
+    expect(errs({ ...base, reply_email: 'not-an-address' })).toContain('reply_email');
+    expect(errs({ ...base, reply_email: 'user@localhost' })).toContain('reply_email');
+    expect(validateSubmission({ ...base, kind: 'feedback', category: 'design', reply_email: 'user@example.com' }).ok).toBe(true);
   });
   it('strips URLs, addresses and personal path segments from diagnostics', () => {
     expect(sanitizeDiagnostics({ browser: 'Chrome 140', os: 'https://evil', language: 'me@example.com', route: '/users/taro/profile' })).toEqual({ browser: 'Chrome 140', route: '/(other)' });
@@ -53,7 +57,7 @@ describe('delivery configuration and mail (S02)', () => {
     async rows() { return [...this.data.values()]; }
     async update(_id: string, role: 'rasco_to' | 'milo_cc', p: { state: DeliveryRow['state']; attempts: number }) { this.data.set(role, { recipient_role: role, state: p.state, attempts: p.attempts }); }
   }
-  const sub = (validateSubmission({ ...base }) as { ok: true; value: Submission }).value;
+  const sub = (validateSubmission({ ...base, reply_email: 'user@example.com' }) as { ok: true; value: Submission }).value;
 
   it('sends separately to TEAM RASCO and Milo and reports "sent" only when both were accepted', async () => {
     const store = new MemStore(); const mock = new MockProvider();
