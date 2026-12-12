@@ -15,7 +15,7 @@ export function SupportForm({ kind }: { kind: Kind }) {
   const { path } = useRouter();
   const p = `support.${kind}`;
   const cats = kind === 'inquiry' ? INQUIRY_CATEGORIES : FEEDBACK_CATEGORIES;
-  const [f, setF] = useState({ category: '', game: '', subject: '', body: '', contact_name: '', reply_email: '', want_reply: kind === 'inquiry', website: '' });
+  const [f, setF] = useState({ category: '', game: '', subject: '', body: '', contact_name: '', reply_email: '', want_reply: true, website: '' });
   const [withDiag, setWithDiag] = useState(true);
   const diagnostics = useMemo(() => collectDiagnostics(path), [path]);
   const [key, setKey] = useState(newIdempotencyKey);
@@ -35,7 +35,6 @@ export function SupportForm({ kind }: { kind: Kind }) {
     setRes(r); setBusy(false);
     if (r.ok) { setF((o) => ({ ...o, subject: '', body: '' })); setKey(newIdempotencyKey()); } // same key on retry = no duplicate ticket
   };
-  const needEmail = kind === 'inquiry' && f.want_reply;
   const fieldErr = (name: string) => !res?.ok && res?.reason === 'invalid' && res.fields?.some((x) => x === name || x.startsWith(name));
 
   return (
@@ -58,12 +57,9 @@ export function SupportForm({ kind }: { kind: Kind }) {
         <textarea id={id('body')} required rows={6} maxLength={LIMITS.body} value={f.body} onChange={set('body')} aria-invalid={fieldErr('body') || undefined} />
         <label htmlFor={id('name')}>{t('support.name')}</label>
         <input id={id('name')} maxLength={LIMITS.name} autoComplete="nickname" value={f.contact_name} onChange={set('contact_name')} />
-        {kind === 'inquiry' && (
-          <label className="check"><input type="checkbox" checked={f.want_reply} onChange={(e) => setF((o) => ({ ...o, want_reply: e.target.checked }))} /> {t('support.wantReply')}</label>
-        )}
-        <label htmlFor={id('email')}>{t('support.email')}{needEmail ? '' : ` ${t('support.optional')}`}</label>
-        <input id={id('email')} type="email" required={needEmail} maxLength={LIMITS.email} autoComplete="email" value={f.reply_email} onChange={set('reply_email')} aria-invalid={fieldErr('reply_email') || undefined} />
-        {kind === 'feedback' && !f.reply_email && <p className="muted small">{t('support.noReplyNote')}</p>}
+        <label htmlFor={id('email')}>{t('support.email')}</label>
+        <input id={id('email')} type="email" required maxLength={LIMITS.email} autoComplete="email" value={f.reply_email} onChange={set('reply_email')} aria-invalid={fieldErr('reply_email') || undefined} aria-describedby={id('email-note')} />
+        <p className="muted small" id={id('email-note')}>{t('support.emailNote')}</p>
         {/* honeypot: hidden from people and assistive tech; bots that fill it are rejected */}
         <div className="hp" aria-hidden="true"><label>Website<input tabIndex={-1} autoComplete="off" value={f.website} onChange={set('website')} /></label></div>
 

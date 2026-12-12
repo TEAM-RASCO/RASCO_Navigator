@@ -49,10 +49,15 @@ export function SupportTab({ client, ctx }: { client: SupabaseClient; ctx: Staff
         <p className="muted small">{t.kind === 'inquiry' ? 'お問い合わせ' : 'ご意見'} · {t.category} · {t.game ?? '指定なし'} · {fmt(t.created_at)} · 状態: {STATUS_JA[t.status]}</p>
         <div className="panel panel-body"><p style={{ whiteSpace: 'pre-wrap' }} dir="auto">{t.body}</p></div>
         <p>名前: {t.contact_name ?? '（未記入）'} · 返信先: {t.reply_email ?? '（なし：直接の返信はできません）'}</p>
+        {t.reply_email && <ReplyByMail to={t.reply_email} ticket={t.display_id} subject={t.subject} />}
         {t.diagnostics && <details><summary>診断情報（送信者が同意したもの）</summary><dl className="diag-list">{Object.entries(t.diagnostics).map(([k, v]) => <div key={k}><dt>{k}</dt><dd><code>{v}</code></dd></div>)}</dl></details>}
+        {(open.delivery ?? []).every((d) => d.state === 'disabled') ? (
+          <p className="muted small">自動メール送信は使っていません。上の「メールで返信」から手動で返信してください。</p>
+        ) : (<>
         <h3>メール配信の状況</h3>
         <p className="muted small">「受理」はメール業者が受け付けた状態で、受信箱への到着そのものを保証するものではありません。</p>
         <ul>{(open.delivery ?? []).map((d) => <li key={d.recipient_role}>{ROLE_JA[d.recipient_role] ?? d.recipient_role}: {DELIVERY_JA[d.state] ?? d.state}（試行 {d.attempts} 回{d.last_error ? `・${d.last_error}` : ''}）</li>)}</ul>
+        </>)}
         <h3>社内メモ</h3>
         <ul>{(open.notes ?? []).map((n, i) => <li key={i}><span className="muted small">{fmt(n.at)} {n.author ?? ''}</span><br />{n.note}</li>)}</ul>
         {manage && (
@@ -90,5 +95,19 @@ export function SupportTab({ client, ctx }: { client: SupabaseClient; ctx: Staff
         </table>
       )}
     </section>
+  );
+}
+
+/** Manual reply: opens the staff member's own mail app (nothing is sent by the site). Address is server-validated. */
+function ReplyByMail({ to, ticket, subject }: { to: string; ticket: string; subject: string }) {
+  const [copied, setCopied] = useState(false);
+  const href = `mailto:${encodeURIComponent(to).replace(/%40/g, '@')}?subject=${encodeURIComponent(`Re: [TEAM RASCO] ${ticket} ${subject}`)}`;
+  return (
+    <div className="row">
+      <a className="btn" href={href}>メールで返信（メールアプリが開きます）</a>
+      <button type="button" className="btn" onClick={() => { void navigator.clipboard?.writeText(to).then(() => setCopied(true)); }}>アドレスをコピー</button>
+      {copied && <span role="status" className="muted small">コピーしました</span>}
+      <span className="muted small">返信したら状態を「返信済み」にしてください。</span>
+    </div>
   );
 }
