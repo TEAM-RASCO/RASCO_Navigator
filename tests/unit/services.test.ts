@@ -50,14 +50,15 @@ describe('preferences and startup', () => {
     expect(p.theme).toBe('navigator-blue'); expect(p.locale).toBe('ko'); expect(p.volume).toBe(0.5); expect(p.startup).toBe('daily');
     expect(defaultPrefs([]).sound).toBe(false); // muted by default
   });
-  it('startup: every visit / once a day / never', () => {
+  it('startup: every visit / once a day; cannot be turned off', () => {
     const none = { getItem: () => null };
     expect(shouldShowStartup('every', none, none)).toBe(true);
     expect(shouldShowStartup('every', { getItem: () => '1' }, none)).toBe(false);
     const d = new Date(2026, 11, 12, 9);
     expect(shouldShowStartup('daily', none, { getItem: () => '2026-12-12' }, d)).toBe(false);
     expect(shouldShowStartup('daily', none, { getItem: () => '2026-12-11' }, d)).toBe(true);
-    expect(shouldShowStartup('never', none, none)).toBe(false);
+    // a stored 'never' (from before the startup became mandatory) is read as 'daily'
+    expect(loadPrefs({ getItem: () => JSON.stringify({ startup: 'never' }) }, ['ja']).startup).toBe('daily');
   });
   it('greeting follows local hour', () => {
     expect(greetingKey(7)).toBe('greet.morning'); expect(greetingKey(13)).toBe('greet.day');

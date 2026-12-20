@@ -166,8 +166,8 @@ export function SettingsPage() {
       <Panel title={t('settings.startup')} id="s-startup">
         <fieldset className="radio-list">
           <legend className="sr-only">{t('settings.startup')}</legend>
-          {(['every', 'daily', 'never'] as StartupMode[]).map((m) => (
-            <label key={m} className="check"><input type="radio" name="startup" checked={prefs.startup === m} onChange={() => set({ startup: m })} /> {t(m === 'every' ? 'settings.startupEvery' : m === 'daily' ? 'settings.startupDaily' : 'settings.startupNever')}</label>
+          {(['every', 'daily'] as StartupMode[]).map((m) => (
+            <label key={m} className="check"><input type="radio" name="startup" checked={prefs.startup === m} onChange={() => set({ startup: m })} /> {t(m === 'every' ? 'settings.startupEvery' : 'settings.startupDaily')}</label>
           ))}
         </fieldset>
         <button type="button" className="btn" onClick={() => window.dispatchEvent(new Event('rasco:replay-startup'))}>{t('settings.startupReplay')}</button>

@@ -22,8 +22,7 @@ export function Toolbar({ onToggleSidebar, sidebarOpen, drawerOpen, onExit }: { 
           <Icon name="sidebar" className="only-desktop" /><Icon name="menu" className="only-mobile" />
         </button>
         <Link to="/" className="brand" aria-label={`${t('site.name')} — ${t('nav.home')}`}>
-          <span className="brand-logo" aria-hidden="true"><img src={asset("/brand/rasco-primary-square.jpg")} alt="" width={1536} height={1536} decoding="async" /></span>
-          <span className="brand-text"><span className="brand-name">RASCO Navigator</span><span className="brand-slogan">MAKE WORLDS. MOVE PEOPLE.</span></span>
+          <img className="brand-logo" src={asset('/icons/rasco-logo-light.png')} alt="" width={1148} height={477} decoding="async" />
         </Link>
         <div className="tb-nav">
           <button type="button" data-hover-sound className="tb-btn big" onClick={() => { sfx(); window.history.back(); }} aria-label={t('toolbar.back')} title={t('toolbar.back')}>

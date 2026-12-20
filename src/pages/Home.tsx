@@ -67,11 +67,12 @@ export function HomePage() {
     <div className="page home">
       <section className="home-hero" aria-labelledby="home-title">
         <div className="home-hero-art">
-          <img src={asset("/brand/rasco-landscape.jpg")} alt="TEAM RASCO" width={1536} height={864} decoding="async" />
+          {/* the whole transparent logo, never cropped; no product wordmark next to it (there is no official one) */}
+          <img src={asset('/icons/rasco-logo-light.png')} alt="TEAM RASCO" width={1148} height={477} decoding="async" />
         </div>
         <div className="home-hero-text">
+          <h1 id="home-title" className="sr-only">RASCO Navigator — TEAM RASCO</h1>
           <p className="home-greet">{t(greetingKey(new Date().getHours()))}</p>
-          <h1 id="home-title">RASCO Navigator</h1>
           <p className="home-slogan" lang="en">MAKE WORLDS. MOVE PEOPLE.</p>
           <p className="home-tagline">{t('site.tagline')}</p>
         </div>

@@ -13,37 +13,41 @@ export function greetingKey(hour: number): MessageKey {
 }
 
 /**
- * Startup sequence (REV.02 Q25/Q26/Q57–59, provisional interpretation in 08 §7): about 5 s, the logo forms from the
- * current theme's material, synchronised with the startup sound S01. No skip button (Q58), but reduced motion / Lite
- * shorten it to a static 1.2 s screen and the "never" setting turns it off (Q62). Esc/Enter still close it so keyboard
- * and screen-reader users are never trapped (accessibility takes priority over Q58). It is not a fake loading bar:
- * the site is already usable behind it.
+ * Startup sequence (REV.02 Q25/Q26/Q57–59): about 5 s. The transparent TEAM RASCO emblem forms from the theme's
+ * material, the wordmark is revealed, a light sweep crosses the logo, synchronised with the startup sound S01.
+ * It cannot be skipped (owner decision 2026-12-20): no button, no key, no click. Reduced motion keeps the same
+ * screen without movement. It is not a fake loading bar: the site is already loaded behind it.
  */
 export const STARTUP_MS = 5000;
 export function Startup({ onDone }: { onDone: () => void }) {
-  const { t, prefs, reducedMotion } = usePrefs();
-  const btn = useRef<HTMLButtonElement>(null);
+  const { t, prefs } = usePrefs();
+  const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    btn.current?.focus();
+    box.current?.focus();
     playSound('startup', prefs.sound, prefs.volume);
-    const id = window.setTimeout(onDone, reducedMotion ? 1200 : STARTUP_MS);
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onDone(); } };
-    window.addEventListener('keydown', key);
-    return () => { window.clearTimeout(id); window.removeEventListener('keydown', key); };
+    const id = window.setTimeout(onDone, STARTUP_MS);
+    // swallow keys so nothing behind the screen reacts while it is shown
+    const key = (e: KeyboardEvent) => { if (e.key !== 'Tab') e.preventDefault(); };
+    window.addEventListener('keydown', key, true);
+    return () => { window.clearTimeout(id); window.removeEventListener('keydown', key, true); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const greet = t(greetingKey(new Date().getHours()));
   return (
-    <div className="startup" role="dialog" aria-modal="true" aria-label={t('startup.label')} data-theme-material={prefs.theme}>
+    <div ref={box} tabIndex={-1} className="startup" role="dialog" aria-modal="true" aria-label={t('startup.label')} aria-busy="true" data-theme-material={prefs.theme}>
       <div className="startup-inner">
         <div className="startup-forge" aria-hidden="true"><span /><span /><span /><span /></div>
-        <img className="startup-logo" src={asset("/brand/rasco-primary-square.jpg")} alt="TEAM RASCO" width={1536} height={1536} />
+        <div className="startup-mark" role="img" aria-label="TEAM RASCO">
+          <span className="startup-ring" aria-hidden="true" />
+          <img className="startup-emblem" src={asset('/icons/rasco-emblem-light.png')} alt="" width={374} height={477} />
+          <img className="startup-word" src={asset('/icons/rasco-wordmark-light.png')} alt="" width={803} height={239} />
+          <span className="startup-sweep" aria-hidden="true" />
+        </div>
         <p className="startup-greet">{greet}</p>
         <p className="startup-welcome">{t('startup.welcome')}</p>
         <p className="startup-slogan" lang="en">MAKE WORLDS. MOVE PEOPLE.</p>
         <div className="startup-bar" aria-hidden="true"><span /></div>
       </div>
-      <button ref={btn} type="button" className="sr-only" onClick={onDone}>{t('startup.skip')}</button>
     </div>
   );
 }

@@ -1,5 +1,5 @@
-import { asset } from '../config/build';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { greetingKey } from './Startup';
 import type React from 'react';
 import { usePrefs } from '../app/prefs';
 import { Link } from '../app/router';
@@ -44,7 +44,7 @@ export function Sidebar({ current, drawerOpen, onClose }: { current: string; dra
   return (
     <nav id="sidebar" ref={ref} className="sidebar" aria-label={t('nav.label')}>
       <div className="sidebar-head">
-        <img className="sidebar-logo" src={asset("/brand/rasco-dark-transparent.png")} alt="TEAM RASCO" width={1254} height={1254} decoding="async" />
+        <SidebarWelcome />
         <button type="button" className="tb-btn drawer-close only-mobile" onClick={onClose} aria-label={t('toolbar.sidebarClose')}><Icon name="close" /></button>
       </div>
       <ul className="nav-list">
@@ -89,4 +89,19 @@ function SidebarResize({ width, onChange, label }: { width: number; onChange: (w
     else if (e.key === 'Home') { e.preventDefault(); onChange(232); }
   };
   return <button type="button" className="sidebar-resize" role="slider" aria-label={label} aria-orientation="horizontal" aria-valuemin={180} aria-valuemax={360} aria-valuenow={width} onPointerDown={down} onKeyDown={key} />;
+}
+
+/** Sidebar head: local greeting, clock and slogan (the logo moved to the toolbar). Updates once a minute. */
+function SidebarWelcome() {
+  const { t, prefs } = usePrefs();
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => { const id = window.setInterval(() => setNow(new Date()), 30_000); return () => window.clearInterval(id); }, []);
+  const time = new Intl.DateTimeFormat(prefs.locale, { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(now);
+  return (
+    <div className="sidebar-welcome">
+      <span className="sidebar-welcome-greet">{t(greetingKey(now.getHours()))}</span>
+      <time className="sidebar-welcome-time" dateTime={now.toISOString()}>{time}</time>
+      <span className="sidebar-welcome-slogan" lang="en">MAKE WORLDS. MOVE PEOPLE.</span>
+    </div>
+  );
 }
