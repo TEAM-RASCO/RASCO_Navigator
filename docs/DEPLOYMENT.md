@@ -28,5 +28,7 @@
 2. DNS（取得先の管理画面）: apex に GitHub Pages の A/AAAA レコード、`www` に `team-rasco.github.io` の CNAME。メール用の MX/TXT は消さない。
 3. リポジトリ Variables: `SITE_BASE=/`、`SITE_ORIGIN=https://teamrasco.website` を設定して pages ワークフローを再実行。
 
+検索エンジンへの登録は [SEARCH_ENGINES.md](SEARCH_ENGINES.md) を参照。
+
 ## 環境変数
 `.env.example` を参照。すべて任意。未設定なら該当機能は「準備中」と表示されます。

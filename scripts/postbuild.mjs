@@ -10,6 +10,26 @@ const BASE = (process.env.VITE_BASE || '/').replace(/\/?$/, '/');
 const rel = (p) => BASE + path.relative(dist, p).split(path.sep).join('/');
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
 
+// 0) search-engine ownership tags (public values from repository Variables; unset = no tag). Must run before the
+//    404.html copy so deep links carry the same tags.
+{
+  const VERIFY = [
+    ['SITE_VERIFY_GOOGLE', 'google-site-verification'], ['SITE_VERIFY_BING', 'msvalidate.01'],
+    ['SITE_VERIFY_YANDEX', 'yandex-verification'], ['SITE_VERIFY_NAVER', 'naver-site-verification'],
+    ['SITE_VERIFY_SEZNAM', 'seznam-wmt'], ['SITE_VERIFY_BAIDU', 'baidu-site-verification'],
+  ];
+  const tags = VERIFY.flatMap(([env, name]) => {
+    const v = (process.env[env] || '').trim();
+    if (!v) return [];
+    if (!/^[A-Za-z0-9_.:=-]{1,200}$/.test(v)) throw new Error(`postbuild: ${env} has unexpected characters`);
+    return [`<meta name="${name}" content="${v}" />`];
+  });
+  if (tags.length) {
+    const f = path.join(dist, 'index.html');
+    fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('</head>', `    ${tags.join('\n    ')}\n  </head>`));
+  }
+}
+
 // 1) SPA fallback for static hosts (deep links / refresh)
 fs.copyFileSync(path.join(dist, 'index.html'), path.join(dist, '404.html'));
 
@@ -70,6 +90,48 @@ fs.writeFileSync(path.join(dist, 'downloads/rasco-wiki-public.zip'), Buffer.conc
   fs.writeFileSync(path.join(dist, 'feed.xml'), xml + '\n');
 }
 
+// 2b') sitemap.xml + robots.txt + IndexNow key file, for search engines (Google, Bing → ChatGPT search, Yandex,
+//      Naver, Seznam, Yep …). Only real, public pages; scheduled news and unapproved wiki articles are left out.
+{
+  const origin = (process.env.VITE_SITE_ORIGIN || 'https://teamrasco.website').replace(/\/$/, '');
+  const site = origin + BASE;
+  const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const news = JSON.parse(fs.readFileSync(path.join(root, 'src/content/news.json'), 'utf8'));
+  const authors = JSON.parse(fs.readFileSync(path.join(root, 'src/content/authors.json'), 'utf8'));
+  const day = (d) => (d && /^\d{4}-\d{2}-\d{2}/.test(d) ? d.slice(0, 10) : null);
+  const now = Date.now();
+  const urls = [
+    ...['', 'games', 'news', 'wiki', 'downloads', 'community', 'about', 'authors', 'calendar', 'archive', 'updates'].map((p) => ({ p })),
+    ...catalog.games.map((g) => ({ p: `games/${g.id}` })),
+    ...news.articles.filter((a) => !a.publishAt || Date.parse(a.publishAt) <= now).map((a) => ({ p: `news/${a.id}`, d: day(a.updated || a.date) })),
+    ...wiki.articles.filter((a) => a.approvedForPublic === true).map((a) => ({ p: `wiki/${a.id}`, d: day(a.updated) })),
+    ...authors.authors.map((a) => ({ p: `authors/${a.id}` })),
+  ];
+  // GitHub Pages answers unknown paths with 404.html *and HTTP 404*, which search engines drop. Give every listed
+  // page its own copy of index.html (HTTP 200) with a canonical link; directory URLs end in "/" to avoid a redirect.
+  const shell = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
+  for (const u of urls) {
+    u.p = u.p ? u.p + '/' : '';
+    const html = shell.replace('</head>', `    <link rel="canonical" href="${esc(site + u.p)}" />\n  </head>`);
+    const dir = path.join(dist, u.p);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'index.html'), html);
+  }
+  const xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...urls.map(({ p, d }) => `<url><loc>${esc(site + p)}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}</url>`), '</urlset>'].join('\n');
+  fs.writeFileSync(path.join(dist, 'sitemap.xml'), xml + '\n');
+  fs.writeFileSync(path.join(dist, 'robots.txt'), [
+    'User-agent: *', 'Allow: /', `Disallow: ${BASE}admin`, '', `Sitemap: ${site}sitemap.xml`, '',
+  ].join('\n'));
+  // IndexNow: the key is public by design (it only proves that pings for this host come from its owner)
+  const key = (process.env.INDEXNOW_KEY || '').trim();
+  if (key) {
+    if (!/^[A-Za-z0-9-]{8,128}$/.test(key)) throw new Error('postbuild: INDEXNOW_KEY must be 8-128 letters, digits or dashes');
+    fs.writeFileSync(path.join(dist, `${key}.txt`), key);
+  }
+  console.log(`postbuild: sitemap.xml (${urls.length} URLs), robots.txt${key ? ', IndexNow key file' : ''}`);
+}
+
 // 2c) simple page for old browsers / no JavaScript (REV.06 Q253): static HTML, no script, no images, public text only
 {
   const news = JSON.parse(fs.readFileSync(path.join(root, 'src/content/news.json'), 'utf8'));
@@ -107,7 +169,7 @@ ${items.map((a) => `<article id="${esc(a.id)}"><h3>${esc(a.title.ja)}</h3>${a.ti
 
 // 3) service worker: precache the app shell + brand + icons (not game media: fetched on demand, cached at runtime)
 const all = walk(dist).filter((f) => !f.endsWith('.map') && !f.endsWith('404.html') && !f.endsWith('sw.js'));
-const precache = all.filter((f) => /\/(assets|icons)\//.test(f) || /index\.html$|manifest\.webmanifest$/.test(f) || /\/brand\/rasco-(primary-square|dark-transparent|landscape)\./.test(f)).map(rel);
+const precache = all.filter((f) => /\/(assets|icons)\//.test(f) || f === path.join(dist, "index.html") || /manifest\.webmanifest$/.test(f) || /\/brand\/rasco-(primary-square|dark-transparent|landscape)\./.test(f)).map(rel);
 const hash = crypto.createHash('sha256');
 for (const f of all.sort()) hash.update(rel(f)).update(fs.readFileSync(f));
 const version = hash.digest('hex').slice(0, 12);
