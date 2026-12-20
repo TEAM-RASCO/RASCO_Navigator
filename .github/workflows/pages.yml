@@ -50,6 +50,14 @@ jobs:
           VITE_DISCORD_ALMAZ: ${{ vars.DISCORD_ALMAZ }}
           VITE_DISCORD_WARS: ${{ vars.DISCORD_WARS }}
           VITE_DISCORD_RP: ${{ vars.DISCORD_RP }}
+          # search engines (docs/SEARCH_ENGINES.md): ownership meta tags (public values; unset = no tag) and IndexNow key
+          SITE_VERIFY_GOOGLE: ${{ vars.SITE_VERIFY_GOOGLE }}
+          SITE_VERIFY_BING: ${{ vars.SITE_VERIFY_BING }}
+          SITE_VERIFY_YANDEX: ${{ vars.SITE_VERIFY_YANDEX }}
+          SITE_VERIFY_NAVER: ${{ vars.SITE_VERIFY_NAVER }}
+          SITE_VERIFY_SEZNAM: ${{ vars.SITE_VERIFY_SEZNAM }}
+          SITE_VERIFY_BAIDU: ${{ vars.SITE_VERIFY_BAIDU }}
+          INDEXNOW_KEY: ${{ vars.INDEXNOW_KEY || 'e33c76fef62b4b96aa9f18417501de02' }}
       - run: npm run scan
       - uses: actions/upload-pages-artifact@v5
         with:
@@ -63,3 +71,20 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+  # after each deploy: notify IndexNow engines (Bing/ChatGPT search, Yandex, Naver, Seznam, Yep) of the current URLs.
+  # Only once a custom domain is set (SITE_ORIGIN); never fails the deploy.
+  indexnow:
+    needs: deploy
+    if: vars.SITE_ORIGIN != ''
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/indexnow.mjs
+        env:
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN }}
+          SITE_BASE: ${{ vars.SITE_BASE }}
+          INDEXNOW_KEY: ${{ vars.INDEXNOW_KEY || 'e33c76fef62b4b96aa9f18417501de02' }}
