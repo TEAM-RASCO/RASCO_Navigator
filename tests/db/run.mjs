@@ -330,6 +330,46 @@ test('M05 Milo access removal (2026-12-20): co-founder → suspended editor, ses
   eq(as('authenticated', MILO, `select public.has_cap('content.publish')`).out, 'f', 'no publish as editor');
 });
 
+const SAVE = (blog, slug, title, id = 'null', ver = 'null') => `select public.blog_save(${id}, ${ver}, '${blog}', '${slug}', '${title}', '本文', array['Dev','dev',' 日常 '], 'たのしい')`;
+test('B01 blogs: team blog for publishers, personal blogs only for their owner (bound on first write)', () => {
+  su(`update public.public_author_profiles p set display_name = 'Cartoon' from public.staff_accounts s where s.user_id = '${OWNER}' and p.author_id = s.author_id`);
+  su(`update public.public_author_profiles p set display_name = 'HITA' from public.staff_accounts s where s.user_id = '${CO}' and p.author_id = s.author_id`);
+  eq(as('authenticated', OWNER, `select string_agg(id, ',' order by id) from public.blog_writable()`).out, 'cartoon,team');
+  eq(as('authenticated', CO, `select string_agg(id, ',' order by id) from public.blog_writable()`).out, 'hita,team');
+  eq(as('authenticated', EDITOR, `select count(*) from public.blog_writable()`).out, '0', 'editor writes no blog');
+  expectOk(as('authenticated', OWNER, SAVE('cartoon', 'first-post', '最初の記事')));
+  expectDenied(as('authenticated', CO, SAVE('cartoon', 'x', 'X')), 'co-founder writes Cartoon blog');
+  expectDenied(as('authenticated', EDITOR, SAVE('team', 'x', 'X')), 'editor writes team blog');
+  expectDenied(as('authenticated', OWNER, SAVE('cartoon', 'aal1', 'X'), 'aal1'), 'owner without MFA');
+  expectDenied(as('anon', null, SAVE('team', 'x', 'X')), 'anonymous');
+  expectOk(as('authenticated', ADMIN, SAVE('team', 'admin-note', '管理者メモ')));
+  expectOk(as('authenticated', CO, SAVE('hita', 'hello', 'こんにちは')));
+  // binding: renaming another privileged account to "HITA" later does not give access to HITA's blog
+  su(`update public.public_author_profiles p set display_name = 'HITA' from public.staff_accounts s where s.user_id = '${ADMIN}' and p.author_id = s.author_id`);
+  expectDenied(as('authenticated', ADMIN, SAVE('hita', 'steal', 'X')), 'impostor');
+  eq(su(`select tags::text from public.blog_posts where slug = 'first-post'`), '{dev,日常}', 'tags normalised');
+});
+test('B02 blogs: drafts private, publish / schedule / hide, nothing deleted, revisions kept', () => {
+  eq(as('anon', null, `select count(*) from public.published_blog_posts`).out, '0', 'drafts are not public');
+  expectDenied(as('anon', null, `select count(*) from public.blog_posts`), 'table read');
+  const id = su(`select id from public.blog_posts where slug = 'first-post'`);
+  expectDenied(as('authenticated', OWNER, `select public.blog_set_status('${id}', 9, 'published')`), 'stale version');
+  expectOk(as('authenticated', OWNER, `select public.blog_set_status('${id}', 1, 'published')`));
+  eq(as('anon', null, `select title || '|' || (author_snapshot ->> 'display_name') from public.published_blog_posts`).out, '最初の記事|Cartoon');
+  expectOk(as('authenticated', OWNER, `${SAVE('cartoon', 'first-post', '最初の記事（追記）', `'${id}'`, '2')}`));
+  eq(as('anon', null, `select title from public.published_blog_posts where slug = 'first-post'`).out, '最初の記事（追記）');
+  const hid = su(`select id from public.blog_posts where slug = 'hello'`);
+  expectOk(as('authenticated', CO, `select public.blog_set_status('${hid}', 1, 'published', now() + interval '1 day')`));
+  eq(as('anon', null, `select count(*) from public.published_blog_posts where slug = 'hello'`).out, '0', 'scheduled stays hidden');
+  expectOk(as('authenticated', OWNER, `select public.blog_set_status('${id}', 3, 'hidden')`));
+  eq(as('anon', null, `select count(*) from public.published_blog_posts where slug = 'first-post'`).out, '0', 'hidden');
+  eq(su(`select count(*) from public.blog_posts`), '3', 'nothing deleted');
+  eq(su(`select count(*) from public.blog_post_revisions where post_id = '${id}'`), '2', 'two saved versions');
+  eq(as('authenticated', OWNER, `select public.blog_get_revision('${id}', 1) ->> 'title'`).out, '最初の記事');
+  expectDenied(as('authenticated', CO, `select public.blog_get('${id}')`), 'other founder reads draft data');
+  eq(as('anon', null, `select string_agg(id, ',' order by sort) from public.public_blogs`).out, 'team,cartoon,hita');
+});
+
 for (const [name, fn] of queue) {
   try { await fn(); results.push([name, 'PASS']); console.log('PASS', name); }
   catch (e) { results.push([name, 'FAIL']); console.log('FAIL', name, '\n   ', String(e.message).split('\n').slice(0, 4).join('\n    ')); }

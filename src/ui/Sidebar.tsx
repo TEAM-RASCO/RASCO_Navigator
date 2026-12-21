@@ -11,6 +11,7 @@ export const NAV: Array<{ id: string; to: string; icon: IconName; label: Message
   { id: 'home', to: '/', icon: 'home', label: 'nav.home' },
   { id: 'games', to: '/games', icon: 'games', label: 'nav.games' },
   { id: 'news', to: '/news', icon: 'news', label: 'nav.news' },
+  { id: 'blogs', to: '/blog', icon: 'blog', label: 'nav.blog' },
   { id: 'wiki', to: '/wiki', icon: 'wiki', label: 'nav.wiki' },
   { id: 'downloads', to: '/downloads', icon: 'downloads', label: 'nav.downloads' },
   { id: 'community', to: '/community', icon: 'community', label: 'nav.community' },

@@ -8,6 +8,7 @@ import { Notice, useTitle } from '../ui/common';
 import { Link } from '../app/router';
 import { ArticlesTab } from './Articles';
 import { SupportTab } from './Support';
+import { BlogTab } from './Blog';
 import { AuditTab, CommunityTab, ProfileTab, StaffTab } from './People';
 import { errText, ROLE_JA, type StaffContext } from './shared';
 
@@ -16,7 +17,7 @@ import { errText, ROLE_JA, type StaffContext } from './shared';
 const LINK_TYPE = (() => { const m = /[#&]type=(invite|recovery)\b/.exec(typeof window !== 'undefined' ? window.location.hash : ''); return m ? m[1] : null; })();
 const redirectUrl = () => `${window.location.origin}${BASE}admin`;
 
-type Tab = 'articles' | 'support' | 'staff' | 'profile' | 'community' | 'audit';
+type Tab = 'articles' | 'support' | 'staff' | 'profile' | 'community' | 'audit' | 'blog';
 
 export function StaffConsole() {
   useTitle('スタッフ管理画面');
@@ -84,6 +85,7 @@ function Gate({ client, ctx, onChange, tab, setTab }: { client: SupabaseClient; 
   const can = (c: string) => ctx.capabilities.includes(c);
   const tabs: [Tab, string, boolean][] = [
     ['articles', '記事・Wiki', can('content.edit') || can('content.review') || can('translation.edit')],
+    ['blog', 'ブログ', can('content.edit')],
     ['support', 'お問い合わせ', can('support.read')],
     ['staff', 'スタッフ', can('staff.read')],
     ['community', 'Discord リンク', can('config.manage')],
@@ -99,6 +101,7 @@ function Gate({ client, ctx, onChange, tab, setTab }: { client: SupabaseClient; 
       </div>
       <div role="tabpanel">
         {current === 'articles' && <ArticlesTab client={client} ctx={ctx} />}
+        {current === 'blog' && <BlogTab client={client} ctx={ctx} />}
         {current === 'support' && <SupportTab client={client} ctx={ctx} />}
         {current === 'staff' && <StaffTab client={client} ctx={ctx} />}
         {current === 'community' && <CommunityTab client={client} />}

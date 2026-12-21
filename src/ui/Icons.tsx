@@ -2,7 +2,7 @@
 // no emoji). Each icon is decorative (aria-hidden); the surrounding control carries the accessible name.
 import type { ReactElement } from 'react';
 
-export type IconName = 'home' | 'games' | 'news' | 'wiki' | 'downloads' | 'community' | 'about' | 'settings' | 'back' | 'forward' | 'reload' | 'sidebar' | 'menu' | 'soundOn' | 'soundOff' | 'close' | 'external' | 'globe';
+export type IconName = 'home' | 'games' | 'news' | 'blog' | 'wiki' | 'downloads' | 'community' | 'about' | 'settings' | 'back' | 'forward' | 'reload' | 'sidebar' | 'menu' | 'soundOn' | 'soundOff' | 'close' | 'external' | 'globe';
 
 const G = ({ id, a, b }: { id: string; a: string; b: string }) => (
   <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
@@ -27,6 +27,15 @@ const PATHS: Record<IconName, ReactElement> = {
       <path d="M7 10.5v4M5 12.5h4" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
       <circle cx="15.5" cy="11.3" r="1.2" fill="#ffd24a" /><circle cx="18" cy="13.6" r="1.2" fill="#ff6b5e" />
       <Gloss />
+    </>
+  ),
+  blog: (
+    <>
+      <defs><G id="ibl" a="#ffffff" b="#e6ecf7" /></defs>
+      <rect x="4" y="3.5" width="13" height="17" rx="1.5" fill="url(#ibl)" stroke="#5a6f8f" strokeWidth=".9" />
+      <path d="M6.5 7.5h8M6.5 10h8M6.5 12.5h5" stroke="#2f5fb3" strokeWidth="1.1" />
+      <path d="M13.5 18.5l1-3.2 5.6-5.6a1.3 1.3 0 0 1 1.9 1.9l-5.6 5.6z" fill="#ffd055" stroke="#7a5a00" strokeWidth=".9" />
+      <path d="M13.5 18.5l2.2-1" stroke="#7a5a00" strokeWidth=".9" />
     </>
   ),
   news: (
