@@ -647,3 +647,23 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .blog-editor-preview { max-height: 640px; overflow: auto; border: 1px solid #999; padding: 8px; }
 .blog-editor-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 @media (max-width: 900px) { .blog-editor-split { grid-template-columns: 1fr; } }
+/* reactions (news / blog) */
+.reactions, .bl-reactions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 16px 0; }
+.reactions .btn-mini[aria-pressed="true"] .react-n { color: inherit; }
+.react-n { font-variant-numeric: tabular-nums; opacity: .85; }
+.blog-classic .bl-reactions button { font: inherit; font-size: 13px; background: #fff; border: 1px solid #999; padding: 3px 8px; cursor: pointer; color: #000; }
+.blog-classic .bl-reactions button[aria-pressed="true"] { background: #0033cc; border-color: #0033cc; color: #fff; }
+.blog-classic .bl-reactions .react-views { margin-inline-start: auto; color: #555; }
+/* staff console: business UI (Q006) — neutral, dense, no theme decoration */
+.admin.admin-work { --surface: #fff; --border: #b8bec6; --accent: #1f4fbf; --accent-text: #fff; background: #f4f5f7; color: #111; font-family: system-ui, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif; font-size: 14px; padding: 12px 16px; border-radius: 0; box-shadow: none; }
+.admin.admin-work .page-header { border-bottom: 1px solid #c8ccd2; padding-bottom: 8px; margin-bottom: 12px; }
+.admin.admin-work .panel { background: #fff; border: 1px solid #c8ccd2; border-radius: 2px; box-shadow: none; }
+.admin.admin-work .btn, .admin.admin-work .admin-tab { border-radius: 2px; box-shadow: none; background-image: none; }
+.admin.admin-work .staff-table td, .admin.admin-work .staff-table th { padding: 4px 6px; }
+.blog-classic .bl-stopped { border: 1px solid #0033cc; padding: 6px 10px; margin: 0 0 12px; }
+/* home panels: drag to rearrange + snapping resize (Q24/Q46) */
+.home-panels .panel { position: relative; }
+.home-panels .panel-title[draggable="true"] { cursor: grab; }
+.home-panels .panel.drop-target { outline: 3px dashed var(--accent); outline-offset: 2px; }
+.panel-resize { position: absolute; right: 2px; bottom: 2px; width: 22px; height: 22px; border: 0; background: transparent; color: var(--muted, #777); cursor: nwse-resize; font-size: 14px; line-height: 1; touch-action: none; padding: 0; }
+.panel-resize:focus-visible { outline: 2px solid var(--accent); }

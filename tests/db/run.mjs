@@ -318,8 +318,16 @@ test('M05 Milo access removal (2026-12-20): co-founder → suspended editor, ses
   expectOk(as('service_role', null, `select public.register_invitation('${OWNER}', '${MILO}', 'CO_FOUNDER', 'Milo')`));
   expectOk(as('authenticated', MILO, `select public.accept_invitation()`));
   eq(as('authenticated', MILO, `select public.has_cap('content.publish')`).out, 't', 'co-founder before');
+  // a Co-Founder account under another name (not HITA) is Milo's too; HITA's is left alone
+  const MILO2 = U(991);
+  su(`insert into auth.users (id, email) values ('${MILO2}', 'm2@example.org')`);
+  expectOk(as('service_role', null, `select public.register_invitation('${OWNER}', '${MILO2}', 'CO_FOUNDER', 'M. Admin')`));
+  expectOk(as('authenticated', MILO2, `select public.accept_invitation()`));
+  su(`update public.public_author_profiles p set display_name = 'HITA' from public.staff_accounts s where s.user_id = '${CO}' and p.author_id = s.author_id`);
   const mig = fs.readFileSync(path.join(root, 'supabase/migrations/20261220000100_milo_access_removed.sql'), 'utf8');
   su(mig); su(mig);
+  eq(su(`select role || ':' || status from public.staff_accounts where user_id = '${MILO2}'`), 'EDITOR:SUSPENDED', 'unnamed co-founder');
+  eq(su(`select role || ':' || status from public.staff_accounts where user_id = '${CO}'`), 'CO_FOUNDER:ACTIVE', 'HITA untouched');
   eq(su(`select role || ':' || status from public.staff_accounts where user_id = '${MILO}'`), 'EDITOR:SUSPENDED');
   for (const cap of ['content.edit', 'content.publish', 'staff.read', 'support.read']) eq(as('authenticated', MILO, `select public.has_cap('${cap}')`).out, 'f', cap);
   eq(su(`select count(*) from public.audit_events where action = 'staff.access_removed' and entity_id = '${MILO}'`), '1', 'audited once');
@@ -332,6 +340,9 @@ test('M05 Milo access removal (2026-12-20): co-founder → suspended editor, ses
 
 const SAVE = (blog, slug, title, id = 'null', ver = 'null') => `select public.blog_save(${id}, ${ver}, '${blog}', '${slug}', '${title}', '本文', array['Dev','dev',' 日常 '], 'たのしい')`;
 test('B01 blogs: team blog for publishers, personal blogs only for their owner (bound on first write)', () => {
+  // the owner's display name need not be "Cartoon" (live: "Admin Onto"): the only active OWNER account qualifies
+  su(`update public.public_author_profiles p set display_name = 'Admin Onto' from public.staff_accounts s where s.user_id = '${OWNER}' and p.author_id = s.author_id`);
+  eq(as('authenticated', OWNER, `select string_agg(id, ',' order by id) from public.blog_writable()`).out, 'cartoon,team', 'owner under another name');
   su(`update public.public_author_profiles p set display_name = 'Cartoon' from public.staff_accounts s where s.user_id = '${OWNER}' and p.author_id = s.author_id`);
   su(`update public.public_author_profiles p set display_name = 'HITA' from public.staff_accounts s where s.user_id = '${CO}' and p.author_id = s.author_id`);
   eq(as('authenticated', OWNER, `select string_agg(id, ',' order by id) from public.blog_writable()`).out, 'cartoon,team');
@@ -368,6 +379,62 @@ test('B02 blogs: drafts private, publish / schedule / hide, nothing deleted, rev
   eq(as('authenticated', OWNER, `select public.blog_get_revision('${id}', 1) ->> 'title'`).out, '最初の記事');
   expectDenied(as('authenticated', CO, `select public.blog_get('${id}')`), 'other founder reads draft data');
   eq(as('anon', null, `select string_agg(id, ',' order by sort) from public.public_blogs`).out, 'team,cartoon,hita');
+});
+
+test('R01 reactions: anonymous identity needed, one per reaction, totals only, rate limited', () => {
+  const V1 = U(801), V2 = U(802);
+  expectDenied(as('anon', null, `select public.set_reaction('news', 'a1', 'like', true)`), 'no identity');
+  expectOk(as('authenticated', V1, `select public.set_reaction('news', 'a1', 'like', true)`));
+  expectOk(as('authenticated', V1, `select public.set_reaction('news', 'a1', 'like', true)`));
+  expectOk(as('authenticated', V2, `select public.set_reaction('news', 'a1', 'like', true)`));
+  expectOk(as('authenticated', V2, `select public.set_reaction('news', 'a1', 'wow', true)`));
+  eq(as('anon', null, `select public.reaction_summary('news', 'a1') -> 'counts' ->> 'like'`).out, '2', 'deduplicated');
+  eq(as('authenticated', V2, `select public.reaction_summary('news', 'a1') ->> 'mine'`).out, '["like", "wow"]');
+  expectOk(as('authenticated', V2, `select public.set_reaction('news', 'a1', 'wow', false)`));
+  eq(as('anon', null, `select public.reaction_summary('news', 'a1') -> 'counts' ->> 'wow'`).out, '0', 'withdrawn');
+  expectDenied(as('authenticated', V1, `select public.set_reaction('news', 'a1', 'hate', true)`), 'unknown reaction');
+  expectDenied(as('anon', null, `select * from public.content_reactions`), 'table read');
+  su(`insert into public.reaction_events (voter_id) select '${V1}' from generate_series(1, 60)`);
+  expectDenied(as('authenticated', V1, `select public.set_reaction('blog', 'x', 'like', true)`), 'rate limit');
+});
+test('R02 view counts: anyone counts a real page, nothing about the caller kept, capped', () => {
+  expectOk(as('anon', null, `select public.record_view('/news/a1')`));
+  expectOk(as('anon', null, `select public.record_view('/news/a1')`));
+  expectOk(as('anon', null, `select public.record_view('/blog/hita/2026-12-21-1')`));
+  expectOk(as('anon', null, `select public.record_view('/admin')`));
+  expectOk(as('anon', null, `select public.record_view('/news/<script>')`));
+  eq(as('anon', null, `select public.view_count('/news/a1')`).out, '2');
+  eq(su(`select count(*) from public.page_views_daily`), '2', 'only public pages');
+  eq(su(`select string_agg(column_name, ',' order by ordinal_position) from information_schema.columns where table_name = 'page_views_daily'`), 'path,day,views', 'no visitor data');
+  su(`update public.page_views_daily set views = 20000 where path = '/news/a1'`);
+  expectOk(as('anon', null, `select public.record_view('/news/a1')`));
+  eq(as('anon', null, `select public.view_count('/news/a1')`).out, '20000', 'daily cap');
+  expectDenied(as('anon', null, `select * from public.view_stats(30)`), 'stats need staff');
+  eq(as('authenticated', OWNER, `select count(*) from public.view_stats(30)`).out, '2', 'owner sees stats');
+});
+
+test('F01 emergency stop per feature: only config.manage, audited, writes refused, blog hidden', () => {
+  expectDenied(as('authenticated', EDITOR, `select public.set_feature_switch('reactions', false, 'x')`), 'editor');
+  expectDenied(as('anon', null, `select public.set_feature_switch('reactions', false)`), 'anonymous');
+  expectOk(as('authenticated', OWNER, `select public.set_feature_switch('reactions', false, '荒らし対策')`));
+  eq(as('anon', null, `select enabled::text || ':' || reason from public.public_feature_switches where feature = 'reactions'`).out, 'false:荒らし対策');
+  expectDenied(as('authenticated', U(803), `select public.set_reaction('news', 'a2', 'like', true)`), 'stopped reactions');
+  expectOk(as('authenticated', U(803), `select public.set_interest_vote('almaz-online', 'normal')`));
+  expectOk(as('authenticated', OWNER, `select public.set_feature_switch('votes', false)`));
+  expectDenied(as('authenticated', U(803), `select public.set_interest_vote('almaz-online', 'strong')`), 'stopped votes');
+  const before = as('anon', null, `select count(*) from public.published_blog_posts`).out;
+  expectOk(as('authenticated', OWNER, `select public.set_feature_switch('blog', false)`));
+  eq(as('anon', null, `select count(*) from public.published_blog_posts`).out, '0', 'blog hidden');
+  for (const f of ['reactions', 'votes', 'blog']) expectOk(as('authenticated', OWNER, `select public.set_feature_switch('${f}', true)`));
+  eq(as('anon', null, `select count(*) from public.published_blog_posts`).out, before, 'blog back');
+  eq(su(`select count(*) from public.audit_events where action = 'feature.switch'`), '6', 'audited');
+});
+
+test('A01 one-paste apply file (2026-12-21) runs twice without error and keeps later owner decisions', () => {
+  const sql = fs.readFileSync(path.join(root, 'supabase/apply/2026-12-21.sql'), 'utf8');
+  su(sql); su(sql);
+  eq(su(`select role || ':' || status from public.staff_accounts where user_id = '${U(990)}'`), 'EDITOR:ACTIVE', 'reactivated Milo stays active');
+  eq(su(`select count(*) from public.blogs`), '3');
 });
 
 for (const [name, fn] of queue) {

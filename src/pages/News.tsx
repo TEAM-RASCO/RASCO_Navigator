@@ -1,3 +1,4 @@
+import { Reactions } from '../ui/Reactions';
 import { BASE } from '../config/build';
 import { useMemo, useState } from 'react';
 import { usePrefs } from '../app/prefs';
@@ -157,6 +158,7 @@ export function ArticlePage({ id }: { id: string }) {
           <ol className="small">{a.history.map((h) => <li key={h.version}>v{h.version} · <time dateTime={h.date}>{formatDate(prefs.locale, h.date)}</time> · {h.summary}</li>)}</ol>
         </section>
       )}
+      <Reactions kind="news" id={a.id} path={`/news/${a.id}`} />
       <Related a={a} />
     </article>
   );

@@ -9,6 +9,7 @@ import { Link } from '../app/router';
 import { ArticlesTab } from './Articles';
 import { SupportTab } from './Support';
 import { BlogTab } from './Blog';
+import { DeployStatus } from './DeployStatus';
 import { AuditTab, CommunityTab, ProfileTab, StaffTab } from './People';
 import { errText, ROLE_JA, type StaffContext } from './shared';
 
@@ -30,6 +31,9 @@ export function StaffConsole() {
   const [needPassword, setNeedPassword] = useState<'invite' | 'recovery' | null>(LINK_TYPE as 'invite' | 'recovery' | null);
   const [ctx, setCtx] = useState<StaffContext | null | undefined>(undefined);
   const [tab, setTab] = useState<Tab>('articles');
+  // Q006: business UI (dense, neutral, no decoration) or the site's normal theme; remembered in this browser
+  const [work, setWorkState] = useState(() => { try { return localStorage.getItem('rasco-admin-ui') !== 'theme'; } catch { return true; } });
+  const setWork = (v: boolean) => { setWorkState(v); try { localStorage.setItem('rasco-admin-ui', v ? 'work' : 'theme'); } catch { /* ignore */ } };
   const [err, setErr] = useState<string | null>(null);
 
   const refresh = useCallback(async (c: SupabaseClient) => {
@@ -61,9 +65,13 @@ export function StaffConsole() {
   if (!client || signedIn === null) return <div className="page admin"><p className="loading" role="status">読み込み中…</p></div>;
 
   return (
-    <div className="page admin">
+    <div className={`page admin${work ? ' admin-work' : ''}`}>
       <header className="page-header">
         <h1>スタッフ管理画面</h1>
+        <p className="seg" role="group" aria-label="表示">
+          <button type="button" className="btn-mini" aria-pressed={work} onClick={() => setWork(true)}>業務用表示</button>
+          <button type="button" className="btn-mini" aria-pressed={!work} onClick={() => setWork(false)}>通常テーマ</button>
+        </p>
         <p className="lead">TEAM RASCO スタッフ専用です。アカウントは招待制で、一般の閲覧者は登録できません。</p>
         {signedIn && <p className="row"><span className="muted small">{ctx?.display_name ?? ''}{ctx ? `（${ROLE_JA[ctx.role]}）` : ''}</span><button type="button" className="btn" onClick={() => void signOut()}>サインアウト</button></p>}
       </header>
@@ -88,7 +96,7 @@ function Gate({ client, ctx, onChange, tab, setTab }: { client: SupabaseClient; 
     ['blog', 'ブログ', can('content.edit')],
     ['support', 'お問い合わせ', can('support.read')],
     ['staff', 'スタッフ', can('staff.read')],
-    ['community', 'Discord リンク', can('config.manage')],
+    ['community', 'サイト設定', can('config.manage')],
     ['audit', '操作履歴', can('audit.read')],
     ['profile', '自分のプロフィール', true],
   ];
@@ -96,6 +104,7 @@ function Gate({ client, ctx, onChange, tab, setTab }: { client: SupabaseClient; 
   const current = visible.some((t) => t[0] === tab) ? tab : visible[0][0];
   return (
     <>
+      <DeployStatus />
       <div className="admin-tabs" role="tablist" aria-label="管理メニュー">
         {visible.map(([k, label]) => <button key={k} type="button" role="tab" aria-selected={current === k} className={`admin-tab${current === k ? ' on' : ''}`} onClick={() => setTab(k)}>{label}</button>)}
       </div>

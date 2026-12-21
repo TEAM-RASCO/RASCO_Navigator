@@ -665,6 +665,19 @@ export const ja = {
   "blog.copyLink": "リンクをコピー",
   "blog.copied": "コピーしました",
   "blog.top": "ページの先頭へ",
+  "react.label": "リアクション",
+  "react.like": "いいね",
+  "react.cheer": "応援",
+  "react.excited": "楽しみ",
+  "react.wow": "びっくり",
+  "react.views": "閲覧 {n} 回",
+  "react.unavailable": "リアクションは現在準備中です。",
+  "react.offline": "オフラインのためリアクションできません。",
+  "react.limited": "短時間に操作が多すぎます。しばらくしてからもう一度お試しください。",
+  "react.error": "リアクションを送れませんでした。",
+  "feature.stopped": "この機能は一時的に停止しています。",
+  "panel.drag": "ドラッグして並べ替え",
+  "panel.resize": "大きさを変える（ドラッグ・矢印キー、ダブルクリックで元に戻す）",
 } as const;
 
 export type MessageKey = keyof typeof ja;

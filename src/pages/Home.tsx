@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { asset } from '../config/build';
 import { usePrefs } from '../app/prefs';
 import { Link } from '../app/router';
@@ -9,16 +9,36 @@ import { LText, Notice, useTitle } from '../ui/common';
 import { greetingKey } from '../ui/Startup';
 import { NAV } from '../ui/Sidebar';
 import { Icon } from '../ui/Icons';
-import { usePanelLayout } from '../ui/layout';
+import { ROW, snapHeight, usePanelLayout } from '../ui/layout';
+const DRAG = 'application/x-rasco-panel';
 import { sfx } from '../app/sound';
 
 /** A home panel with layout tools (move / collapse / widen / close). Keyboard and touch operable buttons. */
 function HomePanel({ id, title, children, layout, index, count }: { id: string; title: string; children: ReactNode; layout: ReturnType<typeof usePanelLayout>; index: number; count: number }) {
   const { t } = usePrefs();
   const collapsed = layout.state.collapsed.includes(id);
+  const [over, setOver] = useState(false);
+  const rows = layout.state.heights[id] ?? null;
+  // free resize with grid snap (Q24/Q46): drag the corner; height snaps to 40 px rows, dragging right past half a
+  // column makes the panel full width. Double-click resets the size.
+  const startResize = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    const sec = (e.currentTarget.closest('section') as HTMLElement); const grid = sec.parentElement as HTMLElement;
+    const r0 = sec.getBoundingClientRect(); const x0 = e.clientX, y0 = e.clientY; const w0 = layout.state.wide.includes(id);
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const onMove = (m: PointerEvent) => {
+      const h = snapHeight(r0.height + m.clientY - y0);
+      const wide = r0.width + m.clientX - x0 > (w0 ? grid.clientWidth * 0.75 : r0.width * 1.5);
+      layout.resize(id, h, wide);
+    };
+    const onUp = () => { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); };
+    window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
+  };
   return (
-    <section className={`panel ${id.startsWith("feat-") ? "panel-featured" : `panel-${id}`}`} aria-labelledby={`hp-${id}`} data-collapsed={collapsed ? '1' : '0'} data-size={layout.state.wide.includes(id) ? 'wide' : 'normal'}>
-      <div className="panel-title">
+    <section className={`panel ${id.startsWith("feat-") ? "panel-featured" : `panel-${id}`}${over ? ' drop-target' : ''}`} aria-labelledby={`hp-${id}`} data-collapsed={collapsed ? '1' : '0'} data-size={layout.state.wide.includes(id) ? 'wide' : 'normal'}
+      style={rows && !collapsed ? { height: rows * ROW, overflow: 'auto' } : undefined}
+      onDragOver={(e) => { if (e.dataTransfer.types.includes(DRAG)) { e.preventDefault(); setOver(true); } }} onDragLeave={() => setOver(false)}
+      onDrop={(e) => { e.preventDefault(); setOver(false); const from = e.dataTransfer.getData(DRAG); if (from) layout.dropOn(from, id); }}>
+      <div className="panel-title" draggable onDragStart={(e) => { e.dataTransfer.setData(DRAG, id); e.dataTransfer.effectAllowed = 'move'; }} title={t('panel.drag')}>
         <h2 id={`hp-${id}`}>{title}</h2>
         <span className="panel-tools">
           <button type="button" className="panel-tool" onClick={() => layout.moveBy(id, -1)} disabled={index === 0} aria-label={`${t('panel.moveUp')}: ${title}`} title={t('panel.moveUp')}>◀</button>
@@ -29,6 +49,8 @@ function HomePanel({ id, title, children, layout, index, count }: { id: string; 
         </span>
       </div>
       <div className="panel-body">{children}</div>
+      {!collapsed && <button type="button" className="panel-resize" aria-label={`${t('panel.resize')}: ${title}`} title={t('panel.resize')} onPointerDown={startResize} onDoubleClick={() => layout.resize(id, null, false)}
+        onKeyDown={(e) => { const cur = rows ?? snapHeight((e.currentTarget.closest('section') as HTMLElement).getBoundingClientRect().height); if (e.key === 'ArrowDown') { e.preventDefault(); layout.resize(id, snapHeight((cur + 1) * ROW), layout.state.wide.includes(id)); } if (e.key === 'ArrowUp') { e.preventDefault(); layout.resize(id, snapHeight((cur - 1) * ROW), layout.state.wide.includes(id)); } if (e.key === 'Escape') layout.resize(id, null, false); }}>◢</button>}
     </section>
   );
 }

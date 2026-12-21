@@ -73,3 +73,55 @@ describe('blog routes', () => {
     expect(matchRoute('/blog/cartoon/2026-12-21-1')).toMatchObject({ name: 'blogPost', id: 'cartoon', slug: '2026-12-21-1' });
   });
 });
+
+import { firstViewThisSession, isReactionSummary, setReaction, trackingRefused } from '../../src/services/reactions';
+describe('reactions and view counts', () => {
+  it('validates summaries', () => {
+    expect(isReactionSummary({ counts: { like: 1, cheer: 0, excited: 0, wow: 2 }, mine: ['like'] })).toBe(true);
+    expect(isReactionSummary({ counts: { like: -1, cheer: 0, excited: 0, wow: 0 }, mine: [] })).toBe(false);
+    expect(isReactionSummary({ counts: { like: 1, cheer: 0, excited: 0, wow: 0 }, mine: ['hate'] })).toBe(false);
+  });
+  it('respects Do Not Track and Global Privacy Control', () => {
+    expect(trackingRefused({ doNotTrack: '1' })).toBe(true);
+    expect(trackingRefused({ globalPrivacyControl: true } as Navigator)).toBe(true);
+    expect(trackingRefused({})).toBe(false);
+  });
+  it('counts a page once per tab session', () => {
+    const m = new Map<string, string>();
+    const store = { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) };
+    expect(firstViewThisSession('/news/a', store)).toBe(true);
+    expect(firstViewThisSession('/news/a', store)).toBe(false);
+    expect(firstViewThisSession('/news/b', store)).toBe(true);
+  });
+  it('reports disabled anonymous sign-in as unavailable, and rate limits', async () => {
+    const mk = (signErr: unknown, rpcErr: unknown) => async () => ({
+      auth: { getSession: async () => ({ data: { session: null } }), signInAnonymously: async () => ({ error: signErr as null }) },
+      rpc: async () => ({ data: null, error: rpcErr as null }),
+    });
+    expect(await setReaction(mk({ code: 'anonymous_provider_disabled', message: 'Anonymous sign-ins are disabled' }, null), 'news', 'a', 'like', true)).toEqual({ ok: false, reason: 'unavailable' });
+    expect(await setReaction(mk(null, { code: '54000', message: 'rate limited' }), 'news', 'a', 'like', true)).toEqual({ ok: false, reason: 'limited' });
+  });
+});
+
+import { moveTo, normalizeLayout, snapHeight } from '../../src/ui/layout';
+describe('panel drag & resize (Q24/Q46)', () => {
+  it('drops a panel onto another position', () => {
+    expect(moveTo(['a', 'b', 'c', 'd'], 'a', 'c')).toEqual(['b', 'c', 'a', 'd']);
+    expect(moveTo(['a', 'b', 'c', 'd'], 'd', 'b')).toEqual(['a', 'd', 'b', 'c']);
+    expect(moveTo(['a', 'b'], 'a', 'zz')).toEqual(['a', 'b']);
+  });
+  it('snaps heights to the grid and drops bad stored values', () => {
+    expect(snapHeight(415)).toBe(10);
+    expect(snapHeight(10)).toBe(4);
+    expect(normalizeLayout({ heights: { a: 8, b: 2, c: 'x', zz: 9 } }, ['a', 'b', 'c']).heights).toEqual({ a: 8 });
+  });
+});
+
+import fs from 'node:fs';
+describe('one-paste SQL file', () => {
+  it('contains the 2026-12-20/21 migrations verbatim', () => {
+    const all = fs.readFileSync('supabase/apply/2026-12-21.sql', 'utf8');
+    for (const m of ['20261220000100_milo_access_removed', '20261220000200_blogs', '20261221000100_reactions_views'])
+      expect(all.includes(fs.readFileSync(`supabase/migrations/${m}.sql`, 'utf8'))).toBe(true);
+  });
+});

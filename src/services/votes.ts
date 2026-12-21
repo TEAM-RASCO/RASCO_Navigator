@@ -75,7 +75,7 @@ export class SupabaseVoteAdapter implements VoteAdapter {
         }
       }
       const { data, error } = await c.rpc(fn, args);
-      if (error) return { ok: false, reason: 'error' };
+      if (error) return { ok: false, reason: error.code === '55000' ? 'unavailable' : 'error' };   // 55000: stopped by an owner (Q310)
       return isSummary(data) ? { ok: true, summary: data } : { ok: false, reason: 'error' };
     } catch { return { ok: false, reason: this.offline() ? 'offline' : 'error' }; }
   }

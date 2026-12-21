@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { BlockEditor } from '../admin/BlockEditor';
+import { ARTICLE_TEMPLATES } from './templates';
 import { blocksToMarkdown, markdownToBlocks, slugify, WIKI_BLOCK_TYPES, type Block } from '../admin/blocks';
 import { gamesSorted } from '../content';
 import { MarkdownBody } from '../ui/Published';
@@ -66,6 +67,18 @@ function Editor({ client, ctx, id, onClose }: { client: SupabaseClient; ctx: Sta
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const isNew = id === 'new';
+  const [mode, setMode] = useState<'blocks' | 'markdown'>('blocks');   // Q159: Word-style blocks or Markdown
+  const [mdText, setMdText] = useState('');
+  const switchMode = (m: 'blocks' | 'markdown') => {
+    if (m === mode) return;
+    if (m === 'markdown') setMdText(blocksToMarkdown(blocks)); else setBlocks(markdownToBlocks(mdText));
+    setMode(m);
+  };
+  const applyTemplate = (tid: string) => {
+    const tp = ARTICLE_TEMPLATES.find((x) => x.id === tid); if (!tp) return;
+    if ((title || blocks.length) && !window.confirm('入力中の内容をテンプレートで置き換えますか？')) return;
+    setKind(tp.kind); setTitle(tp.title); setBlocks(markdownToBlocks(tp.md)); setMdText(tp.md);
+  };
 
   const load = useCallback(async (itemId: string) => {
     const { data, error } = await client.rpc('cms_get', { p_id: itemId });
@@ -88,15 +101,17 @@ function Editor({ client, ctx, id, onClose }: { client: SupabaseClient; ctx: Sta
     return data ?? true;
   };
   const save = async () => {
-    const md = blocksToMarkdown(blocks);
+    const cur = mode === 'markdown' ? markdownToBlocks(mdText) : blocks;
+    if (mode === 'markdown') setBlocks(cur);
+    const md = blocksToMarkdown(cur);
     if (!title.trim()) { setMsg('タイトルを入力してください。'); return; }
     if (isNew) {
       const s = slug || slugify(title);
-      const newId = await run(() => client.rpc('cms_create', { p_kind: kind, p_slug: s, p_title: title.trim(), p_body_md: md, p_blocks: blocks, p_game_ids: games }), '下書きを作成しました。');
+      const newId = await run(() => client.rpc('cms_create', { p_kind: kind, p_slug: s, p_title: title.trim(), p_body_md: md, p_blocks: cur, p_game_ids: games }), '下書きを作成しました。');
       if (typeof newId === 'string') { onClose(); }
       return;
     }
-    const r = await run(() => client.rpc('cms_update', { p_id: id, p_expected_version: detail!.item.version, p_title: title.trim(), p_body_md: md, p_blocks: blocks, p_game_ids: games }), '保存しました。');
+    const r = await run(() => client.rpc('cms_update', { p_id: id, p_expected_version: detail!.item.version, p_title: title.trim(), p_body_md: md, p_blocks: cur, p_game_ids: games }), '保存しました。');
     if (r) void load(id);
   };
   const transition = async (to: string, label: string) => {
@@ -136,7 +151,22 @@ function Editor({ client, ctx, id, onClose }: { client: SupabaseClient; ctx: Sta
           <fieldset className="field"><legend>関連するゲーム</legend>
             {gamesSorted().map((g) => <label key={g.id} className="check"><input type="checkbox" disabled={!editable && !isNew} checked={games.includes(g.id)} onChange={(e) => setGames((x) => e.target.checked ? [...x, g.id] : x.filter((y) => y !== g.id))} /> {g.name}</label>)}
           </fieldset>
-          <BlockEditor blocks={blocks} onChange={(b) => (editable || isNew) && setBlocks(b)} types={WIKI_BLOCK_TYPES} label="本文" />
+          {isNew && (
+            <div className="field"><label htmlFor="ed-tpl">テンプレート</label>
+              <select id="ed-tpl" defaultValue="" onChange={(e) => { applyTemplate(e.target.value); e.target.value = ''; }}>
+                <option value="">テンプレートを選ぶ…</option>
+                <optgroup label="ニュース">{ARTICLE_TEMPLATES.filter((x) => x.kind === 'news').map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</optgroup>
+                <optgroup label="Wiki">{ARTICLE_TEMPLATES.filter((x) => x.kind === 'wiki').map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</optgroup>
+              </select></div>
+          )}
+          <div className="seg" role="group" aria-label="編集方法">
+            <button type="button" className="btn-mini" aria-pressed={mode === 'blocks'} onClick={() => switchMode('blocks')}>ブロック（Word 風）</button>
+            <button type="button" className="btn-mini" aria-pressed={mode === 'markdown'} onClick={() => switchMode('markdown')}>Markdown</button>
+          </div>
+          {mode === 'blocks'
+            ? <BlockEditor blocks={blocks} onChange={(b) => (editable || isNew) && setBlocks(b)} types={WIKI_BLOCK_TYPES} label="本文" />
+            : <div className="field"><label htmlFor="ed-md">本文（Markdown）</label>
+                <textarea id="ed-md" rows={20} value={mdText} disabled={!editable && !isNew} onChange={(e) => setMdText(e.target.value)} style={{ fontFamily: 'ui-monospace, Consolas, monospace' }} /></div>}
           <p className="muted small">画像・動画の添付は、この画面ではまだ使えません（GitHub 経由の編集画面を使ってください）。</p>
           <div className="row">
             {(editable || isNew) && <button type="button" className="btn" disabled={busy} onClick={() => void save()}>{isNew ? '下書きを作成' : '保存'}</button>}
@@ -150,7 +180,7 @@ function Editor({ client, ctx, id, onClose }: { client: SupabaseClient; ctx: Sta
         </div>
         <div className="admin-preview panel">
           <div className="panel-title"><h2>プレビュー（スタッフのみ表示）</h2></div>
-          <div className="panel-body"><h2>{title || '（タイトル未入力）'}</h2><MarkdownBody md={blocksToMarkdown(blocks)} lang="ja" /></div>
+          <div className="panel-body"><h2>{title || '（タイトル未入力）'}</h2><MarkdownBody md={mode === 'markdown' ? mdText : blocksToMarkdown(blocks)} lang="ja" /></div>
         </div>
       </div>
       {detail && <Translations client={client} ctx={ctx} detail={detail} onChange={() => void load(id)} />}

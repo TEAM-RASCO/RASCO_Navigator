@@ -10,8 +10,13 @@ declare r record;
 begin
   for r in
     select s.user_id, s.role, s.status
-      from public.staff_accounts s join public.public_author_profiles p on p.author_id = s.author_id
-     where lower(p.display_name) = 'milo' and (s.role = 'CO_FOUNDER' or s.status <> 'SUSPENDED')
+      from public.staff_accounts s left join public.public_author_profiles p on p.author_id = s.author_id
+     -- Milo by name, or any Co-Founder account that is not HITA's (before today every Co-Founder account was Milo's;
+     -- HITA is invited after this runs, so HITA cannot be caught here)
+     where (lower(coalesce(p.display_name, '')) like '%milo%' or (s.role = 'CO_FOUNDER' and lower(trim(coalesce(p.display_name, ''))) <> 'hita'))
+       and (s.role = 'CO_FOUNDER' or s.status <> 'SUSPENDED')
+       -- once only: never undo what the owner decided afterwards (e.g. reactivating the account as staff)
+       and not exists (select 1 from public.audit_events e where e.action = 'staff.access_removed' and e.entity_id = s.user_id::text)
   loop
     update public.staff_accounts
        set role = 'EDITOR', status = 'SUSPENDED', extra_caps = '{}', status_changed_at = now(), updated_at = now()

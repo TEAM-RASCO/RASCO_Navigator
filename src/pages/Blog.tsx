@@ -2,6 +2,8 @@
 // Deliberately plain, like the personal web logs of the 2000s: white page, black text, blue underlined links,
 // one column of full posts with a sidebar (writer, search, archive by month, tags, other blogs). Every post stays
 // in the archive; nothing is ever summarised away.
+import { useFeature } from '../services/features';
+import { Reactions } from '../ui/Reactions';
 import { Fragment, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { usePrefs } from '../app/prefs';
 import { Link, queryOf, useRouter } from '../app/router';
@@ -93,6 +95,7 @@ function Frame({ data, blog, posts, children }: { data: BlogData; blog: BlogInfo
   const { navigate } = useRouter();
   const f = useFmt();
   const owner = authorById(BLOG_OWNER[blog.id] ?? '');
+  const blogFeature = useFeature('blog');
   const arc = useMemo(() => archiveOf(posts, viewerTz()), [posts]);
   const tags = useMemo(() => tagsOf(posts).slice(0, 40), [posts]);
   const [q, setQ] = useState('');
@@ -111,7 +114,7 @@ function Frame({ data, blog, posts, children }: { data: BlogData; blog: BlogInfo
       </header>
       {data.fromCache && <p className="bl-note" role="status">{t('blog.cached')}</p>}
       <div className="bl-cols">
-        <main className="bl-main">{children}</main>
+        <main className="bl-main">{!blogFeature.enabled && <p role="alert" className="bl-stopped">{t('feature.stopped')}{blogFeature.reason ? `（${blogFeature.reason}）` : ''}</p>}{children}</main>
         <aside className="bl-side" aria-label={t('blog.about')}>
           {owner && (
             <section>
@@ -255,6 +258,7 @@ export function BlogPostPage({ id, slug }: { id: string; slug: string }) {
   return (
     <Frame data={data} blog={blog} posts={posts}>
       <PostEntry p={post} blog={blog} headingLevel={2} />
+      <Reactions kind="blog" id={post.id} path={`/blog/${id}/${post.slug}`} classic />
       <p className="bl-share"><button type="button" onClick={copy}>{copied ? t('blog.copied') : t('blog.copyLink')}</button></p>
       <p className="bl-pager">
         {nb.newer ? <Link to={`/blog/${id}/${nb.newer.slug}`}>{t('blog.newerPost')}：{nb.newer.title}</Link> : <span>{t('blog.newerPost')}</span>}

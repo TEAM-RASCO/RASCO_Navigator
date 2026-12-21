@@ -8,7 +8,7 @@
 --  * a post with a future published_at stays hidden until then (scheduled post).
 --  * clients never touch the tables; everything goes through security definer functions and two read-only views.
 
-create table public.blogs (
+create table if not exists public.blogs (
   id text primary key check (id ~ '^[a-z0-9][a-z0-9-]{0,39}$'),
   kind text not null check (kind in ('team', 'personal')),
   title text not null check (char_length(title) between 1 and 80),
@@ -32,7 +32,7 @@ insert into public.blogs (id, kind, title, title_en, description, description_en
    'Co-Founder・HITA の個人ブログ。', 'Personal blog of HITA, co-founder of TEAM RASCO.', 'HITA', 'CO_FOUNDER', 2)
 on conflict (id) do nothing;
 
-create table public.blog_posts (
+create table if not exists public.blog_posts (
   id uuid primary key default gen_random_uuid(),
   blog_id text not null references public.blogs (id),
   slug text not null check (slug ~ '^[a-z0-9][a-z0-9-]{0,79}$'),
@@ -50,9 +50,9 @@ create table public.blog_posts (
   published_at timestamptz,
   unique (blog_id, slug)
 );
-create index blog_posts_public on public.blog_posts (blog_id, status, published_at desc);
+create index if not exists blog_posts_public on public.blog_posts (blog_id, status, published_at desc);
 
-create table public.blog_post_revisions (
+create table if not exists public.blog_post_revisions (
   id bigint generated always as identity primary key,
   post_id uuid not null references public.blog_posts (id),
   version integer not null,
@@ -63,7 +63,7 @@ create table public.blog_post_revisions (
   edited_by uuid references public.public_author_profiles (author_id),
   at timestamptz not null default now()
 );
-create index blog_post_revisions_post on public.blog_post_revisions (post_id, version desc);
+create index if not exists blog_post_revisions_post on public.blog_post_revisions (post_id, version desc);
 
 alter table public.blogs enable row level security;
 alter table public.blog_posts enable row level security;
@@ -83,7 +83,10 @@ begin
   select * into s from public.staff_accounts where user_id = auth.uid();
   if b.owner_author_id is not null then return b.owner_author_id = s.author_id; end if;
   select display_name into nm from public.public_author_profiles where author_id = s.author_id;
-  if s.role = b.owner_role and lower(trim(nm)) = lower(b.owner_name) then
+  -- the owner by role: by display name, or — when the name differs (e.g. the owner shows as "Admin Onto") — as the
+  -- only active account with that role
+  if s.role = b.owner_role and (lower(trim(coalesce(nm, ''))) = lower(b.owner_name)
+      or (select count(*) from public.staff_accounts x where x.role = b.owner_role and x.status = 'ACTIVE') = 1) then
     if p_bind then
       update public.blogs set owner_author_id = s.author_id where id = p_blog and owner_author_id is null;
       perform public.audit('blog.bind_owner', 'blog', p_blog, jsonb_build_object('author_id', s.author_id));
@@ -175,9 +178,9 @@ begin
 end $$;
 
 -- public, read-only
-create view public.public_blogs with (security_barrier = true) as
+create or replace view public.public_blogs with (security_barrier = true) as
   select id, kind, title, title_en, description, description_en, sort from public.blogs;
-create view public.published_blog_posts with (security_barrier = true) as
+create or replace view public.published_blog_posts with (security_barrier = true) as
   select p.id, p.blog_id, p.slug, p.title, p.body_md, p.tags, p.mood, p.published_at, p.updated_at, p.author_snapshot
     from public.blog_posts p
    where p.status = 'published' and p.published_at is not null and p.published_at <= now();

@@ -7,7 +7,7 @@
 | 項目 | 状態 |
 |---|---|
 | プロジェクト | `RASCO Navigator`（ref `xqmdvvjjrtwlmctraali`、無料プラン、PostgreSQL 17） |
-| マイグレーション | 5 本適用済み（`rasco_core` / `master_spec_enums` / `master_spec_access` / `auth_automation` / `service_role_grants`） |
+| マイグレーション | 5 本適用済み（`rasco_core` / `master_spec_enums` / `master_spec_access` / `auth_automation` / `service_role_grants`）。**2026-12-20/21 の 3 本は未適用**（下の「2026-12-21 の更新を適用する」） |
 | Edge Functions | `staff-invite`（JWT 必須）・`support-submit`（JWT なし、関数内で検証）を配置済み |
 | サイト | `pages.yml` に公開 URL と publishable key を既定値として設定（Variables で上書き可） |
 | 関数の設定 | 不要になりました：許可オリジンと招待後の戻り先は既定で `https://teamrasco.website`、回数制限用のソルトはデータベース内で自動生成（だれも見ていない値）。必要なら Secrets で上書きできます |
@@ -36,6 +36,16 @@
    npx supabase functions deploy staff-invite
    ```
 3. Project Settings → API Keys で **Publishable key** と Project URL を確認し、ホスティングの環境変数（GitHub なら Settings → Secrets and variables → Actions → Variables）に `SUPABASE_URL` / `SUPABASE_PUBLISHABLE_KEY` として登録（pages.yml がビルド時に `VITE_` 変数へ渡します）。
+
+## 2026-12-21 の更新を適用する（所有者・5 分）
+2026-12-21 時点の本番データベースで確認したこと：ブログ用の表はまだなく（`public_blogs` が見つからない）、匿名サインインは無効（`anonymous_provider_disabled`）でした。このため次の 2 つが必要です。
+1. **SQL を 1 回貼り付けて実行**：ダッシュボード → SQL Editor → New query に `supabase/apply/2026-12-21.sql` の中身をすべて貼り付けて Run。内容は次の 3 本のマイグレーションと同じで、何度実行しても安全です（Milo の停止は 1 回だけ行われ、後でオーナーが戻した設定を上書きしません）。
+   - `20261220000100_milo_access_removed`：Milo のアカウントのすべての権限を外す（スタッフ／停止中、ログイン中のセッションも終了）
+   - `20261220000200_blogs`：チームブログと Cartoon・HITA の個人ブログ
+   - `20261221000100_reactions_views`：記事のリアクション、閲覧数、機能ごとの緊急停止
+2. **匿名サインインを有効にする**：Authentication → Sign In / Providers → **Allow anonymous sign-ins** をオン → Save。これで「期待度の投票」と記事のリアクションが使えるようになります（オフのままだと「準備中」と表示されます）。
+
+確認：サイトの `/blog` に 3 つのブログが並び、ゲームのページで投票ボタンが押せれば完了です。
 
 ## 2. 認証の設定（ダッシュボード）
 - Authentication → URL Configuration: Site URL = `https://teamrasco.website`、Redirect URLs に `https://teamrasco.website/admin` を追加（GitHub Pages のサブパスで試す場合は `https://team-rasco.github.io/RASCO_Navigator/admin` も）。
