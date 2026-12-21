@@ -312,6 +312,24 @@ test('M04 fifteen content locales exist (Q228)', () => {
   eq(su(`select count(*) from unnest(enum_range(null::public.locale_code))`), '15');
 });
 
+test('M05 Milo access removal (2026-12-20): co-founder → suspended editor, sessions ended, audited, idempotent', () => {
+  const MILO = U(990);
+  su(`insert into auth.users (id, email) values ('${MILO}', 'milo@example.org')`);
+  expectOk(as('service_role', null, `select public.register_invitation('${OWNER}', '${MILO}', 'CO_FOUNDER', 'Milo')`));
+  expectOk(as('authenticated', MILO, `select public.accept_invitation()`));
+  eq(as('authenticated', MILO, `select public.has_cap('content.publish')`).out, 't', 'co-founder before');
+  const mig = fs.readFileSync(path.join(root, 'supabase/migrations/20261220000100_milo_access_removed.sql'), 'utf8');
+  su(mig); su(mig);
+  eq(su(`select role || ':' || status from public.staff_accounts where user_id = '${MILO}'`), 'EDITOR:SUSPENDED');
+  for (const cap of ['content.edit', 'content.publish', 'staff.read', 'support.read']) eq(as('authenticated', MILO, `select public.has_cap('${cap}')`).out, 'f', cap);
+  eq(su(`select count(*) from public.audit_events where action = 'staff.access_removed' and entity_id = '${MILO}'`), '1', 'audited once');
+  eq(su(`select title_label from public.public_author_profiles p join public.staff_accounts s using (author_id) where s.user_id = '${MILO}'`), 'スタッフ');
+  // the owner can later make it a normal staff account
+  expectOk(as('authenticated', OWNER, `select public.set_staff_status('${MILO}', 'ACTIVE')`));
+  eq(as('authenticated', MILO, `select public.has_cap('content.edit')`).out, 't', 'reactivated as editor');
+  eq(as('authenticated', MILO, `select public.has_cap('content.publish')`).out, 'f', 'no publish as editor');
+});
+
 for (const [name, fn] of queue) {
   try { await fn(); results.push([name, 'PASS']); console.log('PASS', name); }
   catch (e) { results.push([name, 'FAIL']); console.log('FAIL', name, '\n   ', String(e.message).split('\n').slice(0, 4).join('\n    ')); }

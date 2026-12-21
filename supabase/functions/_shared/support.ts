@@ -97,12 +97,13 @@ export interface DeliveryConfig { enabled: boolean; to: string | null; cc: strin
 
 export function deliveryConfig(env: (k: string) => string | undefined): DeliveryConfig {
   const to = (env('SUPPORT_TO_RASCO') ?? '').trim();
-  const cc = (env('SUPPORT_CC_MILO') ?? '').trim();
+  // SUPPORT_CC is the current name; SUPPORT_CC_MILO is still read for old configurations (the address is no longer Milo's)
+  const cc = (env('SUPPORT_CC') ?? env('SUPPORT_CC_MILO') ?? '').trim();
   const from = (env('SUPPORT_FROM') ?? '').trim();
   const reasons: string[] = [];
   if (env('SUPPORT_DELIVERY_ENABLED') !== 'true') reasons.push('delivery disabled');
   if (!isValidEmail(to)) reasons.push('SUPPORT_TO_RASCO missing/invalid');
-  if (!isValidEmail(cc)) reasons.push('SUPPORT_CC_MILO missing/invalid');
+  if (!isValidEmail(cc)) reasons.push('SUPPORT_CC missing/invalid');
   if (!isValidEmail(from)) reasons.push('SUPPORT_FROM missing/invalid');
   if (!env('MAIL_API_KEY')) reasons.push('MAIL_API_KEY missing');
   if (to && cc && to.toLowerCase() === cc.toLowerCase()) reasons.push('recipients must be two different mailboxes');

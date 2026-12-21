@@ -2,7 +2,7 @@
 //   POST /support-submit         body: see _shared/support.ts validateSubmission
 //   POST /support-submit/retry   header x-cron-secret: SUPPORT_CRON_SECRET  (scheduled retry of failed deliveries)
 // Secrets (Supabase → Edge Functions → Secrets): SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (provided by Supabase),
-//   SUPPORT_DELIVERY_ENABLED, SUPPORT_TO_RASCO, SUPPORT_CC_MILO, SUPPORT_FROM, MAIL_API_KEY, MAIL_PROVIDER (resend|mock),
+//   SUPPORT_DELIVERY_ENABLED, SUPPORT_TO_RASCO, SUPPORT_CC (old name SUPPORT_CC_MILO), SUPPORT_FROM, MAIL_API_KEY, MAIL_PROVIDER (resend|mock),
 //   ALLOWED_ORIGIN (default https://teamrasco.website), RATE_LIMIT_SALT (default: generated in the database), SUPPORT_CRON_SECRET, SUPPORT_QUEUE_WHEN_DISABLED (default: store and reply by hand).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { deliverTicket, publicOutcome, type DeliveryStore, type RecipientRole } from '../_shared/deliver.ts';

@@ -116,7 +116,7 @@ function Connection({ onLoaded }: { base: Draft; onLoaded: (d: Draft) => void })
     try {
       const gh = new GitHubClient(token.trim(), ref);
       const u = await gh.user();
-      // 08 §2: only Cartoon's and Milo's verified GitHub accounts may use a PAT here
+      // 08 §2: only allow-listed GitHub accounts (VITE_ADMIN_GITHUB_LOGINS) may use a PAT here
       if (roleOfLogin(u.login, SITE.admin) === 'denied') { sessionStorage.removeItem(TOKEN_KEY); setToken(''); setState(`${u.login} は許可されたアカウントではないため接続しませんでした。トークンは消去しました。`); return; }
       const push = await gh.canPush();
       sessionStorage.setItem(TOKEN_KEY, token.trim()); localStorage.setItem(REPO_KEY, repo.trim());

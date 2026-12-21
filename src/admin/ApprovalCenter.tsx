@@ -11,7 +11,7 @@ import { canApprove, GitHubClient, parseRepo, roleOfLogin, type AdminRole, type 
 //  - notifications are in this portal only (Q180); no e-mail or push is sent
 // Roles come from the GitHub login of the PAT (VITE_ADMIN_GITHUB_LOGINS / VITE_FOUNDER_GITHUB_LOGIN /
 // VITE_APPROVER_GITHUB_LOGINS). This is a convenience check in the browser; the real protection is GitHub's own
-// repository permission (only Cartoon and Milo should have write access) — see docs/ADMIN.md.
+// repository permission (only the founders' GitHub accounts should have write access) — see docs/ADMIN.md.
 const TOKEN_KEY = 'rasco.admin.token';
 const REPO_KEY = 'rasco.admin.repo';
 
@@ -79,7 +79,7 @@ export function ApprovalCenter() {
       <div className="panel-title"><h2>RASCO Approval Center</h2></div>
       <div className="panel-body">
         <p className="muted small">ログイン中: {login || '—'} / 役割: {role === 'founder' ? 'Founder（最終承認・緊急公開）' : role === 'approver' ? '委任された承認者' : role === 'editor' ? '編集者（申請のみ）' : role === 'denied' ? '許可されていません' : '—'}</p>
-        {!SITE.admin.allowedLogins.length && <p className="notice notice-warn" role="note">許可アカウント（VITE_ADMIN_GITHUB_LOGINS）が未設定です。Cartoon と Milo の GitHub ユーザー名を設定してください。</p>}
+        {!SITE.admin.allowedLogins.length && <p className="notice notice-warn" role="note">許可アカウント（VITE_ADMIN_GITHUB_LOGINS）が未設定です。Cartoon の GitHub ユーザー名を設定してください。</p>}
         <button type="button" className="btn" disabled={busy} onClick={() => void refresh()}>再読み込み</button>
         {msg && <p role="status">{msg}</p>}
         <ul className="approval-list">

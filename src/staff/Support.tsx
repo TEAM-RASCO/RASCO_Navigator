@@ -7,7 +7,7 @@ import { errText, fmt, type StaffContext } from './shared';
 const STATUSES = ['NEW', 'IN_PROGRESS', 'REPLIED', 'RESOLVED', 'SPAM'] as const;
 const STATUS_JA: Record<string, string> = { NEW: '新規', IN_PROGRESS: '対応中', REPLIED: '返信済み', RESOLVED: '解決', SPAM: 'スパム' };
 const DELIVERY_JA: Record<string, string> = { pending: '送信待ち', accepted: 'メール業者が受理', failed: '送信失敗（再試行あり）', disabled: '送信未設定（保存のみ）' };
-const ROLE_JA: Record<string, string> = { rasco_to: 'TEAM RASCO 公式（宛先）', milo_cc: 'Milo 業務用（CC）' };
+const ROLE_JA: Record<string, string> = { rasco_to: 'TEAM RASCO 公式（宛先）', milo_cc: 'CC（業務用）' };
 
 interface Row { id: string; display_id: string; kind: 'inquiry' | 'feedback'; category: string; game: string | null; subject: string; status: string; created_at: string; assigned_to: string | null; delivery: Record<string, string> | null }
 interface Detail {
