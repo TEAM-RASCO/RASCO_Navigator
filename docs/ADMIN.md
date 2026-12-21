@@ -17,11 +17,11 @@
 リポジトリは `TEAM-RASCO/RASCO_Navigator`（公開・Level 0 の内容のみ）です。
 
 1. **（手動・リポジトリ所有者）** `main` ブランチに保護ルールを設定する：プルリクエスト必須、CI（`ci.yml`）必須、強制 push 禁止。保護ルールを弱めないでください。
-2. **（手動）** リポジトリに書き込み権限を持つのは Cartoon と Milo だけにする。PAT はこの二人だけが作成します（08 §2）。
+2. **（手動）** リポジトリに書き込み権限を持つのは Cartoon だけにする（2026-12-20：Milo の書き込み権限は Settings → Collaborators から外す）。
 3. **（手動）** リポジトリの Settings → Secrets and variables → Actions → **Variables** に次を設定する（秘密情報ではありません）：
-   - `ADMIN_GITHUB_LOGINS` … 管理画面を使える GitHub ユーザー名（Cartoon と Milo、カンマ区切り）
+   - `ADMIN_GITHUB_LOGINS` … 管理画面を使える GitHub ユーザー名（カンマ区切り。2026-12-20 から Cartoon のみ。HITA は GitHub を使わずスタッフアカウントでログイン）
    - `FOUNDER_GITHUB_LOGIN` … Cartoon の GitHub ユーザー名（最終承認・自己承認・緊急公開）
-   - `APPROVER_GITHUB_LOGINS` … 委任された承認者（Milo）。自分の申請は承認できません
+   - `APPROVER_GITHUB_LOGINS` … 委任された承認者（現在なし）。自分の申請は承認できません
    - `SECURITY_FORM_URL` … 脆弱性報告フォームの URL（任意。docs/SECURITY_FORM.md）
 4. ローカルでは `.env` に同じ値を `VITE_` 付きで書きます（`.env.example` 参照）。
 
@@ -30,7 +30,7 @@
 | 役割 | 申請 | 承認して公開 | 自分の申請を承認 | 緊急公開 |
 |---|---|---|---|---|
 | Founder（Cartoon） | ○ | ○ | ○ | ○（理由必須・記録） |
-| 委任承認者（Milo） | ○ | ○ | × | × |
+| 委任承認者（現在なし） | ○ | ○ | × | × |
 | 許可リスト外 | トークンを破棄して拒否 | × | × | × |
 
 - どの操作でも CI 成功が必須です（緊急公開でも省略できません）。

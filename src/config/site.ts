@@ -61,7 +61,7 @@ export const SITE = {
   /** admin mode: team repository "owner/name" and base branch that pull requests target (unset until the repo exists) */
   admin: {
     repo: clean(env.VITE_GITHUB_REPO), base: clean(env.VITE_GITHUB_BASE) ?? 'main',
-    /** 08 §2: GitHub logins allowed to use a PAT here — Cartoon and Milo only (comma separated, case-insensitive) */
+    /** 08 §2: GitHub logins allowed to use a PAT here (comma separated, case-insensitive). Since 2026-12-20: Cartoon only */
     allowedLogins: logins(env.VITE_ADMIN_GITHUB_LOGINS),
     /** Q01/Q181: Cartoon's GitHub login (Founder, emergency publishing) */
     founderLogin: logins(env.VITE_FOUNDER_GITHUB_LOGIN)[0] ?? null,

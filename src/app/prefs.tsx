@@ -6,7 +6,8 @@ import { detectLocale, isLocale, RTL_LOCALES, translate, type Locale, type Messa
 // Professional, almaz-heritage = ALMAZ Edition); argent-crimson is the fifth theme (Q29/Q32/Q97).
 export const THEMES = ['navigator-blue', 'emerald', 'professional', 'almaz-heritage', 'argent-crimson'] as const;
 export type Theme = (typeof THEMES)[number];
-export type StartupMode = 'every' | 'daily' | 'never';
+/** The startup screen cannot be turned off (owner decision 2026-12-20); a stored 'never' is read as 'daily'. */
+export type StartupMode = 'every' | 'daily';
 export type MotionPref = 'system' | 'reduce' | 'full';
 /** REV.06 Q245: Lite (static, silent, standard cursor) / Standard / Ultra */
 export const PERF_MODES = ['lite', 'standard', 'ultra'] as const;
@@ -71,7 +72,7 @@ export function loadPrefs(storage: Pick<Storage, 'getItem'> | null, langs?: read
     volume: typeof raw.volume === 'number' && raw.volume >= 0 && raw.volume <= 1 ? raw.volume : d.volume,
     motion: raw.motion === 'reduce' || raw.motion === 'full' || raw.motion === 'system' ? raw.motion : d.motion,
     fontLarge: typeof raw.fontLarge === 'boolean' ? raw.fontLarge : d.fontLarge,
-    startup: raw.startup === 'daily' || raw.startup === 'never' || raw.startup === 'every' ? raw.startup : d.startup,
+    startup: raw.startup === 'daily' || raw.startup === 'never' ? 'daily' : raw.startup === 'every' ? 'every' : d.startup,
     sidebarOpen: typeof raw.sidebarOpen === 'boolean' ? raw.sidebarOpen : d.sidebarOpen,
     perf: (PERF_MODES as readonly string[]).includes(raw.perf as string) ? (raw.perf as PerfMode) : d.perf,
     sfxVolume: unit(raw.sfxVolume, d.sfxVolume),
@@ -127,7 +128,6 @@ export const PRESET_KEY = 'rasco.prefs.preset';
 
 /** Startup screen policy: 'every' = each new visit (browser session), 'daily' = first visit of the local day. */
 export function shouldShowStartup(mode: StartupMode, session: Pick<Storage, 'getItem'> | null, local: Pick<Storage, 'getItem'> | null, now = new Date()): boolean {
-  if (mode === 'never') return false;
   if (mode === 'every') return session?.getItem('rasco.startup.session') !== '1';
   const today = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
   return local?.getItem(LAST_STARTUP_KEY) !== today;

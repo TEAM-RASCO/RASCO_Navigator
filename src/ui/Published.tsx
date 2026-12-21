@@ -1,3 +1,4 @@
+import { Reactions } from './Reactions';
 import { usePrefs } from '../app/prefs';
 import { Link } from '../app/router';
 import { formatDate } from '../i18n';
@@ -54,6 +55,7 @@ export function PublishedArticle({ item, back, backLabel }: { item: PublishedIte
         <Byline item={item} />
       </header>
       <MarkdownBody md={p.text.body_md} lang={p.lang} />
+      {item.kind === 'news' && <Reactions kind="news" id={item.slug} path={`/news/${item.slug}`} />}
     </article>
   );
 }

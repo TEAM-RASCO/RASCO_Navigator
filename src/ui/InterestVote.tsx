@@ -1,3 +1,4 @@
+import { useFeature } from '../services/features';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { usePrefs } from '../app/prefs';
 import { playSound } from '../app/sound';
@@ -15,6 +16,7 @@ export function InterestVote({ gameId }: { gameId: string }) {
     supabaseConfigured ? () => publicClient() as unknown as Promise<VoteClient> : null,
     isOffline,
   ), []);
+  const feature = useFeature('votes');
   const [summary, setSummary] = useState<VoteSummary | null>(null);
   const [state, setState] = useState<State>(adapter.available ? 'loading' : 'unavailable');
 
@@ -42,6 +44,7 @@ export function InterestVote({ gameId }: { gameId: string }) {
   };
   const disabled = !adapter.available || state === 'busy' || state === 'loading' || state === 'offline' || state === 'unavailable';
   const zero = summary && summary.normal === 0 && summary.strong === 0;
+  if (!feature.enabled) return <Panel title={t('vote.title')} id={`vote-${gameId}`} className="vote"><Notice>{t('feature.stopped')}{feature.reason ? `（${feature.reason}）` : ''}</Notice></Panel>;
   return (
     <Panel title={t('vote.title')} id={`vote-${gameId}`} className="vote">
       <div className="vote-buttons" role="group" aria-label={t('vote.title')} aria-busy={state === 'loading' || state === 'busy'}>

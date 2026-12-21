@@ -101,7 +101,7 @@ fs.writeFileSync(path.join(dist, 'downloads/rasco-wiki-public.zip'), Buffer.conc
   const day = (d) => (d && /^\d{4}-\d{2}-\d{2}/.test(d) ? d.slice(0, 10) : null);
   const now = Date.now();
   const urls = [
-    ...['', 'games', 'news', 'wiki', 'downloads', 'community', 'about', 'authors', 'calendar', 'archive', 'updates'].map((p) => ({ p })),
+    ...['', 'games', 'news', 'wiki', 'downloads', 'community', 'about', 'authors', 'calendar', 'archive', 'updates', 'blog', 'blog/team', 'blog/cartoon', 'blog/hita', 'blog/team/archive', 'blog/cartoon/archive', 'blog/hita/archive'].map((p) => ({ p })),
     ...catalog.games.map((g) => ({ p: `games/${g.id}` })),
     ...news.articles.filter((a) => !a.publishAt || Date.parse(a.publishAt) <= now).map((a) => ({ p: `news/${a.id}`, d: day(a.updated || a.date) })),
     ...wiki.articles.filter((a) => a.approvedForPublic === true).map((a) => ({ p: `wiki/${a.id}`, d: day(a.updated) })),

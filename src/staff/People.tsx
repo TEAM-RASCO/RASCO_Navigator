@@ -99,7 +99,7 @@ export function ProfileTab({ client, ctx, onSaved }: { client: SupabaseClient; c
       <label htmlFor="pf-url">プロフィールリンク（https://）</label><input id="pf-url" type="url" value={f.profile_url} onChange={set('profile_url')} />
       <fieldset><legend>対応言語</legend>{['ja', 'en', 'ru', 'ko', 'fr', 'ar'].map((l) => <label key={l} className="check"><input type="checkbox" checked={f.languages.includes(l)} onChange={(e) => setF((o) => ({ ...o, languages: e.target.checked ? [...o.languages, l] : o.languages.filter((x) => x !== l) }))} /> {l}</label>)}</fieldset>
       <label className="check"><input type="checkbox" checked={f.public_visible} onChange={(e) => setF((o) => ({ ...o, public_visible: e.target.checked }))} /> 名前を公開する（オフにすると「TEAM RASCO」と表示）</label>
-      <p className="muted small">アイコン画像のアップロードは未実装です。</p>
+      <p className="muted small">ここで保存した自己紹介・肩書き・リンクは、表示名が同じ投稿者ページ（/authors）にも表示されます。アイコン画像は承認済みの画像を authors.json に登録して表示します。</p>
       <button className="btn" type="submit">保存</button>
       {msg && <p role="status">{msg}</p>}
     </form>
@@ -126,6 +126,8 @@ export function CommunityTab({ client }: { client: SupabaseClient }) {
   };
   return (
     <section>
+      <FeatureSwitches client={client} />
+      <h2>Discord リンク</h2>
       <p className="muted">実在する Discord サーバーの招待リンクだけを登録してください。未登録・非公開のものはサイト上で「準備中」と表示されます。リンクが有効かどうかは自動では確認していません。</p>
       {msg && <p role="status" className="notice">{msg}</p>}
       {keys.map(({ key, label }) => {
@@ -156,6 +158,58 @@ export function AuditTab({ client }: { client: SupabaseClient }) {
         <thead><tr><th>日時</th><th>操作</th><th>対象</th><th>詳細</th></tr></thead>
         <tbody>{rows.map((r) => <tr key={r.id}><td className="small">{fmt(r.at)}</td><td>{r.action}</td><td className="small">{r.entity} {r.entity_id ?? ''}</td><td className="small"><code>{JSON.stringify(r.meta)}</code></td></tr>)}</tbody>
       </table>
+      <ViewStats client={client} />
+    </section>
+  );
+}
+
+/** Privacy-first page views (Q306): totals per page only, no visitor data exists to show. */
+function ViewStats({ client }: { client: SupabaseClient }) {
+  const [days, setDays] = useState(30);
+  const [rows, setRows] = useState<{ path: string; views: number }[] | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  useEffect(() => { void client.rpc('view_stats', { p_days: days }).then(({ data, error }) => { if (error) { setMsg(errText(error)); setRows([]); } else setRows((data as { path: string; views: number }[]) ?? []); }); }, [client, days]);
+  return (
+    <details className="view-stats">
+      <summary>閲覧数（ページ別・訪問者の情報は保存していません）</summary>
+      <label>期間 <select value={days} onChange={(e) => setDays(Number(e.target.value))}>{[7, 30, 90, 365, 3650].map((d) => <option key={d} value={d}>{d === 3650 ? 'すべて' : `${d} 日`}</option>)}</select></label>
+      {msg && <Notice tone="warn">{msg}</Notice>}
+      {rows && (rows.length ? (
+        <table className="staff-table"><thead><tr><th>ページ</th><th>閲覧数</th></tr></thead>
+          <tbody>{rows.map((r) => <tr key={r.path}><td><code>{r.path}</code></td><td>{Number(r.views).toLocaleString()}</td></tr>)}</tbody></table>
+      ) : <p className="muted">まだ記録がありません。</p>)}
+    </details>
+  );
+}
+
+const FEATURE_JA: Record<string, string> = { votes: 'ゲームの期待度投票', reactions: '記事・ブログのリアクション', views: '閲覧数の記録・表示', blog: 'ブログ（公開記事の表示）', support: 'お問い合わせ・フィードバックの受付' };
+/** Q310: stop one public feature at once (owner / co-founder, audited). */
+function FeatureSwitches({ client }: { client: SupabaseClient }) {
+  const [rows, setRows] = useState<{ feature: string; enabled: boolean; reason: string | null }[]>([]);
+  const [reason, setReason] = useState<Record<string, string>>({});
+  const [msg, setMsg] = useState<string | null>(null);
+  const load = useCallback(async () => {
+    const { data, error } = await client.from('public_feature_switches').select('feature, enabled, reason');
+    if (error) setMsg(errText(error)); else setRows((data as typeof rows) ?? []);
+  }, [client]);
+  useEffect(() => { void load(); }, [load]);
+  const flip = async (f: string, on: boolean) => {
+    if (!on && !window.confirm(`「${FEATURE_JA[f] ?? f}」を停止します。よろしいですか？`)) return;
+    const { error } = await client.rpc('set_feature_switch', { p_feature: f, p_enabled: on, p_reason: on ? null : (reason[f] ?? '') });
+    setMsg(error ? errText(error) : on ? '再開しました。' : '停止しました。'); void load();
+  };
+  return (
+    <section className="panel panel-body">
+      <h2>機能の緊急停止</h2>
+      <p className="muted small">問題が起きた機能だけを止められます。ほかの機能やサイト全体は動き続けます。操作は履歴に残ります。</p>
+      {msg && <p role="status" className="notice">{msg}</p>}
+      <table className="staff-table"><thead><tr><th>機能</th><th>状態</th><th>停止の理由（任意・公開）</th><th></th></tr></thead>
+        <tbody>{rows.map((r) => (
+          <tr key={r.feature}><td>{FEATURE_JA[r.feature] ?? r.feature}</td><td>{r.enabled ? '動作中' : <strong>停止中</strong>}{!r.enabled && r.reason ? `（${r.reason}）` : ''}</td>
+            <td>{r.enabled && <input maxLength={200} value={reason[r.feature] ?? ''} onChange={(e) => setReason((o) => ({ ...o, [r.feature]: e.target.value }))} placeholder="例：不具合の調査中" />}</td>
+            <td>{r.enabled ? <button type="button" className="btn" onClick={() => void flip(r.feature, false)}>停止</button> : <button type="button" className="btn" onClick={() => void flip(r.feature, true)}>再開</button>}</td></tr>
+        ))}</tbody></table>
+      {!rows.length && !msg && <p className="muted small">データベースの更新（2026-12-21 のマイグレーション）を適用すると使えます。</p>}
     </section>
   );
 }

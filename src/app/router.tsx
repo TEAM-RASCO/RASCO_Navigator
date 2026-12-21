@@ -26,6 +26,10 @@ export type Route =
   | { name: 'clock' }
   | { name: 'translations' }
   | { name: 'diagnostics' }
+  | { name: 'blogs' }
+  | { name: 'blog'; id: string }
+  | { name: 'blogPost'; id: string; slug: string }
+  | { name: 'blogArchive'; id: string }
   | { name: 'admin' }
   | { name: 'adminGithub' }
   | { name: 'notFound'; path: string };
@@ -35,6 +39,15 @@ export function matchRoute(pathname: string): Route {
   const seg = p.split('/').filter(Boolean).map((s) => { try { return decodeURIComponent(s); } catch { return s; } });
   if (seg.length === 0) return { name: 'home' };
   const [a, b, ...rest] = seg;
+  // /blog/<blog>/<post-slug> and /blog/<blog>/archive are the only three-segment paths
+  if (a === 'blog') {
+    const ok = (x?: string) => !!x && /^[a-z0-9][a-z0-9-]*$/.test(x);
+    if (!b) return { name: 'blogs' };
+    if (!ok(b) || rest.length > 1) return { name: 'notFound', path: p };
+    if (!rest.length) return { name: 'blog', id: b };
+    if (rest[0] === 'archive') return { name: 'blogArchive', id: b };
+    return ok(rest[0]) ? { name: 'blogPost', id: b, slug: rest[0] } : { name: 'notFound', path: p };
+  }
   if (rest.length) return { name: 'notFound', path: p };
   const id = b && /^[a-z0-9][a-z0-9-]*$/.test(b) ? b : null;
   switch (a) {
@@ -59,6 +72,7 @@ export function sectionOf(r: Route): string {
     case 'article': return 'news';
     case 'wikiArticle': return 'wiki';
     case 'author': return 'authors';
+    case 'blog': case 'blogPost': case 'blogArchive': return 'blogs';
     case 'notFound': return '';
     default: return r.name;
   }

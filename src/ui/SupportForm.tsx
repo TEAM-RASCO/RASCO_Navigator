@@ -1,3 +1,4 @@
+import { useFeature } from '../services/features';
 import { useMemo, useState, type FormEvent } from 'react';
 import { usePrefs } from '../app/prefs';
 import { useRouter } from '../app/router';
@@ -11,6 +12,7 @@ import { Notice, Panel } from './common';
 type Kind = 'inquiry' | 'feedback';
 
 export function SupportForm({ kind }: { kind: Kind }) {
+  const feature = useFeature('support');
   const { t } = usePrefs();
   const { path } = useRouter();
   const p = `support.${kind}`;
@@ -37,6 +39,7 @@ export function SupportForm({ kind }: { kind: Kind }) {
   };
   const fieldErr = (name: string) => !res?.ok && res?.reason === 'invalid' && res.fields?.some((x) => x === name || x.startsWith(name));
 
+  if (!feature.enabled) return <Panel title={t(`${p}.title` as MessageKey)} id={id('panel')}><Notice tone="warn">{t('feature.stopped')}{feature.reason ? `（${feature.reason}）` : ''}</Notice></Panel>;
   return (
     <Panel title={t(`${p}.title` as MessageKey)} id={id('panel')}>
       <p className="muted">{t(`${p}.lead` as MessageKey)}</p>

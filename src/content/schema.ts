@@ -1,7 +1,8 @@
 // Public content schema (catalog, news, wiki) and validators. The same validators run in the build (npm run validate)
 // and in unit tests, so invalid or unsafe content cannot be published.
 
-export type GameStatus = 'planned' | 'upcoming' | 'in_development' | 'released';
+import { GAME_STATUSES, PLAYABLE, type GameStatus } from './status';
+export type { GameStatus };
 export type MediaStatus = 'not_available' | 'awaiting_capture' | 'blocked' | 'available';
 export interface LocalText { ja: string; en?: string | null }
 
@@ -85,6 +86,9 @@ export interface NewsArticle {
 export const NEWS_CATEGORIES = ['official', 'dev-blog', 'dev-report', 'release-notes', 'network-notice', 'community', 'tech-journal', 'press', 'feature', 'archive'] as const;
 export type NewsCategory = (typeof NEWS_CATEGORIES)[number];
 
+/** public image of a profile (avatar / cover). Only real, approved images; never generated placeholders. */
+export interface ProfileImage { src: string; alt: LocalText; width: number; height: number }
+export type AuthorGroup = 'founder' | 'staff' | 'org';
 export interface Author {
   id: string;
   kind: 'person' | 'organization' | 'department';
@@ -93,11 +97,36 @@ export interface Author {
   bio: LocalText;
   /** Q12 official verification mark (set only by founders) */
   verified: boolean;
+  /** YYYY-MM or YYYY-MM-DD, announced dates only */
   since?: string | null;
-  links?: { label: string; href: string }[];
+  /** Q157 optional external links; kind decides the group (contact may be mailto:) */
+  links?: { label: string; href: string; kind?: 'sns' | 'site' | 'contact' }[];
   gameIds?: string[];
-  /** Q155 former members keep their page */
+  /** Q155 former members keep their page and articles */
   former?: boolean;
+  formerSince?: string | null;
+  /** index page grouping (default: org for organization/department, staff for person) */
+  group?: AuthorGroup;
+  /** short headline under the name */
+  tagline?: LocalText | null;
+  /** Q150/Q151 avatar and per-author cover; the cover falls back to the viewer's theme (Q152) */
+  avatar?: ProfileImage | null;
+  cover?: ProfileImage | null;
+  location?: LocalText | null;
+  languages?: string[];
+  specialties?: LocalText[];
+  /** ids of department authors this person belongs to (Q156) */
+  departments?: string[];
+  /** departments only: whether the member list is public (Q156) */
+  showMembers?: boolean;
+  /** Q153 public affiliation / role history, newest first */
+  roleHistory?: { role: LocalText; from: string | null; to: string | null; note?: LocalText | null }[];
+  /** Q010 former display names (changed by founders only; kept for the record) */
+  nameHistory?: { name: string; until: string }[];
+  /** Q154 public profile edit history (the full diff history is the Git history of authors.json) */
+  profileHistory?: { date: string; summary: LocalText }[];
+  /** id of this author's blog (/blog/<id>) */
+  blog?: string | null;
 }
 export interface AuthorsFile { schemaVersion: 1; authors: Author[] }
 
@@ -116,7 +145,7 @@ export interface WikiArticle {
 }
 export interface WikiFile { schemaVersion: 1; articles: WikiArticle[] }
 
-const STATUSES: GameStatus[] = ['planned', 'upcoming', 'in_development', 'released'];
+const STATUSES: readonly GameStatus[] = GAME_STATUSES;
 const MEDIA_STATUSES: MediaStatus[] = ['not_available', 'awaiting_capture', 'blocked', 'available'];
 const ID = /^[a-z0-9][a-z0-9-]*$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -142,7 +171,7 @@ export function validateCatalog(c: unknown): string[] {
     if (!isText(g.description)) e.push(`${p}: description.ja required`);
     if (g.releaseDate !== null && !ISO_DATE.test(String(g.releaseDate))) e.push(`${p}: releaseDate must be null or YYYY-MM-DD (verified only)`);
     if (g.playUrl !== null && !isSafeUrl(g.playUrl)) e.push(`${p}: playUrl must be null or a safe URL`);
-    if (g.playUrl && g.status !== 'released') e.push(`${p}: playUrl only allowed for released games`);
+    if (g.playUrl && !PLAYABLE.has(g.status)) e.push(`${p}: playUrl only allowed for playable statuses (open test, early access, released, live, maintenance)`);
     if (g.progress && !(g.progress.percent >= 0 && g.progress.percent <= 100 && ISO_DATE.test(g.progress.updated))) e.push(`${p}: progress percent 0-100 and updated date required`);
     for (const u of g.updates ?? []) if (!ISO_DATE.test(u.date) || !['major', 'minor', 'fix', 'emergency'].includes(u.kind)) e.push(`${p}: update ${u.version} needs date and kind`);
     for (const r of g.roadmap ?? []) if (r.target !== null && !ISO_DATE.test(r.target)) e.push(`${p}: roadmap target must be null or YYYY-MM-DD`);
@@ -209,8 +238,25 @@ export function validateAuthors(f: unknown, gameIds: Set<string>): string[] {
     if (!a.displayName?.trim()) e.push(`${p}: displayName required`);
     if (!isText(a.role) || !isText(a.bio)) e.push(`${p}: role/bio ja required`);
     if (typeof a.verified !== 'boolean') e.push(`${p}: verified must be boolean`);
-    for (const l of a.links ?? []) if (!/^https:\/\//.test(l.href)) e.push(`${p}: links must be https`);
+    for (const l of a.links ?? []) {
+      const ok = l.kind === 'contact' ? /^(https:\/\/|mailto:[^\s@]+@[^\s@]+$)/.test(l.href) : /^https:\/\//.test(l.href);
+      if (!ok) e.push(`${p}: links must be https (contact may be mailto:)`);
+      if (l.kind && !['sns', 'site', 'contact'].includes(l.kind)) e.push(`${p}: invalid link kind`);
+    }
     for (const g of a.gameIds ?? []) if (!gameIds.has(g)) e.push(`${p}: unknown game ${g}`);
+    const PD = /^\d{4}-\d{2}(-\d{2})?$/;
+    for (const d of [a.since, a.formerSince]) if (d != null && !PD.test(d)) e.push(`${p}: dates must be YYYY-MM or YYYY-MM-DD`);
+    if (a.group && !['founder', 'staff', 'org'].includes(a.group)) e.push(`${p}: invalid group`);
+    for (const img of [a.avatar, a.cover]) if (img && (!/^\/media\/authors\/[a-z0-9/_-]+\.(webp|png|jpg)$/.test(img.src) || !isText(img.alt))) e.push(`${p}: images must be /media/authors/… with alt text`);
+    for (const r of a.roleHistory ?? []) if (!isText(r.role) || (r.from != null && !PD.test(r.from)) || (r.to != null && !PD.test(r.to))) e.push(`${p}: invalid roleHistory entry`);
+    for (const n of a.nameHistory ?? []) if (!n.name?.trim() || !PD.test(n.until)) e.push(`${p}: invalid nameHistory entry`);
+    for (const h of a.profileHistory ?? []) if (!ISO_DATE.test(h.date) || !isText(h.summary)) e.push(`${p}: invalid profileHistory entry`);
+    if (a.blog != null && !ID.test(a.blog)) e.push(`${p}: invalid blog id`);
+  }
+  const all = new Set(af.authors.map((a) => a.id));
+  for (const a of af.authors) for (const d of a.departments ?? []) {
+    const dep = af.authors.find((x) => x.id === d);
+    if (!all.has(d) || dep?.kind === 'person') e.push(`author ${a.id}: unknown department ${d}`);
   }
   return e;
 }

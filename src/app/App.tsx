@@ -20,6 +20,7 @@ import { NotFoundPage } from '../pages/NotFound';
 import { SearchPage, useSearchShortcut } from '../pages/Search';
 import { ArchivePage, AuthorPage, AuthorsPage, CalendarPage, NetworkPage, UpdatesPage } from '../pages/Info';
 import { ClockPage, DiagnosticsPage, TranslationsPage } from '../pages/Tools';
+import { BlogArchivePage, BlogHomePage, BlogPostPage, BlogsPage } from '../pages/Blog';
 import { FirstRun, FIRST_RUN_KEY, MobileNav, OfflineBanner, PerfAutoCheck, useSwipeDrawer } from '../ui/Mobile';
 import { MiniPlayerHost } from '../ui/MediaPlayer';
 import { useTitle } from '../ui/common';
@@ -52,6 +53,10 @@ function Page({ route }: { route: Route }) {
     case 'clock': return <ClockPage />;
     case 'translations': return <TranslationsPage />;
     case 'diagnostics': return <DiagnosticsPage />;
+    case 'blogs': return <BlogsPage />;
+    case 'blog': return <BlogHomePage id={route.id} />;
+    case 'blogPost': return <BlogPostPage id={route.id} slug={route.slug} />;
+    case 'blogArchive': return <BlogArchivePage id={route.id} />;
     case 'admin': return <Suspense fallback={<p className="loading">…</p>}>{supabaseConfigured ? <StaffConsole /> : <AdminPage />}</Suspense>;
     case 'adminGithub': return <Suspense fallback={<p className="loading">…</p>}><AdminPage /></Suspense>;
     case 'notFound': return <NotFoundPage />;
