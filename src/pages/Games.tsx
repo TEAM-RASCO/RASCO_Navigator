@@ -4,9 +4,10 @@ import { usePrefs } from '../app/prefs';
 import { Link } from '../app/router';
 import { gameById, gamesSorted } from '../content';
 import type { Game } from '../content/schema';
+import { PLAYABLE } from '../content/status';
 import { formatDate, pickText, type MessageKey } from '../i18n';
 import { GameCard, MediaImg, NoMedia, heroOf } from '../ui/GameCard';
-import { LText, Notice, PageHeader, Panel, StatusBadge, useTitle } from '../ui/common';
+import { LText, Notice, PageHeader, Panel, StatusBadge, StatusLegend, useTitle } from '../ui/common';
 import { Icon } from '../ui/Icons';
 import { InterestVote } from '../ui/InterestVote';
 import { NotFoundPage } from './NotFound';
@@ -19,6 +20,7 @@ export function GamesPage() {
       <div className="grid-games">
         {gamesSorted().map((g) => <GameCard key={g.id} game={g} headingLevel={2} />)}
       </div>
+      <StatusLegend highlight={gamesSorted().map((g) => g.status)} />
     </div>
   );
 }
@@ -117,7 +119,7 @@ export function GameDetailPage({ id }: { id: string }) {
           <dl className="facts">
             <dt>{t('game.release')}</dt><dd>{game.releaseDate ?? t('game.releaseUnset')}</dd>
           </dl>
-          {game.status === 'released' && game.playUrl
+          {PLAYABLE.has(game.status) && game.playUrl
             ? <a className="btn btn-primary" href={game.playUrl} rel="noopener noreferrer" target="_blank" onClick={() => void sfx('S10')}>{t('game.play')} <Icon name="external" size={16} /></a>
             : <Notice>{t('game.playUnavailable')}</Notice>}
         </Panel>
@@ -145,7 +147,7 @@ function GameExtras({ game }: { game: Game }) {
   const na = <p className="muted">{t('game.notAnnounced')}</p>;
   return (
     <>
-      <Panel title={t('game.sec.play')} id="g-play">{game.status === 'released' && game.playUrl ? <p>{t('game.play')}: <a href={game.playUrl} target="_blank" rel="noopener noreferrer">{game.playUrl}</a></p> : <p className="muted">{t('game.playUnavailable')}</p>}</Panel>
+      <Panel title={t('game.sec.play')} id="g-play">{PLAYABLE.has(game.status) && game.playUrl ? <p>{t('game.play')}: <a href={game.playUrl} target="_blank" rel="noopener noreferrer">{game.playUrl}</a></p> : <p className="muted">{t('game.playUnavailable')}</p>}</Panel>
       <Panel title={t('game.sec.world')} id="g-world">{na}</Panel>
       <Panel title={t('game.sec.progress')} id="g-progress">
         {game.progress ? (

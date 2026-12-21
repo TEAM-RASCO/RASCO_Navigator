@@ -20,3 +20,16 @@ describe('theme contrast (AA)', () => {
     });
   }
 });
+describe('development status badges', async () => {
+  const { GAME_STATUSES, STATUS_COLORS, STATUS_GROUP, STATUS_GROUPS } = await import('../../src/content/status');
+  it('every status has AA contrast, a group and distinct colours', () => {
+    const seen = new Set<string>();
+    for (const s of GAME_STATUSES) {
+      const c = STATUS_COLORS[s];
+      expect(ratio(c.fg, c.bg), s).toBeGreaterThanOrEqual(4.5);
+      expect(STATUS_GROUPS).toContain(STATUS_GROUP[s]);
+      expect(seen.has(c.bg), `${s} duplicates a background`).toBe(false); seen.add(c.bg);
+    }
+    expect(GAME_STATUSES.length).toBeGreaterThanOrEqual(20);
+  });
+});

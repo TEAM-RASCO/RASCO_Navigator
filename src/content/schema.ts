@@ -1,7 +1,8 @@
 // Public content schema (catalog, news, wiki) and validators. The same validators run in the build (npm run validate)
 // and in unit tests, so invalid or unsafe content cannot be published.
 
-export type GameStatus = 'planned' | 'upcoming' | 'in_development' | 'released';
+import { GAME_STATUSES, PLAYABLE, type GameStatus } from './status';
+export type { GameStatus };
 export type MediaStatus = 'not_available' | 'awaiting_capture' | 'blocked' | 'available';
 export interface LocalText { ja: string; en?: string | null }
 
@@ -116,7 +117,7 @@ export interface WikiArticle {
 }
 export interface WikiFile { schemaVersion: 1; articles: WikiArticle[] }
 
-const STATUSES: GameStatus[] = ['planned', 'upcoming', 'in_development', 'released'];
+const STATUSES: readonly GameStatus[] = GAME_STATUSES;
 const MEDIA_STATUSES: MediaStatus[] = ['not_available', 'awaiting_capture', 'blocked', 'available'];
 const ID = /^[a-z0-9][a-z0-9-]*$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -142,7 +143,7 @@ export function validateCatalog(c: unknown): string[] {
     if (!isText(g.description)) e.push(`${p}: description.ja required`);
     if (g.releaseDate !== null && !ISO_DATE.test(String(g.releaseDate))) e.push(`${p}: releaseDate must be null or YYYY-MM-DD (verified only)`);
     if (g.playUrl !== null && !isSafeUrl(g.playUrl)) e.push(`${p}: playUrl must be null or a safe URL`);
-    if (g.playUrl && g.status !== 'released') e.push(`${p}: playUrl only allowed for released games`);
+    if (g.playUrl && !PLAYABLE.has(g.status)) e.push(`${p}: playUrl only allowed for playable statuses (open test, early access, released, live, maintenance)`);
     if (g.progress && !(g.progress.percent >= 0 && g.progress.percent <= 100 && ISO_DATE.test(g.progress.updated))) e.push(`${p}: progress percent 0-100 and updated date required`);
     for (const u of g.updates ?? []) if (!ISO_DATE.test(u.date) || !['major', 'minor', 'fix', 'emergency'].includes(u.kind)) e.push(`${p}: update ${u.version} needs date and kind`);
     for (const r of g.roadmap ?? []) if (r.target !== null && !ISO_DATE.test(r.target)) e.push(`${p}: roadmap target must be null or YYYY-MM-DD`);

@@ -1,3 +1,5 @@
+import { GAME_STATUSES, PLAYABLE, STATUS_GROUP, STATUS_GROUPS } from '../content/status';
+import { ja } from '../i18n/locales/ja';
 // Admin mode (/admin, not linked from the public navigation). Japanese UI for the TEAM RASCO editors.
 // Edits news / wiki / game info with block editors and live preview, then saves everything as ONE pull request on
 // the team repository with the editor's own GitHub token. Drafts survive reloads (text in localStorage; uploads in
@@ -359,14 +361,19 @@ function GamesEditor({ catalog, onChange, addPending, dropPath, pending }: { cat
       </aside>
       <section className="admin-edit">
         <div className="grid-fields">
-          <label>状態<select value={g.status} onChange={(e) => update({ status: e.target.value as Game['status'], playUrl: e.target.value === 'released' ? g.playUrl : null })}>
-            <option value="planned">開発予定</option><option value="upcoming">公開予定</option><option value="in_development">開発中</option><option value="released">公開中</option></select></label>
+          <label>開発ステータス<select value={g.status} onChange={(e) => { const st = e.target.value as Game['status']; update({ status: st, playUrl: PLAYABLE.has(st) ? g.playUrl : null }); }}>
+            {STATUS_GROUPS.map((grp) => (
+              <optgroup key={grp} label={ja[`status.group.${grp}` as keyof typeof ja]}>
+                {GAME_STATUSES.filter((st) => STATUS_GROUP[st] === grp).map((st) => <option key={st} value={st}>{ja[`status.${st}` as keyof typeof ja]}</option>)}
+              </optgroup>
+            ))}
+          </select><span className="small muted">{ja[`status.desc.${g.status}` as keyof typeof ja]}</span></label>
           <label className="check"><input type="checkbox" checked={g.nearRelease} onChange={(e) => update({ nearRelease: e.target.checked })} /> 近日公開枠に表示</label>
           <label className="check"><input type="checkbox" checked={g.featured} onChange={(e) => update({ featured: e.target.checked })} /> 注目枠に表示</label>
           <label>説明（日本語・必須）<textarea rows={3} value={g.description.ja} onChange={(e) => update({ description: { ...g.description, ja: e.target.value } })} /></label>
           <label>説明（英語）<textarea rows={3} value={g.description.en ?? ''} onChange={(e) => update({ description: { ...g.description, en: e.target.value } })} /></label>
           <label>公開日（公表済みの場合のみ）<input type="date" value={g.releaseDate ?? ''} onChange={(e) => update({ releaseDate: e.target.value || null })} /></label>
-          <label>プレイ用 URL（公開中のみ、https）<input value={g.playUrl ?? ''} disabled={g.status !== 'released'} onChange={(e) => update({ playUrl: e.target.value.trim() || null })} placeholder="https://…" /></label>
+          <label>プレイ用 URL（オープンテスト・早期アクセス・公開中・運営中・メンテナンス中のみ、https）<input value={g.playUrl ?? ''} disabled={!PLAYABLE.has(g.status)} onChange={(e) => update({ playUrl: e.target.value.trim() || null })} placeholder="https://…" /></label>
         </div>
         <h3>スクリーンショット（{g.media.length}枚）</h3>
         {noMediaAllowed ? <p className="notice">このタイトルはビルドがないため、画像は追加できません（仕様）。</p> : (

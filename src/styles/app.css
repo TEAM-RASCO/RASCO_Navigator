@@ -88,10 +88,18 @@ h1, h2, h3 { line-height: 1.3; }
 .btn-primary { background: var(--accent); color: var(--accent-text); border-color: rgba(0,0,0,.2); }
 .btn-danger { border-color: #a33; color: #8a1c1c; }
 .badge { display: inline-block; padding: 1px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; border: 1px solid rgba(0,0,0,.18); background: var(--surface-2); color: var(--text); }
-.badge-planned { background: #ece6ff; color: #3b2a7a; }
-.badge-upcoming { background: #ffe9c7; color: #6a3b00; }
-.badge-in_development { background: #d9ecff; color: #0b3f7a; }
-.badge-released { background: #d7f5df; color: #0c5a25; }
+.badge-status { border-width: 1px; border-style: solid; }
+.status-legend { margin-top: 22px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-l); padding: 10px 16px; }
+.status-legend > summary { cursor: pointer; font-weight: 700; min-height: 32px; display: flex; align-items: center; }
+.status-legend-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 10px; }
+.status-legend-group { border-top: 4px solid var(--sg); padding-top: 6px; }
+.status-legend-group h3 { margin: 0 0 6px; font-size: .95rem; }
+.status-legend-group dl { margin: 0; display: grid; gap: 6px; }
+.status-legend-group dl > div { display: grid; gap: 2px; padding: 4px 6px; border-radius: var(--radius-s); }
+.status-legend-group dl > div.on { background: var(--surface-2); box-shadow: inset 3px 0 0 var(--sg); }
+.status-legend-group dd { margin: 0; font-size: .82rem; color: var(--text-muted, inherit); }
+.sg-idea { --sg: #7a5ce0; } .sg-development { --sg: #2f74d0; } .sg-testing { --sg: #1f9e93; }
+.sg-release { --sg: #d98a17; } .sg-live { --sg: #2e9e50; } .sg-halted { --sg: #c0392b; }
 .badge-soon { background: #fff4b8; color: #5a4300; }
 .badge-featured { background: #ffd9d4; color: #7a1d12; }
 
