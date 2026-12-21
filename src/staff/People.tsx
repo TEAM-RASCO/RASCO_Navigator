@@ -99,7 +99,7 @@ export function ProfileTab({ client, ctx, onSaved }: { client: SupabaseClient; c
       <label htmlFor="pf-url">プロフィールリンク（https://）</label><input id="pf-url" type="url" value={f.profile_url} onChange={set('profile_url')} />
       <fieldset><legend>対応言語</legend>{['ja', 'en', 'ru', 'ko', 'fr', 'ar'].map((l) => <label key={l} className="check"><input type="checkbox" checked={f.languages.includes(l)} onChange={(e) => setF((o) => ({ ...o, languages: e.target.checked ? [...o.languages, l] : o.languages.filter((x) => x !== l) }))} /> {l}</label>)}</fieldset>
       <label className="check"><input type="checkbox" checked={f.public_visible} onChange={(e) => setF((o) => ({ ...o, public_visible: e.target.checked }))} /> 名前を公開する（オフにすると「TEAM RASCO」と表示）</label>
-      <p className="muted small">アイコン画像のアップロードは未実装です。</p>
+      <p className="muted small">ここで保存した自己紹介・肩書き・リンクは、表示名が同じ投稿者ページ（/authors）にも表示されます。アイコン画像は承認済みの画像を authors.json に登録して表示します。</p>
       <button className="btn" type="submit">保存</button>
       {msg && <p role="status">{msg}</p>}
     </form>

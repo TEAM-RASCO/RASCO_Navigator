@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { usePrefs } from '../app/prefs';
 import { Link } from '../app/router';
 import { authorById, authors, catalog, changelog, newsSorted } from '../content';
@@ -7,6 +7,7 @@ import { BUILD_VERSION } from '../config/version';
 import { formatDate, intlTag, pickText, type MessageKey } from '../i18n';
 import { LText, Notice, PageHeader, Panel, useTitle } from '../ui/common';
 import { NotFoundPage } from './NotFound';
+import { useLiveProfile } from '../services/profiles';
 
 /** official verification mark per byline kind (Q12) */
 export function VerifiedMark({ a }: { a: Author }) {
@@ -22,51 +23,144 @@ export function AuthorName({ id }: { id: string }) {
 }
 
 const kindKey = (k: Author['kind']): MessageKey => (k === 'organization' ? 'author.org' : k === 'department' ? 'author.dept' : 'author.person');
+export const authorGroup = (a: Author): 'founder' | 'staff' | 'org' | 'former' => (a.former ? 'former' : a.group ?? (a.kind === 'person' ? 'staff' : 'org'));
+const GROUPS = [['founder', 'authors.group.founders'], ['staff', 'authors.group.staff'], ['org', 'authors.group.orgs'], ['former', 'authors.group.former']] as const;
+const REPO_HISTORY = 'https://github.com/TEAM-RASCO/RASCO_Navigator/commits/main/src/content/authors.json';
+
+/** Avatar: the approved image if there is one, otherwise a monogram (typography only, never an invented picture). */
+export function Avatar({ a, size = 56 }: { a: Author; size?: number }) {
+  const { prefs } = usePrefs();
+  if (a.avatar) return <img className="author-avatar" src={a.avatar.src} alt={pickText(prefs.locale, a.avatar.alt).text} width={size} height={size} loading="lazy" decoding="async" />;
+  const initials = a.displayName.replace(/^TEAM\s+/i, '').slice(0, 2).toUpperCase();
+  return <span className="author-avatar author-monogram" style={{ width: size, height: size, fontSize: size * 0.38 }} aria-hidden="true">{initials}</span>;
+}
+function Cover({ a }: { a: Author }) {
+  const { prefs } = usePrefs();
+  if (a.cover) return <img className="author-cover author-cover-img" src={a.cover.src} alt={pickText(prefs.locale, a.cover.alt).text} width={a.cover.width} height={a.cover.height} decoding="async" />;
+  return <div className="author-cover" aria-hidden="true" />; // Q152: follows the viewer's theme
+}
+/** YYYY-MM or YYYY-MM-DD in the viewer's language */
+function PDate({ d }: { d: string }) {
+  const { prefs } = usePrefs();
+  const text = d.length === 7 ? new Intl.DateTimeFormat(intlTag(prefs.locale), { year: 'numeric', month: 'long' }).format(new Date(`${d}-01T00:00:00`)) : formatDate(prefs.locale, d);
+  return <time dateTime={d}>{text}</time>;
+}
 
 export function AuthorsPage() {
   const { t } = usePrefs();
+  useTitle(t('authors.title'));
   return (
     <div className="page">
-      <PageHeader title={t('authors.title')} />
-      <ul className="author-grid">
-        {authors.authors.map((a) => (
-          <li key={a.id} className="panel author-card" data-kind={a.kind}>
-            <div className="author-cover" aria-hidden="true" />
-            <div className="panel-body">
-              <h2><AuthorName id={a.id} /></h2>
-              <p className="muted small">{t(kindKey(a.kind))} · <LText value={a.role} />{a.former && <> · {t('author.former')}</>}</p>
-              <LText as="p" value={a.bio} />
-            </div>
-          </li>
-        ))}
-      </ul>
+      <PageHeader title={t('authors.title')} lead={t('authors.lead')} />
+      {GROUPS.map(([g, label]) => {
+        const list = authors.authors.filter((a) => authorGroup(a) === g);
+        if (!list.length) return null;
+        return (
+          <section key={g} className="author-group" aria-labelledby={`ag-${g}`}>
+            <h2 id={`ag-${g}`}>{t(label)}</h2>
+            <ul className="author-grid">
+              {list.map((a) => (
+                <li key={a.id} className="panel author-card" data-kind={a.kind}>
+                  <Cover a={a} />
+                  <div className="panel-body">
+                    <div className="author-card-head"><Avatar a={a} size={52} /><div>
+                      <h3><AuthorName id={a.id} /></h3>
+                      <p className="muted small">{t(kindKey(a.kind))} · <LText value={a.role} /></p>
+                    </div></div>
+                    {a.tagline ? <LText as="p" className="author-tagline" value={a.tagline} /> : <LText as="p" value={a.bio} />}
+                    {a.blog && <p className="small"><Link to={`/blog/${a.blog}`}>{t('author.openBlog')} →</Link></p>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
     </div>
   );
 }
 
-/** Author detail page (Q11/Q150/Q151/Q158): profile, cover (theme-linked, Q152), works, links, article list by date. */
+/** Author detail page (Q11/Q150–Q158, Q010): cover, avatar, facts, role history, members, works, links, articles, blog, edit history. */
 export function AuthorPage({ id }: { id: string }) {
   const { t, prefs } = usePrefs();
   const a = authorById(id);
   useTitle(a?.displayName ?? t('author.notFound'));
+  const live = useLiveProfile(a?.kind === 'person' ? a.displayName : undefined);
   const articles = useMemo(() => newsSorted().filter((n) => n.authorIds?.includes(id)).sort((x, y) => y.date.localeCompare(x.date)), [id]);
   if (!a) return <NotFoundPage message={t('author.notFound')} />;
+  const deps = (a.departments ?? []).map(authorById).filter((x): x is Author => !!x);
+  const members = a.kind === 'department' ? authors.authors.filter((m) => m.departments?.includes(a.id)) : [];
+  const links = a.links ?? [];
+  const linkGroups = (['sns', 'site', 'contact'] as const).map((k) => [k, links.filter((l) => (l.kind ?? 'site') === k)] as const).filter(([, l]) => l.length);
+  const langName = (code: string) => { try { return new Intl.DisplayNames([intlTag(prefs.locale)], { type: 'language' }).of(code) ?? code; } catch { return code; } };
   return (
     <div className="page author-page" data-kind={a.kind}>
       <p className="crumb"><Link to="/authors">← {t('authors.title')}</Link></p>
       <header className="author-hero">
-        <div className="author-cover" aria-hidden="true" />
-        <h1>{a.displayName}<VerifiedMark a={a} /></h1>
-        <p>{t(kindKey(a.kind))} · <LText value={a.role} />{a.former && <> · {t('author.former')}</>}</p>
+        <Cover a={a} />
+        <div className="author-hero-row">
+          <Avatar a={a} size={96} />
+          <div>
+            <h1>{a.displayName}<VerifiedMark a={a} /></h1>
+            <p className="author-hero-role">{t(kindKey(a.kind))} · <LText value={a.role} /></p>
+            {a.tagline && <LText as="p" className="author-tagline" value={a.tagline} />}
+          </div>
+        </div>
       </header>
-      <LText as="p" value={a.bio} />
-      {!!a.gameIds?.length && <p><strong>{t('author.games')}:</strong> {a.gameIds.map((g) => catalog.games.find((x) => x.id === g)).filter(Boolean).map((g, i) => <span key={g!.id}>{i ? '、' : ''}<Link to={`/games/${g!.id}`}>{g!.name}</Link></span>)}</p>}
-      {!!a.links?.length && <p><strong>{t('author.links')}:</strong> {a.links.map((l) => <a key={l.href} href={l.href} rel="noopener noreferrer" target="_blank">{l.label}</a>)}</p>}
+      {a.former && <Notice>{t('author.formerNote')}</Notice>}
+      <div className="grid-2 author-cols">
+        <Panel title={t('author.about')} id="au-about">
+          {live?.bio ? <p dir="auto" className="prewrap">{live.bio}</p> : <LText as="p" value={a.bio} />}
+          {live && (live.title_label || live.team) && <p className="muted small">{[live.title_label, live.team].filter(Boolean).join(' · ')}</p>}
+          {live?.profile_url && <p className="small"><a href={live.profile_url} target="_blank" rel="noopener noreferrer me">{live.profile_url.replace(/^https:\/\//, '')}</a></p>}
+          {live?.bio && <p className="muted small">{t('author.selfUpdated')}</p>}
+        </Panel>
+        <Panel title={t('author.facts')} id="au-facts">
+          <dl className="facts">
+            <dt>{t('author.kind')}</dt><dd>{t(kindKey(a.kind))}</dd>
+            <dt>{t('author.role')}</dt><dd><LText value={a.role} /></dd>
+            {!!deps.length && <><dt>{t('author.departments')}</dt><dd>{deps.map((d, i) => <span key={d.id}>{i ? '、' : ''}<Link to={`/authors/${d.id}`}>{d.displayName}</Link></span>)}</dd></>}
+            <dt>{t('author.since')}</dt><dd>{a.since ? <PDate d={a.since} /> : <span className="muted">{t('author.unset')}</span>}</dd>
+            {a.former && a.formerSince && <><dt>{t('author.formerSince')}</dt><dd><PDate d={a.formerSince} /></dd></>}
+            {a.location && <><dt>{t('author.location')}</dt><dd><LText value={a.location} /></dd></>}
+            {!!(a.languages?.length || live?.languages?.length) && <><dt>{t('author.languages')}</dt><dd>{(a.languages?.length ? a.languages : live!.languages).map(langName).join(' / ')}</dd></>}
+            {!!a.specialties?.length && <><dt>{t('author.specialties')}</dt><dd>{a.specialties.map((x, i) => <span key={i}>{i ? '、' : ''}<LText value={x} /></span>)}</dd></>}
+            {!!a.gameIds?.length && <><dt>{t('author.games')}</dt><dd>{a.gameIds.map((g) => catalog.games.find((x) => x.id === g)).filter(Boolean).map((g, i) => <span key={g!.id}>{i ? '、' : ''}<Link to={`/games/${g!.id}`}>{g!.name}</Link></span>)}</dd></>}
+            {a.blog && <><dt>{t('author.blog')}</dt><dd><Link to={`/blog/${a.blog}`}>{t('author.openBlog')}</Link></dd></>}
+          </dl>
+        </Panel>
+      </div>
+      {!!a.roleHistory?.length && (
+        <Panel title={t('author.roleHistory')} id="au-roles">
+          <ol className="timeline">
+            {a.roleHistory.map((r, i) => (
+              <li key={i}><span className="timeline-when">{r.from ? <PDate d={r.from} /> : '—'} 〜 {r.to ? <PDate d={r.to} /> : t('author.present')}</span> <strong><LText value={r.role} /></strong>{r.note && <> — <LText value={r.note} /></>}</li>
+            ))}
+          </ol>
+        </Panel>
+      )}
+      {a.kind === 'department' && (
+        <Panel title={t('author.members')} id="au-members">
+          {a.showMembers ? (members.length ? <ul className="member-list">{members.map((m) => <li key={m.id}><Avatar a={m} size={32} /> <AuthorName id={m.id} /> <span className="muted small"><LText value={m.role} /></span></li>)}</ul> : <Notice tone="empty">—</Notice>) : <p className="muted">{t('author.membersHidden')}</p>}
+        </Panel>
+      )}
+      {!!linkGroups.length && (
+        <Panel title={t('author.links')} id="au-links">
+          <dl className="facts">{linkGroups.map(([k, l]) => <Fragment key={k}><dt>{t(k === 'sns' ? 'author.sns' : k === 'contact' ? 'author.contact' : 'author.site')}</dt><dd>{l.map((x, i) => <span key={x.href}>{i ? ' · ' : ''}<a href={x.href} rel="noopener noreferrer me" target={x.href.startsWith('mailto:') ? undefined : '_blank'}>{x.label}</a></span>)}</dd></Fragment>)}</dl>
+        </Panel>
+      )}
       <Panel title={t('author.articles')} id="au-articles">
         {articles.length === 0 ? <Notice tone="empty">{t('author.noArticles')}</Notice> : (
           <ul className="news-list">{articles.map((n) => <li key={n.id}><Link to={`/news/${n.id}`}><time dateTime={n.date}>{formatDate(prefs.locale, n.date)}</time> <LText value={n.title} /></Link></li>)}</ul>
         )}
       </Panel>
+      {(!!a.nameHistory?.length || !!a.profileHistory?.length) && (
+        <Panel title={t('author.profileHistory')} id="au-history">
+          {!!a.nameHistory?.length && <><h3 className="small">{t('author.nameHistory')}</h3><ul>{a.nameHistory.map((n) => <li key={n.name + n.until}>{n.name}（〜<PDate d={n.until} />）</li>)}</ul></>}
+          {!!a.profileHistory?.length && <ul className="news-list">{a.profileHistory.map((h, i) => <li key={i}><PDate d={h.date} /> <LText value={h.summary} /></li>)}</ul>}
+          <p className="small"><a href={REPO_HISTORY} target="_blank" rel="noopener noreferrer">{t('author.gitHistory')}</a></p>
+        </Panel>
+      )}
     </div>
   );
 }

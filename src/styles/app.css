@@ -452,7 +452,24 @@ html[data-route="game"] .toolbar { display: none; }
 .author-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
 .author-cover { height: 70px; background: var(--tb-grad); position: relative; }
 .author-cover::after { content: ""; position: absolute; inset: 0; background: var(--gloss); }
-.author-hero .author-cover { height: 110px; border-radius: var(--panel-radius); margin-bottom: 8px; }
+.author-hero .author-cover { height: 130px; border-radius: var(--panel-radius); margin-bottom: 0; }
+.author-cover-img { display: block; width: 100%; object-fit: cover; }
+.author-hero-row { display: flex; align-items: flex-end; gap: 14px; margin: -40px 0 10px 16px; position: relative; }
+.author-hero-row h1 { margin: 0; }
+.author-hero-role { margin: 2px 0 0; }
+.author-avatar { border-radius: 50%; object-fit: cover; flex: none; box-shadow: 0 0 0 3px var(--surface), 0 2px 6px rgba(0,0,0,.25); }
+.author-monogram { display: inline-grid; place-items: center; background: var(--brand-charcoal); color: var(--brand-offwhite); font-weight: 800; letter-spacing: .02em; }
+.author-card-head { display: flex; align-items: center; gap: 10px; margin-top: -30px; position: relative; }
+.author-card-head h3 { margin: 18px 0 0; font-size: 1.05rem; }
+.author-tagline { font-style: italic; }
+.author-group > h2 { margin: 18px 0 8px; font-size: 1.15rem; }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; }
+.facts dt { font-weight: 700; } .facts dd { margin: 0; }
+.timeline { list-style: none; padding: 0; margin: 0; border-inline-start: 3px solid var(--accent); }
+.timeline li { padding: 4px 0 4px 12px; position: relative; }
+.timeline li::before { content: ""; position: absolute; inset-inline-start: -8px; top: 11px; width: 11px; height: 11px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--surface); }
+.timeline-when { font-variant-numeric: tabular-nums; color: var(--text-muted); margin-inline-end: 6px; }
+.member-list { list-style: none; padding: 0; display: grid; gap: 6px; } .member-list li { display: flex; align-items: center; gap: 8px; }
 .search-box { position: relative; display: flex; gap: 8px; }
 .search-box input { flex: 1; min-height: 44px; padding: 6px 12px; border: 1px solid var(--border); border-radius: var(--radius-m); background: var(--surface); }
 .suggestions { position: absolute; top: 100%; inset-inline: 0; z-index: 20; list-style: none; margin: 2px 0 0; padding: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-s); box-shadow: 0 6px 18px rgba(0,0,0,.18); }
@@ -545,3 +562,4 @@ html[data-route="game"] .toolbar { display: none; }
 }
 /* Q210: let the browser keep text readable; manual size in settings (data-font) */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.prewrap { white-space: pre-wrap; }

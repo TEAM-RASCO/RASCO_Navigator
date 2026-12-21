@@ -20,7 +20,13 @@
         "almaz-online",
         "mode-city-wars",
         "mode-city-rp"
-      ]
+      ],
+      "group": "org",
+      "blog": "team",
+      "tagline": {
+        "ja": "MAKE WORLDS. MOVE PEOPLE.",
+        "en": "MAKE WORLDS. MOVE PEOPLE."
+      }
     },
     {
       "id": "cartoon",
@@ -36,7 +42,19 @@
       },
       "verified": true,
       "since": null,
-      "links": []
+      "links": [],
+      "group": "founder",
+      "blog": "cartoon",
+      "roleHistory": [
+        {
+          "role": {
+            "ja": "Founder",
+            "en": "Founder"
+          },
+          "from": null,
+          "to": null
+        }
+      ]
     },
     {
       "id": "hita",
@@ -52,7 +70,28 @@
       },
       "verified": true,
       "since": null,
-      "links": []
+      "links": [],
+      "group": "founder",
+      "blog": "hita",
+      "roleHistory": [
+        {
+          "role": {
+            "ja": "Co-Founder",
+            "en": "Co-Founder"
+          },
+          "from": null,
+          "to": null
+        }
+      ],
+      "profileHistory": [
+        {
+          "date": "2026-12-20",
+          "summary": {
+            "ja": "共同創設者としてプロフィールを作成（内容は準備中）",
+            "en": "Profile created as Co-Founder (details coming soon)"
+          }
+        }
+      ]
     },
     {
       "id": "milo",
@@ -68,7 +107,35 @@
       },
       "verified": true,
       "since": null,
-      "links": []
+      "links": [],
+      "group": "staff",
+      "roleHistory": [
+        {
+          "role": {
+            "ja": "スタッフ",
+            "en": "Staff"
+          },
+          "from": "2026-12-20",
+          "to": null
+        },
+        {
+          "role": {
+            "ja": "Co-Founder",
+            "en": "Co-Founder"
+          },
+          "from": null,
+          "to": "2026-12-20"
+        }
+      ],
+      "profileHistory": [
+        {
+          "date": "2026-12-20",
+          "summary": {
+            "ja": "役職を Co-Founder からスタッフに変更",
+            "en": "Role changed from Co-Founder to Staff"
+          }
+        }
+      ]
     }
   ]
 }
