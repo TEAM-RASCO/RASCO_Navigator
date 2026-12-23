@@ -26,6 +26,13 @@ export function publicKeyOnly(v: unknown): string | null {
   return k;
 }
 
+/** TEAM RASCO's own donation page only: https, and never another organisation's site that the works link to. */
+export function donationUrl(v: unknown): string | null {
+  const s = httpsOnly(v);
+  if (!s) return null;
+  try { const h = new URL(s).hostname; return h === 'esyverse.com' || h.endsWith('.esyverse.com') ? null : s; } catch { return null; }
+}
+
 const env = import.meta.env;
 function logins(v: unknown): string[] {
   return (clean(v) ?? '').split(',').map((x) => x.trim().toLowerCase()).filter((x) => /^[a-z0-9](?:[a-z0-9-]{0,38})$/.test(x));
@@ -39,6 +46,8 @@ export const SITE = {
   origin: httpsOnly(env.VITE_SITE_ORIGIN),
   /** planned domain kept for documentation only; not used for links until verified */
   intendedDomain: 'teamrasco.website',
+  /** optional donations to TEAM RASCO. Unset = no button is shown. */
+  donateUrl: donationUrl(env.VITE_DONATE_URL),
   contact: {
     discord: httpsOnly(env.VITE_DISCORD_URL),
     email: email(env.VITE_CONTACT_EMAIL),

@@ -2,7 +2,7 @@ import { useMemo, useState, type PointerEvent as ReactPointerEvent, type ReactNo
 import { asset } from '../config/build';
 import { usePrefs } from '../app/prefs';
 import { Link } from '../app/router';
-import { featuredGames, nearReleaseGames, newsSorted } from '../content';
+import { featuredGames, gamesSorted, nearReleaseGames, newsSorted } from '../content';
 import { formatDate } from '../i18n';
 import { GameCard } from '../ui/GameCard';
 import { LText, Notice, useTitle } from '../ui/common';
@@ -62,7 +62,10 @@ export function HomePage() {
   const featured = featuredGames();
   const latest = newsSorted().slice(0, 5);
 
+  const released = gamesSorted().filter((g) => g.status === 'released');
+
   const panels: { id: string; title: string; body: ReactNode }[] = [
+    ...(released.length ? [{ id: 'released', title: t('home.newReleases'), body: released.length === 1 ? <GameCard game={released[0]} size="large" /> : <div className="grid-2">{released.map((g) => <GameCard key={g.id} game={g} />)}</div> }] : []),
     { id: 'soon', title: t('home.upcoming'), body: <div className="grid-2">{soon.map((g) => <GameCard key={g.id} game={g} />)}</div> },
     ...featured.map((g) => ({ id: `feat-${g.id}`, title: t('home.featured'), body: <GameCard game={g} size="large" /> })),
     {

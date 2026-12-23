@@ -43,6 +43,23 @@ export interface Game {
   /** Q129 optional public roadmap, Q130 schedule changes / delays */
   roadmap?: { label: LocalText; target: string | null; done: boolean }[];
   scheduleChanges?: { date: string; from: string | null; to: string | null; reason: LocalText }[];
+  /** dedicated page for a published work (src/pages/Release.tsx). Confirmed facts only; omit what is unknown. */
+  release?: ReleaseInfo | null;
+}
+export interface ReleaseInfo {
+  tagline: LocalText;
+  overview: LocalText[];
+  facts: { label: LocalText; value: LocalText }[];
+  features: LocalText[];
+  difficulties: string[];
+  patchNotesUrl: string | null;
+  /** notice about restrictions on the host site (never a way around them) */
+  ageNotice?: LocalText | null;
+  /** null = not confirmed (the page points players to the official game page) */
+  controls: LocalText[] | null;
+  environment: LocalText[] | null;
+  credits: { role: LocalText; name: string }[];
+  wikiIds: string[];
 }
 export interface Catalog { schemaVersion: 1; games: Game[] }
 
@@ -142,7 +159,21 @@ export interface WikiArticle {
   /** Markdown (rendered as plain paragraphs/headings/lists by src/services/markdown.ts) */
   body: LocalText;
   approvedForPublic: boolean;
+  category?: WikiCategory;
+  summary?: LocalText;
+  /** 'wip' = the page is officially under construction */
+  status?: 'wip';
+  infobox?: { label: LocalText; value: LocalText; wiki?: string }[];
+  /** ids of related bundled articles */
+  related?: string[];
+  sources?: { label: LocalText; url: string }[];
+  /** true = offer the Spoiler-Free / Full Article switch; `body` is always the spoiler-free text */
+  spoilers?: boolean;
+  /** shown only in Full Article; never indexed by search or exported */
+  spoilerBody?: LocalText | null;
 }
+export const WIKI_CATEGORIES = ['games', 'organizations', 'characters', 'locations', 'products', 'events', 'universes'] as const;
+export type WikiCategory = (typeof WIKI_CATEGORIES)[number];
 export interface WikiFile { schemaVersion: 1; articles: WikiArticle[] }
 
 const STATUSES: readonly GameStatus[] = GAME_STATUSES;
@@ -175,6 +206,12 @@ export function validateCatalog(c: unknown): string[] {
     if (g.progress && !(g.progress.percent >= 0 && g.progress.percent <= 100 && ISO_DATE.test(g.progress.updated))) e.push(`${p}: progress percent 0-100 and updated date required`);
     for (const u of g.updates ?? []) if (!ISO_DATE.test(u.date) || !['major', 'minor', 'fix', 'emergency'].includes(u.kind)) e.push(`${p}: update ${u.version} needs date and kind`);
     for (const r of g.roadmap ?? []) if (r.target !== null && !ISO_DATE.test(r.target)) e.push(`${p}: roadmap target must be null or YYYY-MM-DD`);
+    if (g.release) {
+      const r = g.release;
+      if (!isText(r.tagline) || !r.overview?.length || !r.overview.every(isText)) e.push(`${p}: release tagline/overview required`);
+      if (r.patchNotesUrl !== null && !isSafeUrl(r.patchNotesUrl)) e.push(`${p}: patchNotesUrl must be null or a safe URL`);
+      if (r.patchNotesUrl && r.patchNotesUrl === g.playUrl) e.push(`${p}: patchNotesUrl must differ from playUrl`);
+    }
     if (!Array.isArray(g.media)) { e.push(`${p}: media[] required`); continue; }
     if (g.mediaStatus === 'available' && g.media.length === 0) e.push(`${p}: mediaStatus available but no media`);
     if (g.mediaStatus !== 'available' && g.media.length > 0) e.push(`${p}: media present but mediaStatus is ${g.mediaStatus}`);
@@ -288,6 +325,9 @@ export function validateWiki(w: unknown): string[] {
     if (!a.version) e.push(`${p}: version required`);
     if (!isText(a.title) || !isText(a.body)) e.push(`${p}: Japanese title and body required`);
     if (a.approvedForPublic !== true) e.push(`${p}: only approved public articles may be committed to the public wiki`);
+    if (a.category !== undefined && !(WIKI_CATEGORIES as readonly string[]).includes(a.category)) e.push(`${p}: unknown category`);
+    for (const s of a.sources ?? []) if (!isText(s.label) || !isSafeUrl(s.url)) e.push(`${p}: unsafe source link`);
   }
+  for (const a of f.articles) for (const r of [...(a.related ?? []), ...(a.infobox ?? []).flatMap((x) => (x.wiki ? [x.wiki] : []))]) if (!ids.has(r)) e.push(`wiki ${a.id}: unknown related article ${r}`);
   return e;
 }

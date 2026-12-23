@@ -2,6 +2,140 @@
   "schemaVersion": 1,
   "games": [
     {
+      "id": "meridian-blue-christmas",
+      "name": "MERIDIAN: BLUE CHRISTMAS",
+      "status": "released",
+      "nearRelease": false,
+      "featured": false,
+      "order": 0,
+      "buildAvailable": true,
+      "mediaStatus": "not_available",
+      "media": [],
+      "releaseDate": null,
+      "playUrl": "https://wavedash.com/games/meridian-blue-christmas",
+      "description": {
+        "ja": "2000年代の巨大な宮殿を舞台にした、シングルプレイヤー・ホラーゲーム。",
+        "en": "A single-player horror game set in a vast palace in the 2000s."
+      },
+      "release": {
+        "tagline": {
+          "ja": "巨大な宮殿で、調査員を待つものは。",
+          "en": "A vast palace. One investigator."
+        },
+        "overview": [
+          {
+            "ja": "『MERIDIAN: BLUE CHRISTMAS』は、TEAM RASCOが公開中のシングルプレイヤー・ホラーゲームです。舞台は2000年代の巨大な宮殿。プレイヤーはメリディアン財団の調査員となります。",
+            "en": "MERIDIAN: BLUE CHRISTMAS is a released single-player horror game from TEAM RASCO. It takes place in a vast palace in the 2000s, and you play an investigator for the Meridian Foundation."
+          },
+          {
+            "ja": "主要な敵対存在はメセレット（The Locust）。物語の真相は後半で明かされます。Esyverseおよび IEP に関連する設定や商品も登場します。",
+            "en": "The main hostile presence is The Locust. The truth of the story comes out in its later part. Settings and products related to Esyverse and IEP also appear."
+          }
+        ],
+        "facts": [
+          {
+            "label": {
+              "ja": "ジャンル",
+              "en": "Genre"
+            },
+            "value": {
+              "ja": "シングルプレイヤー・ホラー",
+              "en": "Single-player horror"
+            }
+          },
+          {
+            "label": {
+              "ja": "舞台",
+              "en": "Setting"
+            },
+            "value": {
+              "ja": "2000年代の巨大な宮殿",
+              "en": "A vast palace in the 2000s"
+            }
+          },
+          {
+            "label": {
+              "ja": "主人公",
+              "en": "You play"
+            },
+            "value": {
+              "ja": "メリディアン財団の調査員",
+              "en": "An investigator for the Meridian Foundation"
+            }
+          },
+          {
+            "label": {
+              "ja": "想定プレイ時間",
+              "en": "Expected play time"
+            },
+            "value": {
+              "ja": "約20〜30分",
+              "en": "About 20–30 minutes"
+            }
+          },
+          {
+            "label": {
+              "ja": "配信先",
+              "en": "Where to play"
+            },
+            "value": {
+              "ja": "Wavedash",
+              "en": "Wavedash"
+            }
+          }
+        ],
+        "features": [
+          {
+            "ja": "一人で挑むホラー体験",
+            "en": "A horror experience you face alone"
+          },
+          {
+            "ja": "後半で真相が明かされる物語",
+            "en": "A story whose truth is revealed late"
+          },
+          {
+            "ja": "約20〜30分で遊べる長さ",
+            "en": "Short enough to play in about 20–30 minutes"
+          },
+          {
+            "ja": "3段階の難易度",
+            "en": "Three difficulty levels"
+          }
+        ],
+        "difficulties": [
+          "Story",
+          "Standard",
+          "Nightmare"
+        ],
+        "patchNotesUrl": "https://wavedash.com/games/meridian-blue-christmas/patch-notes",
+        "ageNotice": {
+          "ja": "配信先の Wavedash には年齢制限があります。Wavedash の表示と利用規約に従ってご利用ください。",
+          "en": "The host site, Wavedash, applies an age restriction. Please follow Wavedash's notices and terms."
+        },
+        "controls": null,
+        "environment": null,
+        "credits": [
+          {
+            "role": {
+              "ja": "開発・公開",
+              "en": "Developed and published by"
+            },
+            "name": "TEAM RASCO / RASCO GAMES"
+          }
+        ],
+        "wikiIds": [
+          "meridian-blue-christmas",
+          "meridian-foundation",
+          "the-locust",
+          "palace",
+          "investigation-personnel",
+          "meridian-blue-christmas-timeline",
+          "esyverse-connection",
+          "esyverse-products"
+        ]
+      }
+    },
+    {
       "id": "mode-city-rp",
       "name": "MODE CITY RP",
       "status": "planned",

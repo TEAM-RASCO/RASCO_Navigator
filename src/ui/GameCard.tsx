@@ -35,6 +35,17 @@ export function NoMedia({ game, compact }: { game: Game; compact?: boolean }) {
   );
 }
 
+/** Typographic title art for a published work without approved images. Pure CSS: never looks like a screenshot. */
+export function KeyArt({ game }: { game: Pick<Game, 'name'> }) {
+  const [main, ...rest] = game.name.split(': ');
+  return (
+    <div className="keyart">
+      <span className="keyart-main">{main}</span>
+      {rest.length > 0 && <span className="keyart-sub">{rest.join(': ')}</span>}
+    </div>
+  );
+}
+
 export function heroOf(game: Game): GameMedia | undefined {
   return game.media.find((m) => m.kind === 'hero') ?? game.media[0];
 }
@@ -46,7 +57,7 @@ export function GameCard({ game, size = 'normal', headingLevel = 3 }: { game: Ga
   return (
     <article className={`game-card ${size}`} data-game={game.id}>
       <div className="game-card-media">
-        {hero ? <MediaImg m={hero} sizes={size === 'large' ? '(min-width: 1200px) 900px, 100vw' : '(min-width: 900px) 45vw, 100vw'} eager={size === 'large'} /> : <NoMedia game={game} compact={size !== 'large'} />}
+        {hero ? <MediaImg m={hero} sizes={size === 'large' ? '(min-width: 1200px) 900px, 100vw' : '(min-width: 900px) 45vw, 100vw'} eager={size === 'large'} /> : game.release ? <KeyArt game={game} /> : <NoMedia game={game} compact={size !== 'large'} />}
       </div>
       <div className="game-card-body">
         <div className="game-card-meta">
@@ -56,7 +67,7 @@ export function GameCard({ game, size = 'normal', headingLevel = 3 }: { game: Ga
         </div>
         <H className="game-card-title">{game.name}</H>
         <LText as="p" value={game.description} className="game-card-desc" />
-        <p className="game-card-release">{t('game.release')}: <strong>{game.releaseDate ?? t('game.releaseUnset')}</strong></p>
+        <p className="game-card-release">{game.releaseDate || game.status !== 'released' ? <>{t('game.release')}: <strong>{game.releaseDate ?? t('game.releaseUnset')}</strong></> : <strong>{t('release.live')}</strong>}</p>
         <Link to={`/games/${game.id}`} className="btn btn-primary" aria-label={`${game.name} — ${t('game.details')}`}>{t('game.details')}</Link>
       </div>
     </article>

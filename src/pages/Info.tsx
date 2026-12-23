@@ -178,7 +178,7 @@ export function CalendarPage() {
   const now = new Date();
   const [ym, setYm] = useState({ y: now.getFullYear(), m: now.getMonth() });
   const dated = catalog.games.filter((g) => g.releaseDate).sort((a, b) => a.releaseDate!.localeCompare(b.releaseDate!));
-  const undated = catalog.games.filter((g) => !g.releaseDate);
+  const undated = catalog.games.filter((g) => !g.releaseDate && g.status !== 'released');
   const first = new Date(ym.y, ym.m, 1); const days = new Date(ym.y, ym.m + 1, 0).getDate(); const lead = first.getDay();
   const cells = [...Array(lead).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)];
   const iso = (d: number) => `${ym.y}-${String(ym.m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;

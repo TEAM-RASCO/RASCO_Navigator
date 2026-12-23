@@ -26,7 +26,7 @@ async function newPage({ width = 1280, height = 800, prefs = null, startup = fal
   return { ctx, page };
 }
 
-const ROUTES = ['/', '/games', '/games/mode-city-rp', '/games/mode-city-wars', '/games/almaz-online', '/news', '/wiki', '/downloads', '/community', '/about', '/settings', '/search', '/calendar', '/network', '/authors', '/archive', '/updates', '/clock', '/translations', '/diagnostics', '/admin', '/no-such-page'];
+const ROUTES = ['/', '/games', '/games/mode-city-rp', '/games/mode-city-wars', '/games/almaz-online', '/games/meridian-blue-christmas', '/news', '/wiki', '/wiki/meridian-blue-christmas', '/wiki/esyverse-connection', '/downloads', '/community', '/about', '/settings', '/search', '/calendar', '/network', '/authors', '/archive', '/updates', '/clock', '/translations', '/diagnostics', '/admin', '/no-such-page'];
 const WIDTHS = [360, 390, 768, 1280, 1920];
 
 await check('all routes render via deep link, have one h1, no console errors', async () => {
@@ -226,8 +226,8 @@ await check('community/contact and votes show truthful unconfigured states (no f
   const { ctx, page } = await newPage();
   await page.goto(base + '/community'); await page.waitForSelector('main h1');
   assert(await page.locator('main a[href^="http"], main a[href^="mailto"]').count() === 0, 'external contact link present');
-  // 4 contact rows + Discord for each of the 3 games
-  assert(await page.locator('[data-unset="true"]').count() === 7, 'unset states missing');
+  // 4 contact rows + Discord for each of the 4 games
+  assert(await page.locator('[data-unset="true"]').count() === 8, 'unset states missing');
   // on-site forms are not offered without a backend; nothing pretends to send
   assert(await page.locator('main form').count() === 0, 'form shown without backend');
   assert(await page.locator('main .notice-warn').count() >= 2, 'form unavailable notice missing');
@@ -331,6 +331,28 @@ await check('admin mode: hidden from nav, noindex, block editing with live previ
   assert(!gh.some((c) => ['PATCH', 'PUT', 'DELETE'].includes(c.m)), 'base branch written');
   assert(page.errors.length === 0, page.errors.join('\n'));
   await ctx.close(); return { committed: tree };
+});
+
+await check('MERIDIAN: play / patch links, home and list entry, spoiler switch is opt-in, no donation button when unset', async () => {
+  const { ctx, page } = await newPage();
+  const play = 'https://wavedash.com/games/meridian-blue-christmas';
+  await page.goto(base + '/games/meridian-blue-christmas'); await page.waitForSelector('main h1');
+  assert(await page.locator('a.release-play').getAttribute('href') === play, 'PLAY NOW url');
+  // really on screen (not clipped by its container)
+  assert(await page.locator('a.release-play').evaluate((a) => { const r = a.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('a') === a; }), 'PLAY NOW hidden');
+  assert(await page.locator(`main a[href="${play}/patch-notes"]`).count() === 1, 'patch notes url');
+  assert(await page.locator('[data-donate="unset"]').count() === 1 && await page.locator('.support-us a').count() === 0, 'donation button while unset');
+  for (const r of ['/', '/games']) { await page.goto(base + r); await page.waitForSelector('main h1'); assert(await page.locator('[data-game="meridian-blue-christmas"]').count() > 0, `not listed on ${r}`); }
+  await page.goto(base + '/wiki/the-locust'); await page.waitForSelector('main h1');
+  assert(await page.locator('.spoiler-body').count() === 0, 'spoilers shown by default');
+  await page.getByRole('button', { name: '全文（ネタバレあり）' }).click();
+  assert(await page.locator('.spoiler-body').count() === 1, 'full article missing');
+  await page.click(`.wiki-main a[href="${P}/wiki/meridian-blue-christmas"]`); await page.waitForURL('**/wiki/meridian-blue-christmas');
+  assert(await page.locator('.spoiler-body').count() === 0, 'spoiler choice leaked to another article');
+  await page.goto(base + '/wiki/esyverse-connection'); await page.waitForSelector('main h1');
+  assert((await page.locator('main').innerText()).includes('このページは現在制作中です'), 'wip text missing');
+  assert(page.errors.length === 0, page.errors.join('\n'));
+  await ctx.close();
 });
 
 await browser.close();

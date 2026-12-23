@@ -7,7 +7,7 @@
 - 初回だけ：リポジトリの Settings → Pages → Source を **GitHub Actions** にする。
 - 公開 URL（ドメインなし）：`https://team-rasco.github.io/RASCO_Navigator/`。サイトは `VITE_BASE`（既定はリポジトリ名のパス）の下で動くようにビルドされます。
 - サイトの設定値は、Settings → Secrets and variables → Actions → **Variables** で設定します（公開される値なので Secrets ではなく Variables）：
-  `SITE_BASE`、`SITE_ORIGIN`、`ADMIN_REPO`、`DISCORD_URL`、`CONTACT_EMAIL`、`CONTACT_FORM_URL`、`FEEDBACK_FORM_URL`、`VOTE_API_BASE`。
+  `SITE_BASE`、`SITE_ORIGIN`、`ADMIN_REPO`、`DISCORD_URL`、`DONATE_URL`（TEAM RASCO の寄付ページ。空なら寄付ボタンは出ません）、`CONTACT_EMAIL`、`CONTACT_FORM_URL`、`FEEDBACK_FORM_URL`、`VOTE_API_BASE`。
 - 独自ドメインをつないだら：Settings → Pages → Custom domain にドメインを入れて Enforce HTTPS をオン、Variables で `SITE_BASE=/`、`SITE_ORIGIN=https://<ドメイン>` を設定し、Actions の pages を再実行。
 - 利用条件：GitHub Pages はオンラインビジネス（販売・決済が主目的のサイト、SaaS）には使えません。サイト容量 1GB、帯域の目安 月 100GB。
 
