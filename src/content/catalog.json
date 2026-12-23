@@ -14,22 +14,26 @@
       "releaseDate": null,
       "playUrl": "https://wavedash.com/games/meridian-blue-christmas",
       "description": {
-        "ja": "2000年代の巨大な宮殿を舞台にした、シングルプレイヤー・ホラーゲーム。",
-        "en": "A single-player horror game set in a vast palace in the 2000s."
+        "ja": "2006年のクリスマスイブ、誰も建てていない巨大な宮殿で目を覚ます。一人称の心理ホラーゲーム。",
+        "en": "Christmas Eve, 2006: you wake in a giant palace that nobody built. First-person psychological horror for one player."
       },
       "release": {
         "tagline": {
-          "ja": "巨大な宮殿で、調査員を待つものは。",
-          "en": "A vast palace. One investigator."
+          "ja": "2006年、クリスマスイブ。パーティーの前に、最後の出張がひとつ。",
+          "en": "Christmas Eve, 2006. The office party is waiting. You have one last trip to make first."
         },
         "overview": [
           {
-            "ja": "『MERIDIAN: BLUE CHRISTMAS』は、TEAM RASCOが公開中のシングルプレイヤー・ホラーゲームです。舞台は2000年代の巨大な宮殿。プレイヤーはメリディアン財団の調査員となります。",
-            "en": "MERIDIAN: BLUE CHRISTMAS is a released single-player horror game from TEAM RASCO. It takes place in a vast palace in the 2000s, and you play an investigator for the Meridian Foundation."
+            "ja": "あなたはメリディアン財団エチオピア支部の調査員です。貨物用エレベーターでスーツを着て、パーティーにいる友人からの電話を受け、戻ったら合流すると約束します。するとエレベーターが揺れ、あなたは別の場所にいます。",
+            "en": "You are an investigator for the Meridian Foundation's Ethiopia Branch. You put on your suit in the freight elevator, take one last call from a friend at the party, and promise to join her when you get back. Then the elevator shakes, and you are somewhere else."
           },
           {
-            "ja": "主要な敵対存在はメセレット（The Locust）。物語の真相は後半で明かされます。Esyverseおよび IEP に関連する設定や商品も登場します。",
-            "en": "The main hostile presence is The Locust. The truth of the story comes out in its later part. Settings and products related to Esyverse and IEP also appear."
+            "ja": "目を覚ますのは、誰も建てていない宮殿。ゴンダールの王宮を約5倍にしたような場所に、灯りがともり、食卓が整えられています。そこには別の何か、メセレット（The Locust）がいます。あなたに武器はありません。",
+            "en": "You wake up in a palace that nobody built: like the royal halls of Gondar, made about five times too large. The lamps are lit and the tables are set. Something else lives here, The Locust. You have no weapon."
+          },
+          {
+            "ja": "隠れ、静かに動き、電気柵を利用しながら、帰るためのIDカード、ゲートの電力、帰還ビーコンの部品を集めます。EsyverseおよびIEPに関連する設定や商品も登場します。",
+            "en": "Hide, stay quiet and use the electric fences while you gather ID cards, gate power and the parts for a recovery beacon. Settings and products related to Esyverse and IEP also appear."
           }
         ],
         "facts": [
@@ -39,8 +43,8 @@
               "en": "Genre"
             },
             "value": {
-              "ja": "シングルプレイヤー・ホラー",
-              "en": "Single-player horror"
+              "ja": "一人称心理ホラー（シングルプレイヤー）",
+              "en": "First-person psychological horror (single player)"
             }
           },
           {
@@ -49,8 +53,8 @@
               "en": "Setting"
             },
             "value": {
-              "ja": "2000年代の巨大な宮殿",
-              "en": "A vast palace in the 2000s"
+              "ja": "2006年のクリスマスイブ、巨大な宮殿",
+              "en": "A vast palace, Christmas Eve 2006"
             }
           },
           {
@@ -59,8 +63,8 @@
               "en": "You play"
             },
             "value": {
-              "ja": "メリディアン財団の調査員",
-              "en": "An investigator for the Meridian Foundation"
+              "ja": "メリディアン財団エチオピア支部の調査員（女性／男性を選択）",
+              "en": "A Meridian Foundation Ethiopia Branch investigator (woman or man)"
             }
           },
           {
@@ -75,31 +79,59 @@
           },
           {
             "label": {
+              "ja": "価格",
+              "en": "Price"
+            },
+            "value": {
+              "ja": "無料",
+              "en": "Free"
+            }
+          },
+          {
+            "label": {
               "ja": "配信先",
               "en": "Where to play"
             },
             "value": {
-              "ja": "Wavedash",
-              "en": "Wavedash"
+              "ja": "Wavedash（ブラウザ）",
+              "en": "Wavedash (in the browser)"
+            }
+          },
+          {
+            "label": {
+              "ja": "言語",
+              "en": "Languages"
+            },
+            "value": {
+              "ja": "音声：英語・アムハラ語／メニューと字幕：57言語",
+              "en": "Voices: English and Amharic; menus and subtitles: 57 languages"
             }
           }
         ],
         "features": [
           {
-            "ja": "一人で挑むホラー体験",
-            "en": "A horror experience you face alone"
+            "ja": "隠れる：巨大な家具の下で息をひそめる。同じ場所を使いすぎると先に調べられる",
+            "en": "Hide: crouch under giant furniture. Reuse a spot too often and it looks there first"
           },
           {
-            "ja": "後半で真相が明かされる物語",
-            "en": "A story whose truth is revealed late"
+            "ja": "音を立てない：走ると大きな音、歩くと小さく、しゃがめばほぼ無音",
+            "en": "Stay quiet: running is loud, walking quieter, crouching almost silent"
           },
           {
-            "ja": "約20〜30分で遊べる長さ",
-            "en": "Short enough to play in about 20–30 minutes"
+            "ja": "電気柵：敵は越えられないが、IDカードと電力があれば小さな扉を通れる",
+            "en": "Electric fences: it cannot cross them; with the right ID card and power, you can"
           },
           {
-            "ja": "3段階の難易度",
-            "en": "Three difficulty levels"
+            "ja": "見る・聞く・探す・習性を学ぶ、ただ一体の敵",
+            "en": "One enemy that watches, listens, searches and learns your habits"
+          },
+          {
+            "ja": "真相を伝える10の記録と、結末のある物語",
+            "en": "Ten records that tell what happened, and a full ending"
+          },
+          {
+            "ja": "章の開始ごとに進行を自動保存",
+            "en": "Progress is saved at the start of every chapter"
           }
         ],
         "difficulties": [
@@ -112,8 +144,30 @@
           "ja": "配信先の Wavedash には年齢制限があります。Wavedash の表示と利用規約に従ってご利用ください。",
           "en": "The host site, Wavedash, applies an age restriction. Please follow Wavedash's notices and terms."
         },
-        "controls": null,
-        "environment": null,
+        "controls": [
+          {
+            "ja": "PC：WASD 移動／マウス 視点／Shift 走る／C しゃがむ・隠れる／E 調べる／Tab 持ち物と記録／Esc 一時停止",
+            "en": "Computer: WASD move, mouse look, Shift run, C crouch and hide, E interact, Tab belongings and records, Esc pause"
+          },
+          {
+            "ja": "スマートフォン・タブレット：左側ドラッグで移動、ほかの場所のドラッグで視点。走る・しゃがむ・調べる・持ち物・一時停止は画面のボタン",
+            "en": "Phone and tablet: drag on the left to move, anywhere else to look; on-screen buttons for run, crouch, interact, belongings and pause"
+          }
+        ],
+        "environment": [
+          {
+            "ja": "Webブラウザ（ダウンロード不要）。キーボードとマウス、またはタッチ操作",
+            "en": "A web browser, no download. Keyboard and mouse, or touch"
+          },
+          {
+            "ja": "スマートフォンでは横向きで、新しめの端末を使用。容量が大きいためWi-Fi推奨",
+            "en": "On a phone, hold it sideways and use a recent device. Wi-Fi recommended, the game is large"
+          },
+          {
+            "ja": "ヘッドホン推奨（音量は小さめから）",
+            "en": "Headphones recommended; start with the volume low"
+          }
+        ],
         "credits": [
           {
             "role": {
@@ -132,7 +186,11 @@
           "meridian-blue-christmas-timeline",
           "esyverse-connection",
           "esyverse-products"
-        ]
+        ],
+        "contentWarning": {
+          "ja": "注意：流血、遺体、突然の驚かし、急な大音量、点滅する光、激しいカメラの動きを含みます。ゲーム内の設定で流血表現、刺激の強い音、揺れと点滅を抑えられます。光の点滅に敏感な方はご注意ください。",
+          "en": "Content warning: gore, dead bodies, jump scares, sudden very loud sounds, flashing lights and strong camera movement. Settings can reduce gore, soften harsh sound, and reduce shaking and flashing. Take care if you are sensitive to flashing light."
+        }
       }
     },
     {

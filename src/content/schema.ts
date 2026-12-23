@@ -55,6 +55,7 @@ export interface ReleaseInfo {
   patchNotesUrl: string | null;
   /** notice about restrictions on the host site (never a way around them) */
   ageNotice?: LocalText | null;
+  contentWarning?: LocalText | null;
   /** null = not confirmed (the page points players to the official game page) */
   controls: LocalText[] | null;
   environment: LocalText[] | null;

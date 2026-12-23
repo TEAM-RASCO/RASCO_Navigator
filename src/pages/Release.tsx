@@ -38,6 +38,7 @@ export function ReleasePage({ game, release }: { game: Game; release: ReleaseInf
             {release.patchNotesUrl && <ExtLink className="btn" href={release.patchNotesUrl}>{t('release.patch')}</ExtLink>}
           </div>
           {release.ageNotice && <LText as="p" value={release.ageNotice} className="small" />}
+          {release.contentWarning && <LText as="p" value={release.contentWarning} className="small" />}
           {!hero && <p className="muted small">{t('release.artNote')}</p>}
         </div>
       </header>

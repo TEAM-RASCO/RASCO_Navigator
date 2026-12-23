@@ -11,8 +11,8 @@
         "en": "MERIDIAN: BLUE CHRISTMAS"
       },
       "summary": {
-        "ja": "TEAM RASCOが公開中のシングルプレイヤー・ホラーゲーム。",
-        "en": "A released single-player horror game by TEAM RASCO."
+        "ja": "TEAM RASCOが公開中の一人称心理ホラーゲーム（無料・ブラウザ）。",
+        "en": "A released first-person psychological horror game by TEAM RASCO (free, in the browser)."
       },
       "infobox": [
         {
@@ -31,8 +31,8 @@
             "en": "Genre"
           },
           "value": {
-            "ja": "シングルプレイヤー・ホラー",
-            "en": "Single-player horror"
+            "ja": "一人称心理ホラー",
+            "en": "First-person psychological horror"
           }
         },
         {
@@ -51,8 +51,8 @@
             "en": "Setting"
           },
           "value": {
-            "ja": "2000年代の宮殿",
-            "en": "A palace in the 2000s"
+            "ja": "2006年の宮殿",
+            "en": "A palace, 2006"
           },
           "wiki": "palace"
         },
@@ -78,8 +78,8 @@
         }
       ],
       "body": {
-        "ja": "## 概要\n『MERIDIAN: BLUE CHRISTMAS』は、2000年代の巨大な[宮殿](/wiki/palace)を舞台にしたシングルプレイヤー・ホラーゲームです。プレイヤーは[メリディアン財団](/wiki/meridian-foundation)の[調査員](/wiki/investigation-personnel)となります。主要な敵対存在は[メセレット（The Locust）](/wiki/the-locust)です。\n\n## プレイするには\n[作品ページ](/games/meridian-blue-christmas)の「PLAY NOW」から、Wavedash で遊べます。配信先には年齢制限があります。\n\n## 関連する世界\nゲームには Esyverse および IEP に関連する設定や商品が登場します。詳しくは[Esyverseとの関係](/wiki/esyverse-connection)をご覧ください。",
-        "en": "## Overview\nMERIDIAN: BLUE CHRISTMAS is a single-player horror game set in a vast [palace](/wiki/palace) in the 2000s. You play an [investigator](/wiki/investigation-personnel) for the [Meridian Foundation](/wiki/meridian-foundation). The main hostile presence is [The Locust](/wiki/the-locust).\n\n## How to play\nPress PLAY NOW on the [game page](/games/meridian-blue-christmas) to play on Wavedash. The host site applies an age restriction.\n\n## Related worlds\nSettings and products related to Esyverse and IEP appear in the game. See [Connection to Esyverse](/wiki/esyverse-connection)."
+        "ja": "## 概要\n2006年のクリスマスイブ、[メリディアン財団](/wiki/meridian-foundation)エチオピア支部の[調査員](/wiki/investigation-personnel)は、貨物用エレベーターから、誰も建てていない巨大な[宮殿](/wiki/palace)へ迷い込みます。宮殿には[メセレット（The Locust）](/wiki/the-locust)がいます。武器はありません。\n\n## ゲームの進め方\n- 隠れる、音を立てない、電気柵を利用する\n- 帰るためにIDカード3枚、ゲートの電力、帰還ビーコンの部品を集める\n- 難易度は Story（物語と宮殿を楽しむ向け）、Standard、Nightmare の3つ\n\n## プレイするには\n[作品ページ](/games/meridian-blue-christmas)の「PLAY NOW」から、Wavedash で無料で遊べます。配信先には年齢制限があります。流血や突然の大音量、点滅する光などを含みます。\n\n## 関連する世界\nゲームには Esyverse および IEP に関連する設定や商品が登場します。詳しくは[Esyverseとの関係](/wiki/esyverse-connection)をご覧ください。",
+        "en": "## Overview\nOn Christmas Eve 2006, an [investigator](/wiki/investigation-personnel) of the [Meridian Foundation](/wiki/meridian-foundation)'s Ethiopia Branch goes from a freight elevator into a vast [palace](/wiki/palace) that nobody built. [The Locust](/wiki/the-locust) lives there. You have no weapon.\n\n## How it plays\n- Hide, stay quiet, and use the electric fences\n- To get home, collect three ID cards, gate power and parts for a recovery beacon\n- Three difficulties: Story (for the plot and the palace), Standard and Nightmare\n\n## How to play\nPress PLAY NOW on the [game page](/games/meridian-blue-christmas) to play free on Wavedash. The host site applies an age restriction. The game contains gore, sudden loud sounds and flashing lights.\n\n## Related worlds\nSettings and products related to Esyverse and IEP appear in the game. See [Connection to Esyverse](/wiki/esyverse-connection)."
       },
       "related": [
         "meridian-foundation",
@@ -105,7 +105,11 @@
         }
       ],
       "approvedForPublic": true,
-      "spoilers": true
+      "spoilers": true,
+      "spoilerBody": {
+        "ja": "## 2001年の出来事\nゲーム内の10の記録（指令、通話、写真、カメラ映像、そして自分のものではない記憶）が、2001年のクリスマスイブに何が起きたのか、誰が中に残されたのか、誰が書類に署名したのかを伝えます。彼女は戻りませんでした。作業は止まりませんでした。\n\n真相と結末の詳しい内容は、当サイトには掲載していません。",
+        "en": "## What happened in 2001\nTen records (orders, phone calls, photographs, camera footage, and memories that are not yours) tell what happened on Christmas Eve 2001, who was left inside, and who signed the paper. She never came back. The work never stopped.\n\nThe details of the truth and the ending are not published on this site."
+      }
     },
     {
       "id": "meridian-foundation",
@@ -133,6 +137,16 @@
         },
         {
           "label": {
+            "ja": "判明している支部",
+            "en": "Known branch"
+          },
+          "value": {
+            "ja": "エチオピア支部",
+            "en": "Ethiopia Branch"
+          }
+        },
+        {
+          "label": {
             "ja": "登場作品",
             "en": "Appears in"
           },
@@ -154,8 +168,8 @@
         }
       ],
       "body": {
-        "ja": "## 概要\nメリディアン財団（Meridian Foundation）は、『[MERIDIAN: BLUE CHRISTMAS](/wiki/meridian-blue-christmas)』に登場する組織です。プレイヤーが操作する[調査員](/wiki/investigation-personnel)は、この財団に所属しています。\n\n## 未確認の事項\n設立の経緯、所在地、部署構成などは確認できていないため、掲載していません。",
-        "en": "## Overview\nThe Meridian Foundation is an organisation in [MERIDIAN: BLUE CHRISTMAS](/wiki/meridian-blue-christmas). The [investigator](/wiki/investigation-personnel) you control belongs to it.\n\n## Not confirmed\nIts history, location and departments have not been confirmed, so they are not listed."
+        "ja": "## 概要\nメリディアン財団（Meridian Foundation）は、『[MERIDIAN: BLUE CHRISTMAS](/wiki/meridian-blue-christmas)』に登場する架空の組織です。プレイヤーが操作する[調査員](/wiki/investigation-personnel)は、エチオピア支部に所属しています。調査員より前に、[宮殿](/wiki/palace)へは救助隊が送られています。\n\n## 未確認の事項\n設立の経緯、本部の所在地、部署構成などは確認できていないため、掲載していません。",
+        "en": "## Overview\nThe Meridian Foundation is a fictional organisation in [MERIDIAN: BLUE CHRISTMAS](/wiki/meridian-blue-christmas). The [investigator](/wiki/investigation-personnel) you control belongs to its Ethiopia Branch. Rescue teams entered the [palace](/wiki/palace) before the investigator.\n\n## Not confirmed\nIts history, headquarters and departments have not been confirmed, so they are not listed."
       },
       "related": [
         "meridian-blue-christmas",
@@ -206,6 +220,16 @@
         },
         {
           "label": {
+            "ja": "大きさ",
+            "en": "Size"
+          },
+          "value": {
+            "ja": "8メートル超",
+            "en": "More than 8 metres"
+          }
+        },
+        {
+          "label": {
             "ja": "役割",
             "en": "Role"
           },
@@ -227,8 +251,8 @@
         }
       ],
       "body": {
-        "ja": "## 概要\nメセレット（The Locust）は、『[MERIDIAN: BLUE CHRISTMAS](/wiki/meridian-blue-christmas)』の主要な敵対存在です。\n\n## 未確認の事項\n正体、能力、行動の仕組みは確認できていないため、掲載していません。",
-        "en": "## Overview\nThe Locust is the main hostile presence in [MERIDIAN: BLUE CHRISTMAS](/wiki/meridian-blue-christmas).\n\n## Not confirmed\nIts nature, abilities and behaviour have not been confirmed, so they are not listed."
+        "ja": "## 概要\nメセレット（The Locust）は、『[MERIDIAN: BLUE CHRISTMAS](/wiki/meridian-blue-christmas)』の主要な敵対存在です。高さは8メートルを超え、[宮殿](/wiki/palace)に棲んでいます。\n\n## 行動\n- 見る、聞く、探す、そしてプレイヤーの習性を学ぶ\n- 走る音を聞きつける。ブレーカーの操作や重い扉を押す音にも寄ってくることがある\n- 前に隠れた場所を覚え、使いすぎた隠れ場所を先に調べる\n- 電気柵は越えられない\n- 手が届かなければ、やがて諦めて立ち去る\n\n## 未確認の事項\n正体や起源は、当サイトには掲載していません。",
+        "en": "## Overview\nThe Locust is the main hostile presence in [MERIDIAN: BLUE CHRISTMAS](/wiki/meridian-blue-christmas). It stands more than eight metres tall and lives in the [palace](/wiki/palace).\n\n## Behaviour\n- It watches, listens, searches and learns your habits\n- It hears you run; pulling a breaker or pushing a heavy door can bring it\n- It remembers where you hid, and checks an overused hiding place first\n- It cannot cross the electric fences\n- If it cannot reach you, it eventually gives up and walks away\n\n## Not confirmed\nIts nature and origin are not described on this site."
       },
       "related": [
         "meridian-blue-christmas",
@@ -263,8 +287,8 @@
         "en": "Palace"
       },
       "summary": {
-        "ja": "作品の舞台となる、2000年代の巨大な宮殿。",
-        "en": "The vast palace, in the 2000s, where the game takes place."
+        "ja": "作品の舞台となる、誰も建てていない巨大な宮殿。",
+        "en": "The vast palace nobody built, where the game takes place."
       },
       "infobox": [
         {
@@ -273,8 +297,8 @@
             "en": "Era"
           },
           "value": {
-            "ja": "2000年代",
-            "en": "2000s"
+            "ja": "2006年（物語の時点）",
+            "en": "2006 (when the story takes place)"
           }
         },
         {
@@ -294,14 +318,14 @@
             "en": "Location"
           },
           "value": {
-            "ja": "未確認",
-            "en": "Not confirmed"
+            "ja": "不明（誰も建てていない宮殿）",
+            "en": "Unknown (a palace nobody built)"
           }
         }
       ],
       "body": {
-        "ja": "## 概要\n『[MERIDIAN: BLUE CHRISTMAS](/wiki/meridian-blue-christmas)』の舞台は、2000年代の巨大な宮殿です。[メリディアン財団](/wiki/meridian-foundation)の[調査員](/wiki/investigation-personnel)が足を踏み入れます。\n\n## 未確認の事項\n正式名称、所在地、内部の構造は確認できていないため、掲載していません。",
-        "en": "## Overview\n[MERIDIAN: BLUE CHRISTMAS](/wiki/meridian-blue-christmas) takes place in a vast palace in the 2000s, which an [investigator](/wiki/investigation-personnel) of the [Meridian Foundation](/wiki/meridian-foundation) enters.\n\n## Not confirmed\nIts name, location and layout have not been confirmed, so they are not listed."
+        "ja": "## 概要\n『[MERIDIAN: BLUE CHRISTMAS](/wiki/meridian-blue-christmas)』の舞台です。エチオピアのゴンダールの王宮に似ていますが、大きさは約5倍。灯りがともり、食卓が整えられ、扉は誰かの記憶のとおりに彫られています。\n\n## 5つの区域\n- 中央ホール（Central Hall）\n- ギャラリー（Galleries）\n- 宴の棟（Banquet Wing）\n- 失われた遠征隊の野営地（camp of the Lost Expedition）\n- 収容の中心部（Containment Heart）\n\n## 関連\n[財団調査員](/wiki/investigation-personnel)は、ここで[メセレット](/wiki/the-locust)から隠れながら帰還を目指します。",
+        "en": "## Overview\nThe setting of [MERIDIAN: BLUE CHRISTMAS](/wiki/meridian-blue-christmas). It resembles the royal halls of Gondar, Ethiopia, about five times too large. The lamps are lit, the tables set, and the doors carved the way someone remembers them.\n\n## Five zones\n- Central Hall\n- Galleries\n- Banquet Wing\n- Camp of the Lost Expedition\n- Containment Heart\n\n## See also\nThe [investigator](/wiki/investigation-personnel) hides from [The Locust](/wiki/the-locust) here while working to get home."
       },
       "related": [
         "meridian-blue-christmas",
@@ -353,6 +377,16 @@
         },
         {
           "label": {
+            "ja": "支部",
+            "en": "Branch"
+          },
+          "value": {
+            "ja": "エチオピア支部",
+            "en": "Ethiopia Branch"
+          }
+        },
+        {
+          "label": {
             "ja": "登場作品",
             "en": "Appears in"
           },
@@ -368,14 +402,14 @@
             "en": "Name / background"
           },
           "value": {
-            "ja": "未確認",
-            "en": "Not confirmed"
+            "ja": "氏名は未確認",
+            "en": "Name not confirmed"
           }
         }
       ],
       "body": {
-        "ja": "## 概要\n『[MERIDIAN: BLUE CHRISTMAS](/wiki/meridian-blue-christmas)』の主人公は、[メリディアン財団](/wiki/meridian-foundation)の調査員です。\n\n## 未確認の事項\n主人公の氏名や経歴、ほかの調査員の情報は確認できていないため、掲載していません。",
-        "en": "## Overview\nThe protagonist of [MERIDIAN: BLUE CHRISTMAS](/wiki/meridian-blue-christmas) is an investigator of the [Meridian Foundation](/wiki/meridian-foundation).\n\n## Not confirmed\nThe protagonist's name and background, and any other investigators, have not been confirmed."
+        "ja": "## 概要\n『[MERIDIAN: BLUE CHRISTMAS](/wiki/meridian-blue-christmas)』の主人公は、[メリディアン財団](/wiki/meridian-foundation)エチオピア支部の調査員です。プレイヤーは性別（女性／男性）と、スーツ、ヘルメット、バイザーの色を選べます。武器は持っていません。\n\n## 先行した隊\n[宮殿](/wiki/palace)には、主人公より前に救助隊が送られています。\n\n## 未確認の事項\n主人公の氏名と経歴は、当サイトには掲載していません。",
+        "en": "## Overview\nThe protagonist of [MERIDIAN: BLUE CHRISTMAS](/wiki/meridian-blue-christmas) is an investigator of the [Meridian Foundation](/wiki/meridian-foundation)'s Ethiopia Branch. You choose a woman or a man, and the colours of the suit, helmet and visor. The investigator carries no weapon.\n\n## Earlier teams\nRescue teams entered the [palace](/wiki/palace) before the protagonist.\n\n## Not confirmed\nThe protagonist's name and background are not described on this site."
       },
       "related": [
         "meridian-foundation",
@@ -420,8 +454,8 @@
             "en": "Era"
           },
           "value": {
-            "ja": "2000年代",
-            "en": "2000s"
+            "ja": "2001年〜2006年",
+            "en": "2001–2006"
           }
         },
         {
@@ -437,8 +471,8 @@
         }
       ],
       "body": {
-        "ja": "## 2000年代\n- [メリディアン財団](/wiki/meridian-foundation)の[調査員](/wiki/investigation-personnel)が、巨大な[宮殿](/wiki/palace)を調査する物語が展開します。\n\n## 未確認の事項\n具体的な年月日、過去の事件、事件の原因は確認できていないため、掲載していません。",
-        "en": "## 2000s\n- The story follows a [Meridian Foundation](/wiki/meridian-foundation) [investigator](/wiki/investigation-personnel) in a vast [palace](/wiki/palace).\n\n## Not confirmed\nExact dates, past incidents and their causes have not been confirmed, so they are not listed."
+        "ja": "## 2006年 クリスマスイブ\n- [メリディアン財団](/wiki/meridian-foundation)の[調査員](/wiki/investigation-personnel)が、貨物用エレベーターから[宮殿](/wiki/palace)へ迷い込む。\n\n## 未確認の事項\nそれ以前の出来事は物語の核心に関わるため「全文（ネタバレあり）」に分けています。",
+        "en": "## Christmas Eve 2006\n- A [Meridian Foundation](/wiki/meridian-foundation) [investigator](/wiki/investigation-personnel) goes from a freight elevator into the [palace](/wiki/palace).\n\n## Earlier events\nEarlier events touch the heart of the story and are kept in the Full Article."
       },
       "related": [
         "meridian-blue-christmas",
@@ -461,7 +495,11 @@
         }
       ],
       "approvedForPublic": true,
-      "spoilers": true
+      "spoilers": true,
+      "spoilerBody": {
+        "ja": "## 2001年 クリスマスイブ\n- ある出来事が起き、何者かが中に残され、書類に署名がなされる。詳細はゲーム内の記録で語られます。",
+        "en": "## Christmas Eve 2001\n- Something happens: someone is left inside, and a paper is signed. The records in the game tell the details."
+      }
     },
     {
       "id": "esyverse-connection",
