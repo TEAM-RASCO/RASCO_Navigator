@@ -9,8 +9,30 @@
       "featured": false,
       "order": 0,
       "buildAvailable": true,
-      "mediaStatus": "not_available",
-      "media": [],
+      "mediaStatus": "available",
+      "media": [
+        {
+          "captureId": "meridian-cover",
+          "kind": "hero",
+          "src": "/media/games/meridian-blue-christmas/meridian-cover",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "hidden",
+          "alt": {
+            "ja": "MERIDIAN: BLUE CHRISTMAS のロゴと、宮殿の広間で金色の歯を見せてこちらを見つめる怪物",
+            "en": "MERIDIAN: BLUE CHRISTMAS logo above a creature with golden teeth staring from a palace hall"
+          },
+          "caption": {
+            "ja": "公式カバーアート",
+            "en": "Official cover art"
+          }
+        }
+      ],
       "releaseDate": null,
       "playUrl": "https://wavedash.com/games/meridian-blue-christmas",
       "description": {

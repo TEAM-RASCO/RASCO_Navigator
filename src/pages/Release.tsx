@@ -15,6 +15,7 @@ import { Gallery } from './Games';
 export function ReleasePage({ game, release }: { game: Game; release: ReleaseInfo }) {
   const { t, prefs } = usePrefs();
   const hero = heroOf(game);
+  const shots = game.media.filter((m) => m.kind !== 'hero' && m.kind !== 'thumbnail');
   const L = (x: LocalText) => pickText(prefs.locale, x).text;
   const playable = PLAYABLE.has(game.status) && game.playUrl;
   const list = (items: LocalText[] | null) => items
@@ -53,7 +54,7 @@ export function ReleasePage({ game, release }: { game: Game; release: ReleaseInf
         </Panel>
       </div>
       <Panel title={t('game.gallery')} id="r-gallery">
-        {game.media.length > 0 ? <Gallery game={game} /> : <p className="muted">{t('release.noMedia')}</p>}
+        {shots.length > 0 ? <Gallery game={{ ...game, media: shots }} /> : <p className="muted">{t('release.noMedia')}</p>}
       </Panel>
       <div className="grid-detail">
         <Panel title={t('release.difficulty')} id="r-difficulty">

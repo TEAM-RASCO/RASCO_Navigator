@@ -102,7 +102,7 @@ fs.writeFileSync(path.join(dist, 'downloads/rasco-wiki-public.zip'), Buffer.conc
   const now = Date.now();
   const urls = [
     ...['', 'games', 'news', 'wiki', 'downloads', 'community', 'about', 'authors', 'calendar', 'archive', 'updates', 'blog', 'blog/team', 'blog/cartoon', 'blog/hita', 'blog/team/archive', 'blog/cartoon/archive', 'blog/hita/archive'].map((p) => ({ p })),
-    ...catalog.games.map((g) => ({ p: `games/${g.id}`, title: g.name, desc: g.description.ja })),
+    ...catalog.games.map((g) => ({ p: `games/${g.id}`, title: g.name, desc: g.description.ja, image: g.media.find((m) => m.kind === 'hero') })),
     ...news.articles.filter((a) => !a.publishAt || Date.parse(a.publishAt) <= now).map((a) => ({ p: `news/${a.id}`, d: day(a.updated || a.date) })),
     ...wiki.articles.filter((a) => a.approvedForPublic === true).map((a) => ({ p: `wiki/${a.id}`, d: day(a.updated), title: a.title.ja, desc: a.summary?.ja })),
     ...authors.authors.map((a) => ({ p: `authors/${a.id}` })),
@@ -118,7 +118,7 @@ fs.writeFileSync(path.join(dist, 'downloads/rasco-wiki-public.zip'), Buffer.conc
     if (u.title) html = html.replace(/<title>[^<]*<\/title>/, () => `<title>${esc(u.title)} — RASCO Navigator</title>`)
       .replace(/(<meta property="og:title" content=")[^"]*/, (_, a) => a + attr(u.title));
     if (u.desc) html = html.replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*/g, (_, a) => a + attr(u.desc));
-    html = html.replace('</head>', `    <link rel="canonical" href="${esc(site + u.p)}" />\n    <meta property="og:url" content="${esc(site + u.p)}" />\n    <meta property="og:image" content="${esc(site)}brand/rasco-landscape.jpg" />\n    <meta name="twitter:card" content="summary_large_image" />\n  </head>`);
+    html = html.replace('</head>', `    <link rel="canonical" href="${esc(site + u.p)}" />\n    <meta property="og:url" content="${esc(site + u.p)}" />\n    <meta property="og:image" content="${esc(site)}${u.image ? `${u.image.src.slice(1)}-${Math.max(...u.image.widths)}.webp` : 'brand/rasco-landscape.jpg'}" />\n    <meta name="twitter:card" content="summary_large_image" />\n  </head>`);
     const dir = path.join(dist, u.p);
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'index.html'), html);

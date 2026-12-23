@@ -3,7 +3,8 @@ import type React from 'react';
 import { asset } from '../config/build';
 import { usePrefs } from '../app/prefs';
 import { Link } from '../app/router';
-import { wiki } from '../content';
+import { gameById, wiki } from '../content';
+import { MediaImg } from '../ui/GameCard';
 import { formatDate, pickText, type MessageKey } from '../i18n';
 import { WIKI_CATEGORIES, type LocalText, type WikiArticle } from '../content/schema';
 import { ExtLink } from '../ui/ExtLink';
@@ -120,6 +121,8 @@ function BundledArticle({ a }: { a: WikiArticle }) {
   const L = (x: LocalText) => pickText(prefs.locale, x).text;
   const related = (a.related ?? []).map((id) => wiki.articles.find((x) => x.id === id && x.approvedForPublic)).filter((x) => !!x);
   const cat = a.category;
+  // the work's own article carries its official cover art
+  const cover = gameById(a.id)?.media.find((m) => m.kind === 'hero');
   return (
     <article className="page article wiki-article">
       <nav className="crumb" aria-label={t('wiki.breadcrumb')}>
@@ -149,6 +152,7 @@ function BundledArticle({ a }: { a: WikiArticle }) {
         {!!a.infobox?.length && (
           <aside className="infobox" aria-label={t('wiki.info')}>
             <h2>{t('wiki.info')}</h2>
+            {cover && <MediaImg m={cover} sizes="280px" />}
             <dl>{a.infobox.map((x, i) => <div key={i}><dt>{L(x.label)}</dt><dd>{x.wiki && x.wiki !== a.id ? <Link to={`/wiki/${x.wiki}`}>{L(x.value)}</Link> : L(x.value)}</dd></div>)}</dl>
           </aside>
         )}

@@ -707,3 +707,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .spoiler-bar .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
 .spoiler-body { border-inline-start: 4px solid var(--accent-2); padding-inline-start: 12px; }
 @media (max-width: 700px) { .wiki-layout { flex-direction: column; align-items: stretch; } .infobox { width: auto; } }
+
+.release-hero .game-hero-img { display: block; width: 100%; height: auto; max-height: min(50vh, 520px); object-fit: contain; background: #000; }
+.infobox img { display: block; width: 100%; height: auto; border-radius: var(--radius-s); margin-bottom: 8px; }
+/* cover art carries the logo: never crop it */
+.panel-released .game-card.large { grid-template-columns: minmax(0, 1fr); }
+.panel-released .game-card.large .game-card-media { aspect-ratio: 16 / 9; min-height: 0; }
