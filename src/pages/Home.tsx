@@ -4,8 +4,9 @@ import { usePrefs } from '../app/prefs';
 import { Link } from '../app/router';
 import { featuredGames, gamesSorted, nearReleaseGames, newsSorted } from '../content';
 import { formatDate } from '../i18n';
-import { GameCard } from '../ui/GameCard';
-import { LText, Notice, useTitle } from '../ui/common';
+import { GameCard, MediaImg, heroOf } from '../ui/GameCard';
+import type { Game } from '../content/schema';
+import { LText, Notice, StatusBadge, useTitle } from '../ui/common';
 import { greetingKey } from '../ui/Startup';
 import { NAV } from '../ui/Sidebar';
 import { Icon } from '../ui/Icons';
@@ -55,6 +56,27 @@ function HomePanel({ id, title, children, layout, index, count }: { id: string; 
   );
 }
 
+/** The top spotlight: the first featured game, full width, as large as the screen allows. */
+function Spotlight({ game }: { game: Game }) {
+  const { t } = usePrefs();
+  const hero = heroOf(game);
+  return (
+    <section className="home-spotlight" aria-labelledby="spot-title" data-game={game.id}>
+      {hero && <MediaImg m={hero} sizes="100vw" className="home-spotlight-art" eager />}
+      <div className="home-spotlight-text">
+        <p className="home-spotlight-kicker">{t(game.status === 'released' ? 'home.spotlightOut' : 'home.featured')}</p>
+        <h2 id="spot-title" className="sr-only">{game.name}</h2>
+        <StatusBadge game={game} />
+        {game.release?.tagline && <LText as="p" value={game.release.tagline} className="home-spotlight-tagline" />}
+        <p className="home-spotlight-actions">
+          {game.playUrl && <a className="btn btn-primary btn-big" href={game.playUrl} target="_blank" rel="noopener noreferrer" onClick={() => void sfx('S10')}><span lang="en">PLAY NOW</span> <Icon name="external" size={18} /></a>}
+          <Link className="btn btn-big" to={`/games/${game.id}`}>{t('home.spotlightMore')}</Link>
+        </p>
+      </div>
+    </section>
+  );
+}
+
 export function HomePage() {
   const { t, prefs } = usePrefs();
   useTitle(null);
@@ -62,12 +84,14 @@ export function HomePage() {
   const featured = featuredGames();
   const latest = newsSorted().slice(0, 5);
 
-  const released = gamesSorted().filter((g) => g.status === 'released');
+  const spot = featured[0];
+  const released = gamesSorted().filter((g) => g.status === 'released' && g.id !== spot?.id);
 
   const panels: { id: string; title: string; body: ReactNode }[] = [
     ...(released.length ? [{ id: 'released', title: t('home.newReleases'), body: released.length === 1 ? <GameCard game={released[0]} size="large" /> : <div className="grid-2">{released.map((g) => <GameCard key={g.id} game={g} />)}</div> }] : []),
-    { id: 'soon', title: t('home.upcoming'), body: <div className="grid-2">{soon.map((g) => <GameCard key={g.id} game={g} />)}</div> },
-    ...featured.map((g) => ({ id: `feat-${g.id}`, title: t('home.featured'), body: <GameCard game={g} size="large" /> })),
+    ...(soon.length ? [{ id: 'soon', title: t('home.upcoming'), body: <div className="grid-2">{soon.map((g) => <GameCard key={g.id} game={g} />)}</div> }] : []),
+    { id: 'games', title: t('home.allGames'), body: <div className="grid-2">{gamesSorted().filter((g) => g.id !== spot?.id).map((g) => <GameCard key={g.id} game={g} />)}</div> },
+    ...featured.slice(1).map((g) => ({ id: `feat-${g.id}`, title: t('home.featured'), body: <GameCard game={g} size="large" /> })),
     {
       id: 'news', title: t('home.latestNews'), body: latest.length === 0 ? <Notice tone="empty">{t('news.empty')}</Notice> : (
         <ul className="news-list compact">
@@ -90,6 +114,7 @@ export function HomePage() {
 
   return (
     <div className="page home">
+      {spot && <Spotlight game={spot} />}
       <section className="home-hero" aria-labelledby="home-title">
         <div className="home-hero-art">
           {/* the whole transparent logo, never cropped; no product wordmark next to it (there is no official one) */}

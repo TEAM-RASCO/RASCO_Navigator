@@ -35,8 +35,8 @@ describe('votes', () => {
   it('http adapter validates server responses', async () => {
     const good = vi.fn(async () => new Response(JSON.stringify({ normal: 3, strong: 1, mine: 'strong' }), { status: 200 }));
     const a = new HttpVoteAdapter('https://votes.example/api/', good as unknown as typeof fetch);
-    expect(await a.set('mode-city-wars', 'strong')).toEqual({ ok: true, summary: { normal: 3, strong: 1, mine: 'strong' } });
-    expect((good.mock.calls[0] as unknown as [string, RequestInit])[0]).toBe('https://votes.example/api/games/mode-city-wars/interest');
+    expect(await a.set('meridian-blue-christmas', 'strong')).toEqual({ ok: true, summary: { normal: 3, strong: 1, mine: 'strong' } });
+    expect((good.mock.calls[0] as unknown as [string, RequestInit])[0]).toBe('https://votes.example/api/games/meridian-blue-christmas/interest');
     const bad = new HttpVoteAdapter('https://v', (async () => new Response(JSON.stringify({ normal: -1, strong: 'x' }))) as unknown as typeof fetch);
     expect(await bad.get('a')).toEqual({ ok: false, reason: 'error' });
     const down = new HttpVoteAdapter('https://v', (async () => { throw new Error('net'); }) as unknown as typeof fetch);

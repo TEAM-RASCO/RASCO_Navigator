@@ -4,7 +4,7 @@
 export type TicketKind = 'inquiry' | 'feedback';
 export const INQUIRY_CATEGORIES = ['account', 'bug', 'gameplay', 'website', 'business', 'other'] as const;
 export const FEEDBACK_CATEGORIES = ['feature', 'bug', 'translation', 'design', 'other'] as const;
-export const SERVICES = ['almaz-online', 'mode-city-wars', 'mode-city-rp', 'navigator', 'other'] as const;
+export const SERVICES = ['almaz-online', 'navigator', 'other'] as const;
 
 export const LIMITS = { subject: 160, body: 8000, name: 80, email: 254, diagValue: 120, payloadBytes: 16_000 } as const;
 

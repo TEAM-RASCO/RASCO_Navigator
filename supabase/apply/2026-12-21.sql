@@ -394,3 +394,12 @@ create or replace view public.published_blog_posts with (security_barrier) as
   select p.id, p.blog_id, p.slug, p.title, p.body_md, p.tags, p.mood, p.published_at, p.updated_at, p.author_snapshot
     from public.blog_posts p
    where p.status = 'published' and p.published_at <= now() and public.feature_on('blog');
+
+-- ================= 20261224000100_games_lineup.sql
+-- 2026-12-24 game lineup: MODE CITY titles removed; MERIDIAN added (ALMAZ stays, on hold in the catalogue).
+-- Idempotent: safe to run more than once.
+delete from public.game_interest_votes where game_id in ('mode-city-wars', 'mode-city-rp');
+delete from public.games where id in ('mode-city-wars', 'mode-city-rp');
+insert into public.games (id, name, release_date, gameplay_media_available)
+  values ('meridian-blue-christmas', 'MERIDIAN: BLUE CHRISTMAS', null, true)
+  on conflict (id) do nothing;

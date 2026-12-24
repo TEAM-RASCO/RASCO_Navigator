@@ -167,7 +167,7 @@ export const ja = {
   'community.open': '開く',
 
   'about.title': 'TEAM RASCOについて',
-  'about.body': 'TEAM RASCO は、MODE CITY RP、MODE CITY WARS、ALMAZ ONLINE を手がけるゲーム制作チームです。',
+  'about.body': 'TEAM RASCO は、MERIDIAN: BLUE CHRISTMAS、ALMAZ ONLINE を手がけるゲーム制作チームです。',
   'about.slogan': 'スローガン',
   'about.site': 'このサイトについて',
   'about.siteBody': 'RASCO Navigator は TEAM RASCO の公式ポータルです。ゲーム情報、ニュース、Wiki をまとめてお届けします。',
@@ -299,8 +299,6 @@ export const ja = {
   'support.cat.translation': "翻訳",
   'support.cat.design': "デザイン",
   'support.service.almaz-online': "ALMAZ ONLINE",
-  'support.service.mode-city-wars': "MODE CITY WARS",
-  'support.service.mode-city-rp': "MODE CITY RP",
   'support.service.navigator': "RASCO Navigator（このサイト）",
   'support.service.other': "その他",
   'support.diag.appVersion': "アプリの版",
@@ -722,6 +720,9 @@ export const ja = {
   "video.title": "プレイ映像",
   "video.note": "再生ボタンを押すまで読み込みません（約10MB）",
   "video.download": "動画を保存",
+  "home.spotlightOut": "公開中・ブラウザで無料プレイ",
+  "home.spotlightMore": "作品ページを見る",
+  "home.allGames": "TEAM RASCO の作品",
 } as const;
 
 export type MessageKey = keyof typeof ja;

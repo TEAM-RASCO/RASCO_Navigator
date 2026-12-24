@@ -41,21 +41,14 @@ describe('public content', () => {
     expect(isPublishedAt({ publishAt: null }, t)).toBe(true);
   });
 
-  it('MODE CITY RP: planned, no build, zero media, no play link, no date', () => {
-    const rp = cat.games.find((g) => g.id === 'mode-city-rp')!;
-    expect(rp.status).toBe('planned');
-    expect(rp.buildAvailable).toBe(false);
-    expect(rp.media).toHaveLength(0);
-    expect(rp.mediaStatus).toBe('not_available');
-    expect(rp.playUrl).toBeNull();
-    expect(rp.releaseDate).toBeNull();
-    expect(fs.existsSync(path.join(pub, 'media/games/mode-city-rp'))).toBe(false);
-  });
-  it('RP and WARS are near-release; ALMAZ is featured and not released', () => {
-    const by = Object.fromEntries(cat.games.map((g) => [g.id, g]));
-    expect(by['mode-city-rp'].nearRelease && by['mode-city-wars'].nearRelease).toBe(true);
-    expect(by['almaz-online'].featured).toBe(true);
-    expect(by['almaz-online'].status).not.toBe('released');
+  it('MODE CITY titles are gone; ALMAZ is on hold and last; MERIDIAN is featured first', () => {
+    expect(cat.games.some((g) => g.id.startsWith('mode-city'))).toBe(false);
+    expect(fs.existsSync(path.join(pub, 'media/games/mode-city-wars'))).toBe(false);
+    const sorted = [...cat.games].sort((x, y) => x.order - y.order);
+    expect(sorted[0].id).toBe('meridian-blue-christmas');
+    expect(sorted[0].featured).toBe(true);
+    expect(sorted[sorted.length - 1].id).toBe('almaz-online');
+    expect(sorted[sorted.length - 1].status).toBe('on_hold');
   });
   it('no release dates are set (none verified); only MERIDIAN has a play link', () => {
     for (const g of cat.games) { expect(g.releaseDate).toBeNull(); if (g.id !== 'meridian-blue-christmas') expect(g.playUrl).toBeNull(); }

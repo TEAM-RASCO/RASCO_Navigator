@@ -39,8 +39,6 @@ export const ICON_MANIFEST: IconEntry[] = (Object.keys(ids) as IconCategory[]).f
 /** Work-specific 3D icons (Q56, confirmed B). Assets not produced yet. */
 export const WORK_ICONS: { gameId: string; assets: Record<Theme, string | null> }[] = [
   { gameId: 'almaz-online', assets: none() },
-  { gameId: 'mode-city-wars', assets: none() },
-  { gameId: 'mode-city-rp', assets: none() },
 ];
 
 export function iconProgress() {
