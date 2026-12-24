@@ -121,7 +121,7 @@ export const ru: PartialMessages = {
   'community.open': 'Открыть',
 
   'about.title': 'О TEAM RASCO',
-  'about.body': 'TEAM RASCO — команда разработчиков игр MODE CITY RP, MODE CITY WARS и ALMAZ ONLINE.',
+  'about.body': 'TEAM RASCO — команда разработчиков игр MERIDIAN: BLUE CHRISTMAS и ALMAZ ONLINE.',
   'about.slogan': 'Слоган',
   'about.site': 'Об этом сайте',
   'about.siteBody': 'RASCO Navigator — официальный портал TEAM RASCO: игры, новости и вики в одном месте.',
@@ -206,8 +206,6 @@ export const ru: PartialMessages = {
   'support.cat.translation': "Перевод",
   'support.cat.design': "Дизайн",
   'support.service.almaz-online': "ALMAZ ONLINE",
-  'support.service.mode-city-wars': "MODE CITY WARS",
-  'support.service.mode-city-rp': "MODE CITY RP",
   'support.service.navigator': "RASCO Navigator (этот сайт)",
   'support.service.other': "Другое",
   'support.diag.appVersion': "Версия приложения",

@@ -168,7 +168,7 @@ export const en: Messages = {
   'community.open': 'Open',
 
   'about.title': 'About TEAM RASCO',
-  'about.body': 'TEAM RASCO is the game development team behind MODE CITY RP, MODE CITY WARS and ALMAZ ONLINE.',
+  'about.body': 'TEAM RASCO is the game development team behind MERIDIAN: BLUE CHRISTMAS and ALMAZ ONLINE.',
   'about.slogan': 'Slogan',
   'about.site': 'About this site',
   'about.siteBody': 'RASCO Navigator is the official TEAM RASCO portal, bringing together game information, news and the wiki.',
@@ -300,8 +300,6 @@ export const en: Messages = {
   'support.cat.translation': "Translation",
   'support.cat.design': "Design",
   'support.service.almaz-online': "ALMAZ ONLINE",
-  'support.service.mode-city-wars': "MODE CITY WARS",
-  'support.service.mode-city-rp': "MODE CITY RP",
   'support.service.navigator': "RASCO Navigator (this site)",
   'support.service.other': "Other",
   'support.diag.appVersion': "App version",
@@ -723,4 +721,7 @@ export const en: Messages = {
   "video.title": "Gameplay video",
   "video.note": "Loads only when you press play (about 10 MB)",
   "video.download": "Save video",
+  "home.spotlightOut": "Out now · free in your browser",
+  "home.spotlightMore": "See the game page",
+  "home.allGames": "Games by TEAM RASCO",
 };

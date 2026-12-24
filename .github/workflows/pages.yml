@@ -50,8 +50,6 @@ jobs:
           VITE_APPROVER_GITHUB_LOGINS: ${{ vars.APPROVER_GITHUB_LOGINS }}
           VITE_DISCORD_TEAM: ${{ vars.DISCORD_TEAM }}
           VITE_DISCORD_ALMAZ: ${{ vars.DISCORD_ALMAZ }}
-          VITE_DISCORD_WARS: ${{ vars.DISCORD_WARS }}
-          VITE_DISCORD_RP: ${{ vars.DISCORD_RP }}
           # search engines (docs/SEARCH_ENGINES.md): ownership meta tags (public values; unset = no tag) and IndexNow key
           SITE_VERIFY_GOOGLE: ${{ vars.SITE_VERIFY_GOOGLE || 'KFmoaESuestc5kGOOlEd8sxueAPFTTINvnun6xU4uqo' }}
           SITE_VERIFY_BING: ${{ vars.SITE_VERIFY_BING }}

@@ -58,8 +58,6 @@ export const SITE = {
   discord: {
     team: discordInvite(env.VITE_DISCORD_TEAM) ?? discordInvite(env.VITE_DISCORD_URL),
     'almaz-online': discordInvite(env.VITE_DISCORD_ALMAZ),
-    'mode-city-wars': discordInvite(env.VITE_DISCORD_WARS),
-    'mode-city-rp': discordInvite(env.VITE_DISCORD_RP),
   } as Record<string, string | null>,
   votes: { apiBase: httpsOnly(env.VITE_VOTE_API_BASE) },
   /** Supabase backend (accounts, CMS, votes, support). Both values are public by design; RLS protects the data. */

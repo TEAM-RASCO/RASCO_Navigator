@@ -121,7 +121,7 @@ export const ar: PartialMessages = {
   'community.open': 'فتح',
 
   'about.title': 'عن TEAM RASCO',
-  'about.body': 'TEAM RASCO فريق لتطوير الألعاب يعمل على MODE CITY RP وMODE CITY WARS وALMAZ ONLINE.',
+  'about.body': 'TEAM RASCO فريق لتطوير الألعاب يعمل على MERIDIAN: BLUE CHRISTMAS وALMAZ ONLINE.',
   'about.slogan': 'الشعار',
   'about.site': 'عن هذا الموقع',
   'about.siteBody': 'RASCO Navigator هي البوابة الرسمية لفريق TEAM RASCO، وتجمع معلومات الألعاب والأخبار والويكي.',
@@ -206,8 +206,6 @@ export const ar: PartialMessages = {
   'support.cat.translation': "الترجمة",
   'support.cat.design': "التصميم",
   'support.service.almaz-online': "ALMAZ ONLINE",
-  'support.service.mode-city-wars': "MODE CITY WARS",
-  'support.service.mode-city-rp': "MODE CITY RP",
   'support.service.navigator': "RASCO Navigator (هذا الموقع)",
   'support.service.other': "أخرى",
   'support.diag.appVersion': "إصدار التطبيق",

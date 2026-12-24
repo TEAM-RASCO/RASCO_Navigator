@@ -235,9 +235,10 @@ test('V01 votes: one per identity, change, retract, concurrency-safe, aggregates
   });
 });
 
-test('G01 release dates are NULL; RP has no gameplay media', () => {
+test('G01 release dates are NULL; MODE CITY removed, MERIDIAN present', () => {
   eq(as('anon', null, `select count(*) from public.games where release_date is not null`).out, '0');
-  eq(as('anon', null, `select gameplay_media_available from public.games where id = 'mode-city-rp'`).out, 'f');
+  eq(as('anon', null, `select count(*) from public.games where id like 'mode-city-%'`).out, '0');
+  eq(as('anon', null, `select gameplay_media_available from public.games where id = 'meridian-blue-christmas'`).out, 't');
   expectDenied(as('authenticated', OWNER, `update public.games set release_date = '2030-01-01'`), 'direct write');
 });
 

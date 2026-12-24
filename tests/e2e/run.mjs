@@ -26,7 +26,7 @@ async function newPage({ width = 1280, height = 800, prefs = null, startup = fal
   return { ctx, page };
 }
 
-const ROUTES = ['/', '/games', '/games/mode-city-rp', '/games/mode-city-wars', '/games/almaz-online', '/games/meridian-blue-christmas', '/news', '/wiki', '/wiki/meridian-blue-christmas', '/wiki/esyverse-connection', '/downloads', '/community', '/about', '/settings', '/search', '/calendar', '/network', '/authors', '/archive', '/updates', '/clock', '/translations', '/diagnostics', '/admin', '/no-such-page'];
+const ROUTES = ['/', '/games', '/games/almaz-online', '/games/meridian-blue-christmas', '/news', '/wiki', '/wiki/meridian-blue-christmas', '/wiki/esyverse-connection', '/downloads', '/community', '/about', '/settings', '/search', '/calendar', '/network', '/authors', '/archive', '/updates', '/clock', '/translations', '/diagnostics', '/admin', '/no-such-page'];
 const WIDTHS = [360, 390, 768, 1280, 1920];
 
 await check('all routes render via deep link, have one h1, no console errors', async () => {
@@ -51,7 +51,7 @@ await check('no horizontal scroll at 360/390/768/1280/1920 on every route', asyn
       await page.goto(base + r); await page.waitForSelector('main h1'); await page.waitForTimeout(150);
       const sw = await page.evaluate(() => document.documentElement.scrollWidth);
       if (sw > w) bad.push(`${w}px ${r}: scrollWidth ${sw}`);
-      if (shots && ['/', '/games/almaz-online', '/games/mode-city-rp', '/settings'].includes(r)) await page.screenshot({ path: `${shots}/w${w}${r.replace(/\//g, '_') || '_home'}.png`, fullPage: true });
+      if (shots && ['/', '/games/almaz-online', '/games/meridian-blue-christmas', '/settings'].includes(r)) await page.screenshot({ path: `${shots}/w${w}${r.replace(/\//g, '_') || '_home'}.png`, fullPage: true });
     }
     await ctx.close();
   }
@@ -79,7 +79,7 @@ await check('every internal link resolves (no dead links) and every button has a
     for (const n of await page.$$eval('button', (bs) => bs.filter((b) => !(b.getAttribute('aria-label') || b.textContent.trim())).map((b) => b.outerHTML.slice(0, 80)))) unnamed.push(`${r}: ${n}`);
   }
   for (const h of seen) {
-    if (/\.(zip|png|jpg|webp|xml)$/.test(h)) { const s = (await page.request.get(base + h)).status(); if (s !== 200) dead.push(`${h} ${s}`); continue; }
+    if (/\.(zip|png|jpg|webp|xml|mp4)$/.test(h)) { const s = (await page.request.get(base + h)).status(); if (s !== 200) dead.push(`${h} ${s}`); continue; }
     await page.goto(base + h); await page.waitForSelector('main h1');
     if (await page.locator('.notfound').count()) dead.push(h);
   }
@@ -87,35 +87,23 @@ await check('every internal link resolves (no dead links) and every button has a
   await ctx.close(); return { links: [...seen] };
 });
 
-await check('MODE CITY RP: zero images, explicit no-media text, no Play link, date unset', async () => {
-  const { ctx, page } = await newPage();
-  await page.goto(base + '/games/mode-city-rp'); await page.waitForSelector('main h1');
-  const imgs = await page.locator('main img').count();
-  const text = await page.locator('main').innerText();
-  const play = await page.locator('main a:not([href^="#"])', { hasText: /^プレイ/ }).count(); // in-page section links ("プレイ" = gameplay section) are not play links
-  assert(imgs === 0, `RP page has ${imgs} images`);
-  assert(text.includes('ゲーム画面は未公開 / Gameplay media not yet available'), 'no-media text missing');
-  assert(text.includes('未定'), 'release should be 未定');
-  assert(play === 0, 'play link present');
-  await page.goto(base + '/'); await page.waitForSelector('main h1');
-  assert(await page.locator('[data-game="mode-city-rp"] img').count() === 0, 'RP card has an image on home');
-  await ctx.close();
-});
-
-await check('home: RP and WARS side by side in the near-release panel, ALMAZ featured', async () => {
+await check('home: MERIDIAN spotlight first and large, ALMAZ on hold and last, no MODE CITY', async () => {
   const { ctx, page } = await newPage({ width: 1280 });
   await page.goto(base + '/'); await page.waitForSelector('main h1');
-  const soon = await page.$$eval('.panel-soon .game-card', (cs) => cs.map((c) => ({ id: c.dataset.game, top: Math.round(c.getBoundingClientRect().top) })));
-  assert(soon.length === 2 && soon[0].id === 'mode-city-rp' && soon[1].id === 'mode-city-wars', JSON.stringify(soon));
-  assert(soon[0].top === soon[1].top, 'not side by side');
-  assert(await page.locator('.panel-featured article[data-game="almaz-online"]').count() === 1, 'ALMAZ not featured');
-  await ctx.close(); return soon;
+  const spot = await page.$eval('main .home-spotlight', (e) => ({ top: Math.round(e.getBoundingClientRect().top), h: Math.round(e.getBoundingClientRect().height), text: e.textContent }));
+  assert(spot.h >= 400 && spot.text.includes('PLAY NOW'), JSON.stringify(spot));
+  const heroTop = await page.$eval('main .home-hero', (e) => Math.round(e.getBoundingClientRect().top));
+  assert(spot.top < heroTop, 'spotlight not above the logo hero');
+  const ids = await page.$$eval('.panel-games .game-card', (cs) => cs.map((c) => c.dataset.game));
+  assert(ids[ids.length - 1] === 'almaz-online', JSON.stringify(ids));
+  assert(!(await page.content()).includes('mode-city'), 'MODE CITY still referenced');
+  await ctx.close(); return { spot: spot.h, ids };
 });
 
 await check('captured media: every published image loads with real pixels and alt text', async () => {
   const { ctx, page } = await newPage({ width: 1920, height: 1080 });
   const out = {};
-  for (const g of ['mode-city-wars', 'almaz-online']) {
+  for (const g of ['meridian-blue-christmas', 'almaz-online']) {
     await page.goto(base + `/games/${g}`); await page.waitForSelector('main h1');
     await page.evaluate(async () => { for (const i of document.querySelectorAll('main img')) { i.loading = 'eager'; } await new Promise((r) => setTimeout(r, 1500)); });
     const imgs = await page.$$eval('main img', (is) => is.map((i) => ({ src: i.currentSrc, ok: i.complete && i.naturalWidth > 0, alt: i.alt })));
@@ -165,30 +153,29 @@ await check('browser language preference is used on first visit (fr-FR → fr)',
   assert(lang === 'fr', lang); await ctx.close();
 });
 
-await check('startup: shown on a new visit, skippable, not repeated within the session, "never" respected', async () => {
+await check('startup: shown on a new visit, cannot be skipped, closes by itself (~5 s), not repeated within the session, "never" treated as once a day', async () => {
   const { ctx, page } = await newPage({ startup: true });
   await page.goto(base + '/'); await page.waitForSelector('.startup');
   const greet = await page.locator('.startup-greet').innerText();
-  // REV.02: no visible skip button; a screen-reader skip button and Esc remain
-  await page.locator('.startup button.sr-only').evaluate((b) => b.click()); await page.waitForSelector('.startup', { state: 'detached' });
+  assert(await page.locator('.startup button').count() === 0, 'a skip button exists');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(500);
+  assert(await page.locator('.startup').count() === 1, 'Esc skipped the startup');
+  const t0 = Date.now(); await page.waitForSelector('.startup', { state: 'detached', timeout: 8000 });
+  const closeMs = Date.now() - t0 + 500;
   await page.reload(); await page.waitForSelector('main h1'); await page.waitForTimeout(300);
   assert(await page.locator('.startup').count() === 0, 'repeated within session');
   await ctx.close();
-  const b = await newPage({ startup: true });
-  await b.page.goto(base + '/'); await b.page.waitForSelector('.startup');
-  await b.page.keyboard.press('Escape'); await b.page.waitForSelector('.startup', { state: 'detached' });
-  await b.ctx.close();
   const n = await newPage({ startup: true, prefs: { startup: 'never' } });
-  await n.page.goto(base + '/'); await n.page.waitForSelector('main h1'); await n.page.waitForTimeout(400);
-  assert(await n.page.locator('.startup').count() === 0, 'shown despite never');
+  // the old "never" setting is read as "daily" (owner decision 2026-12-20: the startup cannot be turned off)
+  await n.page.goto(base + '/'); await n.page.waitForSelector('.startup');
   await n.ctx.close();
   const r = await newPage({ startup: true, reduced: true });
   await r.page.goto(base + '/'); await r.page.waitForSelector('.startup');
-  const t0 = Date.now(); await r.page.waitForSelector('.startup', { state: 'detached', timeout: 5000 });
+  await r.page.waitForSelector('.startup', { state: 'detached', timeout: 8000 });
   const motion = await r.page.evaluate(() => document.documentElement.dataset.motion);
   await r.ctx.close();
   assert(motion === 'reduce', 'reduced motion not applied');
-  return { greet, reducedAutoCloseMs: Date.now() - t0 };
+  return { greet, closeMs };
 });
 
 await check('sound is muted by default and toggles with aria-pressed', async () => {
@@ -226,12 +213,12 @@ await check('community/contact and votes show truthful unconfigured states (no f
   const { ctx, page } = await newPage();
   await page.goto(base + '/community'); await page.waitForSelector('main h1');
   assert(await page.locator('main a[href^="http"], main a[href^="mailto"]').count() === 0, 'external contact link present');
-  // 4 contact rows + Discord for each of the 4 games
-  assert(await page.locator('[data-unset="true"]').count() === 8, 'unset states missing');
+  // 4 contact rows + Discord for the team and ALMAZ
+  assert(await page.locator('[data-unset="true"]').count() === 6, 'unset states missing');
   // on-site forms are not offered without a backend; nothing pretends to send
   assert(await page.locator('main form').count() === 0, 'form shown without backend');
   assert(await page.locator('main .notice-warn').count() >= 2, 'form unavailable notice missing');
-  await page.goto(base + '/games/mode-city-wars'); await page.waitForSelector('main h1');
+  await page.goto(base + '/games/almaz-online'); await page.waitForSelector('main h1');
   assert(await page.locator('.vote button:disabled').count() === 2, 'vote buttons should be disabled');
   assert(await page.locator('.vote-count').count() === 0, 'vote counts shown without backend');
   await ctx.close();

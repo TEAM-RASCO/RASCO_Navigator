@@ -24,7 +24,7 @@ export function MediaImg({ m, sizes, className, eager }: { m: GameMedia; sizes: 
   );
 }
 
-/** Text-only surface for titles with no real media (MODE CITY RP, blocked captures). Never looks like a screenshot. */
+/** Text-only surface for titles with no real media (titles not yet captured, blocked captures). Never looks like a screenshot. */
 export function NoMedia({ game, compact }: { game: Game; compact?: boolean }) {
   const { t } = usePrefs();
   return (
