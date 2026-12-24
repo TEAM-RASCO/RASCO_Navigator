@@ -7,7 +7,8 @@ import news from '../../src/content/news.json';
 import wiki from '../../src/content/wiki.json';
 import authors from '../../src/content/authors.json';
 import changelog from '../../src/content/changelog.json';
-import { validateCatalog, validateNews, validateWiki, validateAuthors, validateChangelog, isPublishedAt, type Catalog } from '../../src/content/schema';
+import { validateCatalog, validateNews, validateWiki, validateAuthors, validateChangelog, isPublishedAt, type Catalog, type WikiFile } from '../../src/content/schema';
+import { donationUrl } from '../../src/config/site';
 
 const pub = path.resolve(__dirname, '../../public');
 const webpSize = (f: string) => {
@@ -56,8 +57,29 @@ describe('public content', () => {
     expect(by['almaz-online'].featured).toBe(true);
     expect(by['almaz-online'].status).not.toBe('released');
   });
-  it('no release dates or play links are set (none verified)', () => {
-    for (const g of cat.games) { expect(g.releaseDate).toBeNull(); expect(g.playUrl).toBeNull(); }
+  it('no release dates are set (none verified); only MERIDIAN has a play link', () => {
+    for (const g of cat.games) { expect(g.releaseDate).toBeNull(); if (g.id !== 'meridian-blue-christmas') expect(g.playUrl).toBeNull(); }
+  });
+  it('MERIDIAN: released, play and patch-note links are the official ones and differ', () => {
+    const m = cat.games.find((g) => g.id === 'meridian-blue-christmas')!;
+    expect(m.status).toBe('released');
+    expect(m.playUrl).toBe('https://wavedash.com/games/meridian-blue-christmas');
+    expect(m.release!.patchNotesUrl).toBe('https://wavedash.com/games/meridian-blue-christmas/patch-notes');
+  });
+  it('MERIDIAN wiki links resolve and the Esyverse page stays under construction', () => {
+    const arts = (wiki as WikiFile).articles; const ids = new Set(arts.map((a) => a.id));
+    for (const id of cat.games.flatMap((g) => g.release?.wikiIds ?? [])) expect(ids.has(id), id).toBe(true);
+    for (const a of arts) for (const text of [a.body.ja, a.body.en ?? '']) for (const [, to] of text.matchAll(/\]\((\/[^)\s]+)\)/g)) {
+      const [, kind, id] = to.split('/');
+      expect(kind === 'wiki' ? ids.has(id) : cat.games.some((g) => g.id === id), `${a.id} → ${to}`).toBe(true);
+    }
+    expect(arts.find((a) => a.id === 'esyverse-connection')!.status).toBe('wip');
+  });
+  it('donation link: unset by default, https only, never Esyverse', () => {
+    expect(donationUrl('')).toBeNull();
+    expect(donationUrl('http://example.com/give')).toBeNull();
+    expect(donationUrl('https://esyverse.com/donate')).toBeNull();
+    expect(donationUrl('https://example.com/give')).toBe('https://example.com/give');
   });
   it('every media variant exists, is WebP, and has the declared size (no upscaling)', () => {
     for (const g of cat.games) for (const m of g.media) for (const w of m.widths) {

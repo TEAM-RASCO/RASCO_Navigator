@@ -24,3 +24,16 @@
 
 ## 表示言語（src/i18n/locales/）
 ja が正本。キーを追加したら 6 言語すべてに追加してください（テストで検査）。ru / ko / fr / ar は実装者による下訳なので、公開前にネイティブ確認を推奨します。
+
+## 公開作品ページ（catalog.json の `release`）
+`release` を持つゲームは専用ページ（`/games/<id>`）になります。紹介文・基本情報・難易度・パッチノート URL・クレジット・関連 Wiki（`wikiIds`）を持ちます。
+`controls` / `environment` は未確認なら `null`（画面には「未確認」と表示）。画像は通常どおり `media` に追加し、`mediaStatus` を `available` にするとギャラリーとメインビジュアルに出ます。
+
+## Wiki の追加項目
+`category`（games / organizations / characters / locations / products / events / universes）、`summary`、`infobox`、`related`、`sources`、`status: "wip"`（制作中）。
+本文では `[表示名](/wiki/<id>)` で内部リンク、`[表示名](https://…)` で外部リンクを書けます。
+`spoilers: true` で「ネタバレなし / 全文」の切り替えが出ます。`body` は常にネタバレなしの文章にし、ネタバレは `spoilerBody` に書きます（検索と ZIP には含まれません）。
+公開リポジトリなので、`spoilerBody` の内容も誰でも読める点に注意してください。
+
+## 寄付
+リポジトリ Variables の `DONATE_URL`（ローカルは `VITE_DONATE_URL`）に TEAM RASCO の寄付ページ（https）を設定すると寄付ボタンが出ます。空なら「準備中」の文だけです。

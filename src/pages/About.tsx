@@ -1,3 +1,4 @@
+import { SupportUs } from '../ui/SupportUs';
 import { asset } from '../config/build';
 import { usePrefs } from '../app/prefs';
 import { PageHeader, Panel } from '../ui/common';
@@ -18,6 +19,7 @@ export function AboutPage() {
       <Panel title={t('about.site')} id="a-site">
         <p>{t('about.siteBody')}</p>
       </Panel>
+      <SupportUs />
     </div>
   );
 }

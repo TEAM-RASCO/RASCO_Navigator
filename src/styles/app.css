@@ -667,3 +667,49 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .home-panels .panel.drop-target { outline: 3px dashed var(--accent); outline-offset: 2px; }
 .panel-resize { position: absolute; right: 2px; bottom: 2px; width: 22px; height: 22px; border: 0; background: transparent; color: var(--muted, #777); cursor: nwse-resize; font-size: 14px; line-height: 1; touch-action: none; padding: 0; }
 .panel-resize:focus-visible { outline: 2px solid var(--accent); }
+
+/* Published-work title art: pure typography (never a fake screenshot) */
+.keyart { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; height: 100%; min-height: 180px; padding: 16px; container-type: inline-size; overflow: hidden; text-align: center; color: #e8eef8; background: radial-gradient(ellipse at 50% 0%, #2a4f8f 0%, #101f42 45%, #05091a 100%); }
+.keyart-main { font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.2rem, 11cqw, 3.6rem); letter-spacing: .18em; max-width: 100%; }
+.keyart-sub { font-size: clamp(.65rem, 3.6cqw, 1.1rem); letter-spacing: .4em; color: #9fc3ff; border-top: 1px solid #8fa3c4; padding-top: 6px; }
+
+/* Release page: its own navy palette in every theme */
+.release-page { --surface: #101a33; --surface-2: #16233f; --text: #e8eef8; --text-muted: #b3c1da; --link: #9fc3ff; --border: #47608c; --accent: #2b62c9; --accent-text: #fff; --panel-title-grad: linear-gradient(180deg, #243a66, #142344); color: var(--text); background: #070d1d; border-radius: var(--radius-l); padding: 12px; }
+.release-page a:not(.btn) { color: var(--link); }
+.release-page .game-topbar a { color: var(--tb-text); }
+.release-page .btn:not(.btn-primary) { background: var(--surface-2); color: var(--text); }
+.release-hero { border: 1px solid #8fa3c4; border-radius: var(--radius-l); overflow: hidden; background: var(--surface); }
+.release-hero { display: flow-root; }
+.release-hero .keyart { height: clamp(200px, 32vw, 320px); }
+.release-hero-body { padding: 16px 20px; }
+.release-hero-body h1 { margin: 0 0 8px; font-size: clamp(1.4rem, 4vw, 2.2rem); overflow-wrap: anywhere; }
+.release-tagline { font-size: 1.1rem; }
+.release-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.release-play { min-height: 56px; padding: 12px 36px; font-size: 1.25rem; letter-spacing: .08em; }
+.release-page .facts > div { display: contents; }
+.release-chips { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.release-chips li { border: 1px solid var(--border); border-radius: 999px; padding: 4px 16px; }
+
+/* Wiki encyclopedia */
+.wiki-cats { display: flex; flex-wrap: wrap; gap: 6px; }
+.wiki-cats a { padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); text-decoration: none; }
+.crumb ol { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; margin: 0; padding: 0; font-size: .85rem; }
+.crumb li + li::before { content: "›"; margin-inline-end: 4px; }
+.wiki-layout { display: flex; flex-direction: row-reverse; align-items: flex-start; gap: 18px; }
+.wiki-main { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.infobox { width: 280px; flex: none; border: 1px solid var(--border); border-radius: var(--radius-m); background: var(--surface-2); padding: 10px 14px; }
+.infobox h2 { margin: 0 0 6px; font-size: 1rem; }
+.infobox dl { margin: 0; }
+.infobox dt { font-size: .8rem; color: var(--text-muted); }
+.infobox dd { margin: 0 0 8px; }
+.spoiler-bar { border: 1px solid var(--accent-2); border-radius: var(--radius-m); padding: 10px 14px; }
+.spoiler-bar > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.spoiler-bar .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
+.spoiler-body { border-inline-start: 4px solid var(--accent-2); padding-inline-start: 12px; }
+@media (max-width: 700px) { .wiki-layout { flex-direction: column; align-items: stretch; } .infobox { width: auto; } }
+
+.release-hero .game-hero-img { display: block; width: 100%; height: auto; max-height: min(50vh, 520px); object-fit: contain; background: #000; }
+.infobox img { display: block; width: 100%; height: auto; border-radius: var(--radius-s); margin-bottom: 8px; }
+/* cover art carries the logo: never crop it */
+.panel-released .game-card.large { grid-template-columns: minmax(0, 1fr); }
+.panel-released .game-card.large .game-card-media { aspect-ratio: 16 / 9; min-height: 0; }

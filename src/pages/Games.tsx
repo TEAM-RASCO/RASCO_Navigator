@@ -11,6 +11,7 @@ import { LText, Notice, PageHeader, Panel, StatusBadge, StatusLegend, useTitle }
 import { Icon } from '../ui/Icons';
 import { InterestVote } from '../ui/InterestVote';
 import { NotFoundPage } from './NotFound';
+import { ReleasePage } from './Release';
 
 export function GamesPage() {
   const { t } = usePrefs();
@@ -25,7 +26,7 @@ export function GamesPage() {
   );
 }
 
-function Gallery({ game }: { game: Game }) {
+export function Gallery({ game }: { game: Game }) {
   const { t, prefs } = usePrefs();
   const [open, setOpen] = useState<number | null>(null);
   const dlg = useRef<HTMLDialogElement>(null);
@@ -92,6 +93,7 @@ export function GameDetailPage({ id }: { id: string }) {
   const game = gameById(id);
   useTitle(game?.name ?? t('game.notFound'));
   if (!game) return <NotFoundPage message={t('game.notFound')} />;
+  if (game.release) return <ReleasePage game={game} release={game.release} />;
   const hero = heroOf(game);
   return (
     <div className="page game-detail" data-game={game.id}>

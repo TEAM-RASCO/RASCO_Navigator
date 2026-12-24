@@ -1,3 +1,4 @@
+import { SupportUs } from '../ui/SupportUs';
 import { useEffect, useState } from 'react';
 import { usePrefs } from '../app/prefs';
 import { DISCORD_INVITE_RE, SITE } from '../config/site';
@@ -69,6 +70,7 @@ export function CommunityPage() {
           ))}
         </dl>
       </Panel>
+      <SupportUs />
       <SupportForm kind="inquiry" />
       <SupportForm kind="feedback" />
       <Panel title={t('security.title')} id="c-security">

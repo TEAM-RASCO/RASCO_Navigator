@@ -34,6 +34,7 @@ jobs:
           VITE_SITE_ORIGIN: ${{ vars.SITE_ORIGIN }}
           VITE_GITHUB_REPO: ${{ vars.ADMIN_REPO }}
           VITE_DISCORD_URL: ${{ vars.DISCORD_URL }}
+          VITE_DONATE_URL: ${{ vars.DONATE_URL }}
           VITE_CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
           VITE_CONTACT_FORM_URL: ${{ vars.CONTACT_FORM_URL }}
           VITE_FEEDBACK_FORM_URL: ${{ vars.FEEDBACK_FORM_URL }}

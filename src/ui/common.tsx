@@ -32,7 +32,7 @@ export function PageHeader({ title, lead }: { title: string; lead?: ReactNode })
 }
 
 /** Content text with its real language marked (content is ja master + en). */
-export function LText({ value, as: As = 'span', className }: { value: { ja: string; en?: string | null }; as?: 'span' | 'p' | 'h2' | 'h3' | 'figcaption'; className?: string }) {
+export function LText({ value, as: As = 'span', className }: { value: { ja: string; en?: string | null }; as?: 'span' | 'p' | 'h1' | 'h2' | 'h3' | 'figcaption'; className?: string }) {
   const { prefs } = usePrefs();
   const { text, lang } = pickText(prefs.locale, value);
   return <As className={className} lang={lang} dir="auto">{text}</As>;

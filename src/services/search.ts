@@ -11,6 +11,7 @@ export interface SearchDoc { kind: DocKind; id: string; to: string; title: strin
 export interface Filters { kinds?: DocKind[]; category?: NewsCategory | ''; author?: string; game?: string; from?: string; to?: string }
 export type Sort = 'relevance' | 'newest' | 'oldest';
 
+const unlink = (md: string) => md.replace(/\[([^\]]+)\]\([^)\s]+\)/g, '$1').replace(/^(#{2,3}|-) /gm, '');
 const strip = (html: string) => html.replace(/<[^>]*>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();
 /** case / width / accent insensitive normal form (NFKC folds full-width letters, then lower-case, then drop marks) */
 export const norm = (s: string) => s.normalize('NFKC').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -26,9 +27,9 @@ const PAGES: { id: string; to: string; key: MessageKey }[] = [
 export function buildIndex(locale: Locale, now = Date.now()): SearchDoc[] {
   const L = (t: { ja: string; en?: string | null }) => pickText(locale, t).text;
   const docs: SearchDoc[] = [];
-  for (const g of catalog.games) docs.push({ kind: 'game', id: g.id, to: `/games/${g.id}`, title: g.name, body: L(g.description), date: g.releaseDate, gameIds: [g.id] });
+  for (const g of catalog.games) docs.push({ kind: 'game', id: g.id, to: `/games/${g.id}`, title: g.name, body: [L(g.description), ...(g.release ? [...g.release.overview.map(L), ...g.release.facts.map((x) => L(x.value))] : [])].join(' '), date: g.releaseDate, gameIds: [g.id] });
   for (const a of newsSorted(now)) docs.push({ kind: 'news', id: a.id, to: `/news/${a.id}`, title: L(a.title), body: strip(a.bodyHtml), date: a.date, category: a.category ?? 'official', authorIds: a.authorIds, gameIds: a.gameIds });
-  for (const w of wiki.articles) docs.push({ kind: 'wiki', id: w.id, to: `/wiki/${w.id}`, title: L(w.title), body: L(w.body), date: w.updated });
+  for (const w of wiki.articles) docs.push({ kind: 'wiki', id: w.id, to: `/wiki/${w.id}`, title: L(w.title), body: [w.summary ? L(w.summary) : '', unlink(L(w.body))].join(' '), date: w.updated });
   for (const au of authors.authors) docs.push({ kind: 'author', id: au.id, to: `/authors/${au.id}`, title: au.displayName, body: `${L(au.role)} ${L(au.bio)}`, date: au.since ?? null, gameIds: au.gameIds });
   for (const p of PAGES) docs.push({ kind: 'page', id: p.id, to: p.to, title: translate(locale, p.key), body: '', date: null });
   return docs;
