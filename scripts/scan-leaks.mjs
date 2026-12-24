@@ -27,7 +27,7 @@ for (const f of walk(root)) {
   const t = s.replace(/(token)\s*:\s*["'](access|refresh|provider|provider_refresh|id)_token["']/gi, '');
   for (const [name, re] of rules) if (re.test(t)) findings.push(`${relp}: ${name}`);
 }
-const big = walk(root).filter((f) => !f.includes(`${path.sep}node_modules${path.sep}`) && fs.statSync(f).size > 5 * 1024 * 1024).map((f) => path.relative(root, f));
-for (const b of big) findings.push(`${b}: file larger than 5 MB`);
+const big = walk(root).filter((f) => !f.includes(`${path.sep}node_modules${path.sep}`) && fs.statSync(f).size > (/[\\/]public[\\/]media[\\/]games[\\/][^\\/]+[\\/][^\\/]+\.mp4$/.test(f) ? 12 : 5) * 1024 * 1024).map((f) => path.relative(root, f));
+for (const b of big) findings.push(`${b}: file larger than 5 MB (game videos: 12 MB)`);
 if (findings.length) { console.error('scan: FINDINGS\n' + findings.join('\n')); process.exit(1); }
 console.log('scan: no secrets, private paths, game source or oversize files found');

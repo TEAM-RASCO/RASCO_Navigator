@@ -1,3 +1,4 @@
+import { GameVideos } from '../ui/GameVideos';
 import { sfx } from '../app/sound';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { usePrefs } from '../app/prefs';
@@ -127,6 +128,7 @@ export function GameDetailPage({ id }: { id: string }) {
         </Panel>
         <InterestVote gameId={game.id} />
       </div>
+      {!!game.videos?.length && <Panel title={t('video.title')} id="g-video"><GameVideos game={game} /></Panel>}
       <Panel title={t('game.gallery')} id="g-media">
         {game.media.length > 0 ? (
           <>

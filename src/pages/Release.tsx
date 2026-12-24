@@ -1,3 +1,4 @@
+import { GameVideos } from '../ui/GameVideos';
 import { sfx } from '../app/sound';
 import { usePrefs } from '../app/prefs';
 import { Link } from '../app/router';
@@ -53,6 +54,7 @@ export function ReleasePage({ game, release }: { game: Game; release: ReleaseInf
           <dl className="facts">{release.facts.map((f, i) => <div key={i}><dt>{L(f.label)}</dt><dd>{L(f.value)}</dd></div>)}</dl>
         </Panel>
       </div>
+      {!!game.videos?.length && <Panel title={t('video.title')} id="r-video"><GameVideos game={game} /></Panel>}
       <Panel title={t('game.gallery')} id="r-gallery">
         {shots.length > 0 ? <Gallery game={{ ...game, media: shots }} /> : <p className="muted">{t('release.noMedia')}</p>}
       </Panel>

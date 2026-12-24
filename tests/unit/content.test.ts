@@ -93,9 +93,23 @@ describe('public content', () => {
   it('no unreferenced files in public/media (only reviewed, catalogued media is published)', () => {
     const dir = path.join(pub, 'media/games');
     if (!fs.existsSync(dir)) return;
-    const referenced = new Set(cat.games.flatMap((g) => g.media.flatMap((m) => m.widths.map((w) => `${m.src}-${w}.webp`))));
+    const referenced = new Set([
+      ...cat.games.flatMap((g) => g.media.flatMap((m) => m.widths.map((w) => `${m.src}-${w}.webp`))),
+      ...cat.games.flatMap((g) => (g.videos ?? []).flatMap((v) => [v.src, v.poster])),
+    ]);
     const walk = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
     for (const f of walk(dir)) expect(referenced.has('/' + path.relative(pub, f).split(path.sep).join('/')), f).toBe(true);
+  });
+  it('every catalogued video and poster exists, video is web-ready MP4 under 12 MB', () => {
+    for (const g of cat.games) for (const v of g.videos ?? []) {
+      const file = path.join(pub, v.src), poster = path.join(pub, v.poster);
+      expect(fs.existsSync(file), v.src).toBe(true);
+      expect(fs.existsSync(poster), v.poster).toBe(true);
+      expect(fs.statSync(file).size).toBeLessThan(12 * 1024 * 1024);
+      const head = fs.readFileSync(file).subarray(0, 4096).toString('latin1');
+      expect(head.slice(4, 8), 'ftyp box').toBe('ftyp');
+      expect(head.indexOf('moov') >= 0 && head.indexOf('moov') < head.indexOf('mdat') || head.indexOf('mdat') < 0, 'faststart (moov before mdat)').toBe(true);
+    }
   });
 });
 

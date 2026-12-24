@@ -21,6 +21,21 @@ export interface GameMedia {
   caption: LocalText;
 }
 
+/** a gameplay video kept with the site (MP4 / H.264 + AAC, faststart); loaded only when the visitor presses play */
+export interface GameVideo {
+  captureId: string;
+  /** /media/games/<game id>/<name>.mp4 */
+  src: string;
+  /** still shown before playing: /media/games/<game id>/<name>.webp */
+  poster: string;
+  width: number;
+  height: number;
+  durationSec: number;
+  caption: LocalText;
+  /** short text description for screen readers and when video cannot play */
+  alt: LocalText;
+}
+
 export interface Game {
   id: string;
   name: string;
@@ -45,6 +60,8 @@ export interface Game {
   scheduleChanges?: { date: string; from: string | null; to: string | null; reason: LocalText }[];
   /** dedicated page for a published work (src/pages/Release.tsx). Confirmed facts only; omit what is unknown. */
   release?: ReleaseInfo | null;
+  /** gameplay videos shown on their own above the screenshots */
+  videos?: GameVideo[] | null;
 }
 export interface ReleaseInfo {
   tagline: LocalText;
@@ -224,6 +241,14 @@ export function validateCatalog(c: unknown): string[] {
       if (!(m.width > 0 && m.height > 0)) e.push(`${p}: media ${m.captureId} dimensions required`);
       if (Math.max(...(m.widths ?? [0])) > m.width) e.push(`${p}: media ${m.captureId} upscaled variant`);
       if (!isText(m.alt) || !isText(m.caption)) e.push(`${p}: media ${m.captureId} alt/caption required`);
+    }
+    for (const v of g.videos ?? []) {
+      const dir = `/media/games/${g.id}/`;
+      if (!v.captureId) e.push(`${p}: video without captureId`);
+      if (typeof v.src !== 'string' || !v.src.startsWith(dir) || !/^[a-z0-9/_-]+\.mp4$/.test(v.src)) e.push(`${p}: video ${v.captureId} src must be ${dir}<name>.mp4`);
+      if (typeof v.poster !== 'string' || !v.poster.startsWith(dir) || !/^[a-z0-9/_-]+\.webp$/.test(v.poster)) e.push(`${p}: video ${v.captureId} poster must be ${dir}<name>.webp`);
+      if (!(v.width > 0 && v.height > 0 && v.durationSec > 0)) e.push(`${p}: video ${v.captureId} size and duration required`);
+      if (!isText(v.alt) || !isText(v.caption)) e.push(`${p}: video ${v.captureId} alt/caption required`);
     }
   }
   return e;
