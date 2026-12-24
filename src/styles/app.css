@@ -713,3 +713,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* cover art carries the logo: never crop it */
 .panel-released .game-card.large { grid-template-columns: minmax(0, 1fr); }
 .panel-released .game-card.large .game-card-media { aspect-ratio: 16 / 9; min-height: 0; }
+/* gameplay videos */
+.game-videos { display: grid; gap: 12px; }
+.game-video { margin: 0; }
+.game-video video { display: block; width: 100%; height: auto; max-height: 75vh; background: #000; border-radius: var(--radius-s, 6px); }
+.game-video figcaption { margin-top: 6px; }

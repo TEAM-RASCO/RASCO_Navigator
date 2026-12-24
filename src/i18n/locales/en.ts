@@ -720,4 +720,7 @@ export const en: Messages = {
   "feature.stopped": "This feature is temporarily paused.",
   "panel.drag": "Drag to rearrange",
   "panel.resize": "Resize (drag or arrow keys, double-click to reset)",
+  "video.title": "Gameplay video",
+  "video.note": "Loads only when you press play (about 10 MB)",
+  "video.download": "Save video",
 };

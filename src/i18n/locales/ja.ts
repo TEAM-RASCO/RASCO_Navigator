@@ -719,6 +719,9 @@ export const ja = {
   "feature.stopped": "この機能は一時的に停止しています。",
   "panel.drag": "ドラッグして並べ替え",
   "panel.resize": "大きさを変える（ドラッグ・矢印キー、ダブルクリックで元に戻す）",
+  "video.title": "プレイ映像",
+  "video.note": "再生ボタンを押すまで読み込みません（約10MB）",
+  "video.download": "動画を保存",
 } as const;
 
 export type MessageKey = keyof typeof ja;

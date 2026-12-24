@@ -37,6 +37,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;              // never cache third-party / API responses
   if (req.headers.has('authorization')) return;
+  if (req.headers.has('range') || /\.(mp4|webm)$/i.test(url.pathname)) return;   // videos stream from the network (byte ranges)
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then((r) => { if (r.ok) { const copy = r.clone(); caches.open(SHELL).then((c) => c.put(BASE, copy)); } return r; })
       .catch(() => caches.match(BASE, { cacheName: SHELL })));
