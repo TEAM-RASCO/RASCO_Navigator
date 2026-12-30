@@ -867,3 +867,11 @@ html[data-theme="argent-crimson"] .error-art { background: linear-gradient(120de
 .error-screen details { text-align: start; max-width: 640px; margin: 18px auto 0; }
 .error-screen pre { overflow: auto; background: var(--surface-2); border: 1px solid var(--border); padding: 10px; font-size: .8rem; }
 .error-screen .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+@media (max-width: 700px) {
+  .admin, .admin > *, .admin [role="tabpanel"] { min-width: 0; max-width: 100%; }
+  .admin [role="tabpanel"] > section { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .staff-table { display: block; overflow-x: auto; max-width: 100%; }
+  .staff-table td, .staff-table th { min-width: 92px; }
+  .staff-table .btn-mini { white-space: nowrap; }
+  .staff-table .writer { min-width: 130px; }
+}

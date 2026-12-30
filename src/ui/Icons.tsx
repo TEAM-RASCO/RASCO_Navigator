@@ -117,10 +117,9 @@ const PATHS: Record<IconName, ReactElement> = {
   ),
   window: (
     <>
-      <rect x="7" y="3.5" width="14" height="11" rx="1.6" fill="#fff" stroke="currentColor" strokeWidth="1.4" />
-      <path d="M7 5.1c0-.9.7-1.6 1.6-1.6h10.8c.9 0 1.6.7 1.6 1.6V7H7z" fill="currentColor" opacity=".55" />
-      <rect x="3" y="9.5" width="13" height="11" rx="1.6" fill="#fff" stroke="currentColor" strokeWidth="1.4" />
-      <path d="M3 11.1c0-.9.7-1.6 1.6-1.6h9.8c.9 0 1.6.7 1.6 1.6V13H3z" fill="currentColor" opacity=".75" />
+      <path d="M8 7V5.6C8 4.7 8.7 4 9.6 4h9.8c.9 0 1.6.7 1.6 1.6v7.8c0 .9-.7 1.6-1.6 1.6H18" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <rect x="3" y="9" width="13" height="11" rx="1.6" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M3 10.6C3 9.7 3.7 9 4.6 9h9.8c.9 0 1.6.7 1.6 1.6v1.9H3z" fill="currentColor" />
     </>
   ),
   menu: <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />,
