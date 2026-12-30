@@ -29,6 +29,16 @@ ja が正本。キーを追加したら 6 言語すべてに追加してくだ�
 `release` を持つゲームは専用ページ（`/games/<id>`）になります。紹介文・基本情報・難易度・パッチノート URL・クレジット・関連 Wiki（`wikiIds`）を持ちます。
 `controls` / `environment` は未確認なら `null`（画面には「未確認」と表示）。画像は通常どおり `media` に追加し、`mediaStatus` を `available` にするとギャラリーとメインビジュアルに出ます。
 
+## 大きな紹介ページ（catalog.json の `showcase` と `cutouts`）
+`showcase` を持つゲームは、画面いっぱいの紹介ページ（`src/pages/Showcase.tsx`、`src/styles/showcase.css`）になります。いまは DEMESNE ONLINE WARS だけです。
+- `cutouts`: ゲーム内で撮って背景を抜いた人物・車・武器。`media` と同じ置き方（`<captureId>-<幅>.webp`、背景は透明）。横の文章と同じ内容なら `alt` は `null`
+- `showcase`: 各場面の文章（ja 必須、en 推奨）と、使う画像の `captureId`。存在しない画像を指すと `npm test` が止めます
+- `showcase.assets`: 画像に写っている CC BY 4.0 の3Dモデルの作者名とリンク。画像を差し替えて写るものが変わったら、ここも直します
+- 数字（建物の数、武器の数など）はゲーム側のデータから写したものです。ゲームが変わったら直します
+
+## 開発を止めた作品
+`status` を `halted`（開発停止）にすると、一覧では画像なしの1行、個別ページは名前・状態・一文だけになります。`order` を一番大きくして最後に置きます。
+
 ## Wiki の追加項目
 `category`（games / organizations / characters / locations / products / events / universes）、`summary`、`infobox`、`related`、`sources`、`status: "wip"`（制作中）。
 本文では `[表示名](/wiki/<id>)` で内部リンク、`[表示名](https://…)` で外部リンクを書けます。

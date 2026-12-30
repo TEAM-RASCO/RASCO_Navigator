@@ -121,7 +121,7 @@ export const ar: PartialMessages = {
   'community.open': 'فتح',
 
   'about.title': 'عن TEAM RASCO',
-  'about.body': 'TEAM RASCO فريق لتطوير الألعاب يعمل على MERIDIAN: BLUE CHRISTMAS وALMAZ ONLINE.',
+  'about.body': 'TEAM RASCO فريق لتطوير الألعاب يعمل على MERIDIAN: BLUE CHRISTMAS، DEMESNE ONLINE WARS وALMAZ ONLINE.',
   'about.slogan': 'الشعار',
   'about.site': 'عن هذا الموقع',
   'about.siteBody': 'RASCO Navigator هي البوابة الرسمية لفريق TEAM RASCO، وتجمع معلومات الألعاب والأخبار والويكي.',

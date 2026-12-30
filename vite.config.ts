@@ -20,6 +20,8 @@ export default defineConfig({
   define: { __BUILD_VERSION__: JSON.stringify(BUILD_VERSION), __BUILD_TIME__: JSON.stringify(new Date().toISOString()) },
   build: {
     outDir: 'dist', emptyOutDir: true, target: 'es2022', sourcemap: false,
+    // fonts live in the CSS of the single-file build
+    ...(process.env.VITE_SINGLE === '1' ? { assetsInlineLimit: 100_000 } : {}),
     // the single-file build must be one JS module, so lazy chunks (admin mode) are inlined there
     rollupOptions: process.env.VITE_SINGLE === '1' ? { output: { inlineDynamicImports: true } } : {},
   },

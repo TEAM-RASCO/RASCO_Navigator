@@ -24,6 +24,8 @@ for (const g of catalog.games) for (const m of g.media) {
   const w = m.widths.includes(960) ? 960 : m.widths.find((x) => x >= 960) ?? m.widths[m.widths.length - 1];
   assets[`${m.src}-${w}.webp`] = dataUri(path.join(root, 'public', `${m.src}-${w}.webp`));
 }
+// cut-outs of a showcase page: the largest file of each
+for (const g of catalog.games) for (const c of g.cutouts ?? []) { const w = Math.max(...c.widths); assets[`${c.src}-${w}.webp`] = dataUri(path.join(root, 'public', `${c.src}-${w}.webp`)); }
 assets['/downloads/rasco-wiki-public.zip'] = dataUri(path.join(root, 'dist/downloads/rasco-wiki-public.zip'));
 
 // inline CSS and JS
@@ -33,6 +35,7 @@ html = html.replace(/<script type="module"[^>]*src="([^"]+)"[^>]*><\/script>/g, 
 html = html.replace(/<link rel="modulepreload"[^>]*>/g, '');
 // no manifest / service worker in a single file; favicon embedded
 html = html.replace(/\s*<link rel="manifest"[^>]*>/, '');
+html = html.replace(/\s*<link rel="icon"[^>]*>(?=[\s\S]*<link rel="icon")/g, ''); // one icon is enough here: keep the last link
 html = html.replace(/<link rel="icon"[^>]*>/, `<link rel="icon" type="image/png" href="${dataUri(path.join(root, 'public/icons/rasco-mark-192.png'))}" />`);
 html = html.replace(/\s*<link rel="apple-touch-icon"[^>]*>/, '');
 html = html.replace(/\s*<link rel="alternate"[^>]*>/, '');

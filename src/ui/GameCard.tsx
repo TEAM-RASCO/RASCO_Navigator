@@ -54,6 +54,13 @@ export function GameCard({ game, size = 'normal', headingLevel = 3 }: { game: Ga
   const { t } = usePrefs();
   const hero = heroOf(game);
   const H = headingLevel === 2 ? 'h2' : 'h3';
+  // a stopped project: one quiet line, no picture area
+  if (game.status === 'halted') return (
+    <article className="game-card halted" data-game={game.id}>
+      <H className="game-card-title"><Link to={`/games/${game.id}`}>{game.name}</Link></H>
+      <StatusBadge game={game} />
+    </article>
+  );
   return (
     <article className={`game-card ${size}`} data-game={game.id}>
       <div className="game-card-media">

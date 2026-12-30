@@ -41,14 +41,24 @@ describe('public content', () => {
     expect(isPublishedAt({ publishAt: null }, t)).toBe(true);
   });
 
-  it('MODE CITY titles are gone; ALMAZ is on hold and last; MERIDIAN is featured first', () => {
-    expect(cat.games.some((g) => g.id.startsWith('mode-city'))).toBe(false);
-    expect(fs.existsSync(path.join(pub, 'media/games/mode-city-wars'))).toBe(false);
+  it('MERIDIAN first, then DEMESNE; ALMAZ on hold; MODE CITY RP is a stopped project without pictures, at the very end', () => {
+    expect(cat.games.some((g) => g.id === 'mode-city-wars')).toBe(false);
     const sorted = [...cat.games].sort((x, y) => x.order - y.order);
-    expect(sorted[0].id).toBe('meridian-blue-christmas');
+    expect(sorted.map((g) => g.id)).toEqual(['meridian-blue-christmas', 'demesne-online-wars', 'almaz-online', 'mode-city-rp']);
     expect(sorted[0].featured).toBe(true);
-    expect(sorted[sorted.length - 1].id).toBe('almaz-online');
-    expect(sorted[sorted.length - 1].status).toBe('on_hold');
+    expect(sorted[2].status).toBe('on_hold');
+    const rp = sorted[3];
+    expect(rp).toMatchObject({ status: 'halted', featured: false, nearRelease: false, buildAvailable: false, media: [], playUrl: null });
+    expect(rp.cutouts ?? rp.showcase ?? rp.videos ?? null).toBeNull();
+    expect(fs.existsSync(path.join(pub, 'media/games/mode-city-rp'))).toBe(false);
+  });
+  it('DEMESNE is an alpha with real captures; its showcase only names pictures that exist', () => {
+    const d = cat.games.find((g) => g.id === 'demesne-online-wars')!;
+    expect(d.status).toBe('alpha');
+    expect(d.media.some((m) => m.kind === 'gameplay' && m.hud === 'normal')).toBe(true);
+    const bad = structuredClone(cat); const s = bad.games.find((g) => g.id === d.id)!.showcase!;
+    s.art = 'nowhere'; s.about.cast = 'nobody';
+    expect(validateCatalog(bad).join()).toMatch(/unknown picture nowhere.*unknown cut-out nobody/);
   });
   it('no release dates are set (none verified); only MERIDIAN has a play link', () => {
     for (const g of cat.games) { expect(g.releaseDate).toBeNull(); if (g.id !== 'meridian-blue-christmas') expect(g.playUrl).toBeNull(); }
@@ -75,7 +85,7 @@ describe('public content', () => {
     expect(donationUrl('https://example.com/give')).toBe('https://example.com/give');
   });
   it('every media variant exists, is WebP, and has the declared size (no upscaling)', () => {
-    for (const g of cat.games) for (const m of g.media) for (const w of m.widths) {
+    for (const g of cat.games) for (const m of [...g.media, ...(g.cutouts ?? [])]) for (const w of m.widths) {
       const f = path.join(pub, `${m.src}-${w}.webp`);
       expect(fs.existsSync(f), f).toBe(true);
       const s = webpSize(f);
@@ -87,7 +97,7 @@ describe('public content', () => {
     const dir = path.join(pub, 'media/games');
     if (!fs.existsSync(dir)) return;
     const referenced = new Set([
-      ...cat.games.flatMap((g) => g.media.flatMap((m) => m.widths.map((w) => `${m.src}-${w}.webp`))),
+      ...cat.games.flatMap((g) => [...g.media, ...(g.cutouts ?? [])].flatMap((m) => m.widths.map((w) => `${m.src}-${w}.webp`))),
       ...cat.games.flatMap((g) => (g.videos ?? []).flatMap((v) => [v.src, v.poster])),
     ]);
     const walk = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
