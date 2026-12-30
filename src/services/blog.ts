@@ -5,10 +5,12 @@ import { useEffect, useState } from 'react';
 import { publicClient, supabaseConfigured } from './supabase';
 import { blogPlainText } from './blogMarkdown';
 
-export interface BlogInfo { id: string; kind: 'team' | 'personal'; title: string; title_en: string | null; description: string | null; description_en: string | null; sort: number }
+export interface BlogInfo { id: string; kind: 'team' | 'personal'; title: string; title_en: string | null; description: string | null; description_en: string | null; sort: number; owner?: BlogAuthor | null }
+/** the writer's profile as it is now (not as it was when the post was published) */
+export interface BlogAuthor { author_id?: string; display_name?: string; title_label?: string | null; avatar_path?: string | null }
 export interface BlogPost {
   id: string; blog_id: string; slug: string; title: string; body_md: string; tags: string[]; mood: string | null;
-  published_at: string; updated_at: string; author_snapshot: { display_name?: string; title_label?: string | null } | null;
+  published_at: string; updated_at: string; author_snapshot: BlogAuthor | null;
 }
 export interface BlogData { blogs: BlogInfo[]; posts: BlogPost[]; fetchedAt: string; fromCache: boolean }
 
@@ -33,7 +35,7 @@ export function fetchBlogData(force = false): Promise<BlogData> {
     try {
       const c = await publicClient()!;
       const [b, p] = await Promise.all([
-        c.from('public_blogs').select('id, kind, title, title_en, description, description_en, sort').order('sort'),
+        c.from('public_blogs').select('*').order('sort'),
         c.from('published_blog_posts').select('id, blog_id, slug, title, body_md, tags, mood, published_at, updated_at, author_snapshot').order('published_at', { ascending: false }).limit(5000),
       ]);
       if (b.error || p.error || !Array.isArray(b.data) || !Array.isArray(p.data)) throw b.error ?? p.error ?? new Error('bad response');
@@ -46,6 +48,9 @@ export function fetchBlogData(force = false): Promise<BlogData> {
   })();
   return inflight;
 }
+
+/** name of a personal blog's writer: the current profile, else the official author record */
+export const ownerName = (b: BlogInfo, official: string | undefined) => b.owner?.display_name ?? official ?? 'TEAM RASCO';
 
 export function useBlogData(): { data: BlogData | null; loading: boolean } {
   const [data, setData] = useState<BlogData | null>(null);

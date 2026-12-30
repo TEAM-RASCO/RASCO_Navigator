@@ -6,7 +6,9 @@ import { Link } from '../app/router';
 import { gameById, gamesSorted } from '../content';
 import type { Game } from '../content/schema';
 import { PLAYABLE } from '../content/status';
-import { formatDate, pickText, type MessageKey } from '../i18n';
+import { formatDate, intlTag, pickText, type MessageKey } from '../i18n';
+import { pair, useEntries } from '../services/entries';
+import { fileUrl } from '../services/files';
 import { GameCard, MediaImg, NoMedia, heroOf } from '../ui/GameCard';
 import { LText, Notice, PageHeader, Panel, StatusBadge, StatusLegend, useTitle } from '../ui/common';
 import { Icon } from '../ui/Icons';
@@ -14,6 +16,25 @@ import { InterestVote } from '../ui/InterestVote';
 import { NotFoundPage } from './NotFound';
 import { ReleasePage } from './Release';
 import { ShowcasePage } from './Showcase';
+
+/** Unannounced works (Q111): only what the staff published as a teaser, without a name. Nothing is shown when there is none. */
+function Teasers() {
+  const { t, prefs } = usePrefs();
+  const list = useEntries('teaser');
+  if (!list.length) return null;
+  return (
+    <section className="teasers" aria-labelledby="teasers-h">
+      <h2 id="teasers-h">{t('teaser.title')}</h2>
+      <ul>{list.map((e) => { const img = fileUrl(e.data.image); const d = e.data.reveal; return (
+        <li key={e.id} className="teaser">
+          {img && <img src={img} alt="" loading="lazy" decoding="async" />}
+          <div><h3><LText value={pair(e.data, 'title')} /></h3><LText as="p" className="prewrap" value={pair(e.data, 'text')} />
+            {d && <p className="teaser-date">{t('teaser.reveal')}: <time dateTime={d}>{d.length === 7 ? new Intl.DateTimeFormat(intlTag(prefs.locale), { year: 'numeric', month: 'long' }).format(new Date(`${d}-01T00:00:00`)) : formatDate(prefs.locale, d)}</time></p>}</div>
+        </li>
+      ); })}</ul>
+    </section>
+  );
+}
 
 export function GamesPage() {
   const { t } = usePrefs();
@@ -23,6 +44,7 @@ export function GamesPage() {
       <div className="grid-games">
         {gamesSorted().map((g) => <GameCard key={g.id} game={g} headingLevel={2} />)}
       </div>
+      <Teasers />
       <StatusLegend highlight={gamesSorted().map((g) => g.status)} />
     </div>
   );

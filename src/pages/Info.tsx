@@ -5,9 +5,11 @@ import { authorById, authors, catalog, changelog, newsSorted } from '../content'
 import type { Author } from '../content/schema';
 import { BUILD_VERSION } from '../config/version';
 import { formatDate, intlTag, pickText, type MessageKey } from '../i18n';
-import { LText, Notice, PageHeader, Panel, useTitle } from '../ui/common';
+import { LText, Notice, PageHeader, Panel, StatusBadge, useTitle } from '../ui/common';
 import { NotFoundPage } from './NotFound';
-import { useLiveProfile } from '../services/profiles';
+import { fileUrl } from '../services/files';
+import { matchProfile, profilePageId, useAuthorView, useLiveProfiles, viewOf, authorFromProfile, type LiveProfile } from '../services/profiles';
+import { pair, useEntries, type ArchiveType, type Entry } from '../services/entries';
 
 /** official verification mark per byline kind (Q12) */
 export function VerifiedMark({ a }: { a: Author }) {
@@ -17,9 +19,9 @@ export function VerifiedMark({ a }: { a: Author }) {
 }
 
 export function AuthorName({ id }: { id: string }) {
-  const a = authorById(id);
-  if (!a) return null;
-  return <Link to={`/authors/${a.id}`} className="author-name">{a.displayName}<VerifiedMark a={a} /></Link>;
+  const v = useAuthorView(id);
+  if (!v) return null;
+  return <Link to={`/authors/${v.a.id}`} className="author-name"><span dir="auto">{v.name}</span><VerifiedMark a={v.a} /></Link>;
 }
 
 const kindKey = (k: Author['kind']): MessageKey => (k === 'organization' ? 'author.org' : k === 'department' ? 'author.dept' : 'author.person');
@@ -27,17 +29,41 @@ export const authorGroup = (a: Author): 'founder' | 'staff' | 'org' | 'former' =
 const GROUPS = [['founder', 'authors.group.founders'], ['staff', 'authors.group.staff'], ['org', 'authors.group.orgs'], ['former', 'authors.group.former']] as const;
 const REPO_HISTORY = 'https://github.com/TEAM-RASCO/RASCO_Navigator/commits/main/src/content/authors.json';
 
-/** Avatar: the approved image if there is one, otherwise a monogram (typography only, never an invented picture). */
-export function Avatar({ a, size = 56 }: { a: Author; size?: number }) {
-  const { prefs } = usePrefs();
-  if (a.avatar) return <img className="author-avatar" src={a.avatar.src} alt={pickText(prefs.locale, a.avatar.alt).text} width={size} height={size} loading="lazy" decoding="async" />;
-  const initials = a.displayName.replace(/^TEAM\s+/i, '').slice(0, 2).toUpperCase();
-  return <span className="author-avatar author-monogram" style={{ width: size, height: size, fontSize: size * 0.38 }} aria-hidden="true">{initials}</span>;
+const initialsOf = (name: string) => name.replace(/^TEAM\s+/i, '').slice(0, 2).toUpperCase();
+/** Picture of a person: the one from the own profile, or a monogram (typography only, never an invented picture). */
+export function ProfilePicture({ path, name, size = 56, label }: { path?: string | null; name: string; size?: number; label?: string }) {
+  const [broken, setBroken] = useState<string | null>(null);
+  const url = fileUrl(path);
+  if (url && broken !== url) return <img className="author-avatar" src={url} alt={label ?? ''} width={size} height={size} loading="lazy" decoding="async" onError={() => setBroken(url)} />;
+  return <span className="author-avatar author-monogram" style={{ width: size, height: size, fontSize: size * 0.38 }} aria-hidden="true">{initialsOf(name)}</span>;
 }
-function Cover({ a }: { a: Author }) {
+/** Avatar of an author page: own profile picture first, then the approved image of authors.json, then the monogram. */
+export function Avatar({ a, size = 56, labelled = false }: { a: Author; size?: number; labelled?: boolean }) {
+  const { prefs, t } = usePrefs();
+  const { list } = useLiveProfiles();
+  const v = viewOf(a, list);
+  if (!v.live?.avatar_path && a.avatar) return <img className="author-avatar" src={a.avatar.src} alt={pickText(prefs.locale, a.avatar.alt).text} width={size} height={size} loading="lazy" decoding="async" />;
+  return <ProfilePicture path={v.live?.avatar_path ?? (a.id.startsWith('rasco-') ? list.find((p) => p.staff_code?.toLowerCase() === a.id)?.avatar_path : null)} name={v.name} size={size} label={labelled ? t('author.pictureOf').replace('{name}', v.name) : undefined} />;
+}
+function Cover({ a, live }: { a: Author; live?: LiveProfile | null }) {
   const { prefs } = usePrefs();
+  const [broken, setBroken] = useState(false);
+  const own = fileUrl(live?.cover_path);
+  if (own && !broken) return <img className="author-cover author-cover-img" src={own} alt="" decoding="async" onError={() => setBroken(true)} />;
   if (a.cover) return <img className="author-cover author-cover-img" src={a.cover.src} alt={pickText(prefs.locale, a.cover.alt).text} width={a.cover.width} height={a.cover.height} decoding="async" />;
   return <div className="author-cover" aria-hidden="true" />; // Q152: follows the viewer's theme
+}
+/** Writer of a post or article: picture, current name and link to the author page. */
+export function Writer({ authorId, name, title, avatar, size = 28 }: { authorId?: string | null; name: string; title?: string | null; avatar?: string | null; size?: number }) {
+  const { list } = useLiveProfiles();
+  const p = authorId ? list.find((x) => x.author_id === authorId) : undefined;
+  const page = p ? profilePageId(p) : null;
+  return (
+    <span className="writer">
+      <ProfilePicture path={avatar ?? p?.avatar_path} name={name} size={size} />
+      <span dir="auto">{page ? <Link to={`/authors/${page}`}>{name}</Link> : name}{title ? <span className="writer-title">（{title}）</span> : null}</span>
+    </span>
+  );
 }
 /** YYYY-MM or YYYY-MM-DD in the viewer's language */
 function PDate({ d }: { d: string }) {
@@ -49,25 +75,29 @@ function PDate({ d }: { d: string }) {
 export function AuthorsPage() {
   const { t } = usePrefs();
   useTitle(t('authors.title'));
+  const { list: live } = useLiveProfiles();
+  // staff known only from their own profile (no entry in authors.json yet)
+  const known = new Set(authors.authors.map((a) => matchProfile(live, a)).filter(Boolean));
+  const extra = live.filter((p) => !known.has(p) && p.staff_code && !authors.authors.some((a) => a.kind === 'person' && a.id === profilePageId(p))).map((p) => ({ a: authorFromProfile(p), name: p.display_name, live: p }));
   return (
     <div className="page">
       <PageHeader title={t('authors.title')} lead={t('authors.lead')} />
       {GROUPS.map(([g, label]) => {
-        const list = authors.authors.filter((a) => authorGroup(a) === g);
+        const list = [...authors.authors.filter((a) => authorGroup(a) === g).map((a) => viewOf(a, live)), ...(g === 'staff' ? extra : [])];
         if (!list.length) return null;
         return (
           <section key={g} className="author-group" aria-labelledby={`ag-${g}`}>
             <h2 id={`ag-${g}`}>{t(label)}</h2>
             <ul className="author-grid">
-              {list.map((a) => (
+              {list.map(({ a, live: own }) => (
                 <li key={a.id} className="panel author-card" data-kind={a.kind}>
-                  <Cover a={a} />
+                  <Cover a={a} live={own} />
                   <div className="panel-body">
                     <div className="author-card-head"><Avatar a={a} size={52} /><div>
                       <h3><AuthorName id={a.id} /></h3>
-                      <p className="muted small">{t(kindKey(a.kind))} · <LText value={a.role} /></p>
+                      <p className="muted small">{t(kindKey(a.kind))} · {own?.title_label ? <span dir="auto">{own.title_label}</span> : <LText value={a.role} />}</p>
                     </div></div>
-                    {a.tagline ? <LText as="p" className="author-tagline" value={a.tagline} /> : <LText as="p" value={a.bio} />}
+                    {own?.bio ? <p dir="auto" className="prewrap author-card-bio">{own.bio}</p> : a.tagline ? <LText as="p" className="author-tagline" value={a.tagline} /> : a.bio.ja ? <LText as="p" value={a.bio} /> : null}
                     {a.blog && <p className="small"><Link to={`/blog/${a.blog}`}>{t('author.openBlog')} →</Link></p>}
                   </div>
                 </li>
@@ -83,26 +113,27 @@ export function AuthorsPage() {
 /** Author detail page (Q11/Q150–Q158, Q010): cover, avatar, facts, role history, members, works, links, articles, blog, edit history. */
 export function AuthorPage({ id }: { id: string }) {
   const { t, prefs } = usePrefs();
-  const a = authorById(id);
-  useTitle(a?.displayName ?? t('author.notFound'));
-  const live = useLiveProfile(a?.kind === 'person' ? a.displayName : undefined);
+  const { loaded } = useLiveProfiles();
+  const view = useAuthorView(id);
+  const a = view?.a; const live = view?.live ?? null; const name = view?.name ?? '';
+  useTitle(a ? name : loaded ? t('author.notFound') : null);
   const articles = useMemo(() => newsSorted().filter((n) => n.authorIds?.includes(id)).sort((x, y) => y.date.localeCompare(x.date)), [id]);
-  if (!a) return <NotFoundPage message={t('author.notFound')} />;
+  if (!a) return loaded ? <NotFoundPage message={t('author.notFound')} /> : <p className="loading" role="status">…</p>;
   const deps = (a.departments ?? []).map(authorById).filter((x): x is Author => !!x);
   const members = a.kind === 'department' ? authors.authors.filter((m) => m.departments?.includes(a.id)) : [];
-  const links = a.links ?? [];
+  const links = [...(a.links ?? []), ...(live?.links ?? []).filter((l) => /^https:\/\//.test(l.url)).map((l) => ({ label: l.label, href: l.url, kind: l.kind === 'sns' ? 'sns' as const : 'site' as const }))];
   const linkGroups = (['sns', 'site', 'contact'] as const).map((k) => [k, links.filter((l) => (l.kind ?? 'site') === k)] as const).filter(([, l]) => l.length);
   const langName = (code: string) => { try { return new Intl.DisplayNames([intlTag(prefs.locale)], { type: 'language' }).of(code) ?? code; } catch { return code; } };
   return (
     <div className="page author-page" data-kind={a.kind}>
       <p className="crumb"><Link to="/authors">← {t('authors.title')}</Link></p>
       <header className="author-hero">
-        <Cover a={a} />
+        <Cover a={a} live={live} />
         <div className="author-hero-row">
-          <Avatar a={a} size={96} />
+          <Avatar a={a} size={96} labelled />
           <div>
-            <h1>{a.displayName}<VerifiedMark a={a} /></h1>
-            <p className="author-hero-role">{t(kindKey(a.kind))} · <LText value={a.role} /></p>
+            <h1><span dir="auto">{name}</span><VerifiedMark a={a} /></h1>
+            <p className="author-hero-role">{t(kindKey(a.kind))} · <LText value={a.role} />{live?.title_label && live.title_label !== a.role.ja && live.title_label !== a.role.en ? <> · <span dir="auto">{live.title_label}</span></> : null}</p>
             {a.tagline && <LText as="p" className="author-tagline" value={a.tagline} />}
           </div>
         </div>
@@ -110,8 +141,8 @@ export function AuthorPage({ id }: { id: string }) {
       {a.former && <Notice>{t('author.formerNote')}</Notice>}
       <div className="grid-2 author-cols">
         <Panel title={t('author.about')} id="au-about">
-          {live?.bio ? <p dir="auto" className="prewrap">{live.bio}</p> : <LText as="p" value={a.bio} />}
-          {live && (live.title_label || live.team) && <p className="muted small">{[live.title_label, live.team].filter(Boolean).join(' · ')}</p>}
+          {live?.bio ? <p dir="auto" className="prewrap">{live.bio}</p> : a.bio.ja ? <LText as="p" value={a.bio} /> : <p className="muted">{t('author.unset')}</p>}
+          {live?.team && <p className="muted small" dir="auto">{live.team}</p>}
           {live?.profile_url && <p className="small"><a href={live.profile_url} target="_blank" rel="noopener noreferrer me">{live.profile_url.replace(/^https:\/\//, '')}</a></p>}
           {live?.bio && <p className="muted small">{t('author.selfUpdated')}</p>}
         </Panel>
@@ -232,19 +263,52 @@ async function measureSite(): Promise<number | null> {
   return out.sort((a, b) => a - b)[1];
 }
 
-/** Network status (Q131–Q134): no game-server API is connected, so the page says so instead of inventing values. */
+const SERVICE_STATES = ['operational', 'degraded', 'maintenance', 'down', 'closed'];
+/** state of a service as entered by the staff; there is no automatic source, and the page says so */
+export function ServiceBadge({ state }: { state: string }) {
+  const { t } = usePrefs();
+  return SERVICE_STATES.includes(state) ? <span className={`badge svc svc-${state}`}>{t(`network.state.${state}` as MessageKey)}</span> : null;
+}
+function When({ iso }: { iso: string }) {
+  const { prefs } = usePrefs();
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? null : <time dateTime={d.toISOString()}>{new Intl.DateTimeFormat(intlTag(prefs.locale), { dateStyle: 'medium', timeStyle: 'short' }).format(d)}</time>;
+}
+export const openIncidents = (list: Entry[]) => list.filter((e) => e.data.state !== 'resolved');
+/** newest first */
+export const incidentsSorted = (list: Entry[]) => [...list].sort((a, b) => (b.data.started ?? '').localeCompare(a.data.started ?? ''));
+
+/** unresolved incidents, shown on the home page (nothing when there are none) */
+export function IncidentNotice() {
+  const { t } = usePrefs();
+  const open = openIncidents(useEntries('incident'));
+  if (!open.length) return null;
+  return <Notice tone="warn"><strong>{t('network.incidentNow')}</strong> {incidentsSorted(open).map((e, i) => <Fragment key={e.id}>{i ? ' / ' : ''}<LText value={pair(e.data, 'title')} /></Fragment>)} — <Link to="/network">{t('network.details')}</Link></Notice>;
+}
+
+/** Network status (Q131–Q134): states and incidents entered by the staff. No game-server API is connected, so player
+ * numbers are never shown as if they were known. */
 export function NetworkPage() {
   const { t } = usePrefs();
   const [ms, setMs] = useState<number | null | 'busy' | 'idle'>('idle');
+  const states = useEntries('status');
+  const incidents = incidentsSorted(useEntries('incident'));
+  const of = (id: string) => states.find((e) => e.id === id);
+  const targetName = (id: string | undefined) => (!id ? null : id === 'site' ? t('site.name') : catalog.games.find((g) => g.id === id)?.name ?? id);
+  const rows = [{ id: 'site', name: t('site.name') }, ...catalog.games.filter((g) => g.status !== 'halted' && g.status !== 'cancelled').map((g) => ({ id: g.id, name: g.name }))];
   return (
     <div className="page">
       <PageHeader title={t('network.title')} />
       <Panel title={t('network.servers')} id="net-servers">
         <table className="data-table">
-          <thead><tr><th scope="col">{t('search.kind.game')}</th><th scope="col">{t('network.servers')}</th><th scope="col">{t('network.players')}</th></tr></thead>
-          <tbody>{catalog.games.map((g) => <tr key={g.id}><th scope="row">{g.name}</th><td>{t('game.notAnnounced')}</td><td>—</td></tr>)}</tbody>
+          <thead><tr><th scope="col">{t('network.service')}</th><th scope="col">{t('network.servers')}</th><th scope="col">{t('network.players')}</th></tr></thead>
+          <tbody>{rows.map((r) => { const e = of(r.id); return (
+            <tr key={r.id} data-service={r.id}><th scope="row">{r.name}</th>
+              <td>{e ? <><ServiceBadge state={e.data.state ?? ''} />{e.data.note && <> <LText value={pair(e.data, 'note')} /></>}<br /><small className="muted">{t('network.updatedBy')} <When iso={e.updated_at} /></small></> : <span className="muted">{t('network.noState')}</span>}</td>
+              <td>—</td></tr>
+          ); })}</tbody>
         </table>
-        <Notice tone="warn">{t('network.unavailable')}</Notice>
+        <p className="muted small">{t('network.manual')}</p>
       </Panel>
       <Panel title={t('network.latency')} id="net-latency">
         <p className="muted small">{t('network.latencyMethod')}</p>
@@ -252,17 +316,61 @@ export function NetworkPage() {
         {typeof ms === 'number' && <p role="status"><strong dir="ltr">{Math.round(ms)} ms</strong></p>}
         {ms === null && <p role="status">{t('network.failed')}</p>}
       </Panel>
-      <Panel title={t('network.incidents')} id="net-incidents"><Notice tone="empty">{t('network.noIncidents')}</Notice></Panel>
+      <Panel title={t('network.incidents')} id="net-incidents">
+        {incidents.length === 0 ? <Notice tone="empty">{t('network.noIncidents')}</Notice> : (
+          <ol className="incident-list">{incidents.map((e) => (
+            <li key={e.id} data-state={e.data.state}>
+              <h3><span className={`badge svc svc-${e.data.state === 'resolved' ? 'operational' : 'down'}`}>{t(`network.incident.${e.data.state}` as MessageKey)}</span> <LText value={pair(e.data, 'title')} /></h3>
+              <p className="muted small">{targetName(e.data.target) && <>{targetName(e.data.target)} · </>}<When iso={e.data.started ?? ''} />{e.data.resolved && <> → <When iso={e.data.resolved} /></>}</p>
+              <LText as="p" className="prewrap" value={pair(e.data, 'body')} />
+            </li>
+          ))}</ol>
+        )}
+      </Panel>
     </div>
   );
 }
 
+const ARCHIVE_TYPES: ArchiveType[] = ['site', 'document', 'image', 'logo', 'other'];
+/** Archive (Q102, Q183–Q189): stopped projects from the catalogue and material registered by the staff, by year and project. */
 export function ArchivePage() {
   const { t } = usePrefs();
+  const items = useEntries('archive');
+  const [project, setProject] = useState(''); const [type, setType] = useState('');
+  const stopped = catalog.games.filter((g) => g.status === 'halted' || g.status === 'cancelled');
+  const projects = [...new Set(items.map((e) => e.data.project).filter((x): x is string => !!x))].sort();
+  const shown = items.filter((e) => (!project || e.data.project === project) && (!type || e.data.type === type));
+  const years = [...new Set(shown.map((e) => e.data.year ?? ''))].sort().reverse();
   return (
     <div className="page">
       <PageHeader title={t('archive.title')} lead={t('archive.intro')} />
-      <Notice tone="empty">{t('archive.empty')}</Notice>
+      <Panel title={t('archive.stopped')} id="ar-stopped">
+        <p className="muted small">{t('archive.stoppedNote')}</p>
+        {stopped.length === 0 ? <Notice tone="empty">{t('archive.noStopped')}</Notice> : (
+          <ul className="archive-stopped">{stopped.map((g) => <li key={g.id}><Link to={`/games/${g.id}`}><strong>{g.name}</strong></Link> <StatusBadge game={g} /><LText as="p" value={g.description} /></li>)}</ul>
+        )}
+      </Panel>
+      <Panel title={t('archive.material')} id="ar-material">
+        {items.length > 0 && (
+          <div className="row archive-filter">
+            <label className="field"><span>{t('archive.project')}</span><select value={project} onChange={(e) => setProject(e.target.value)}><option value="">{t('archive.all')}</option>{projects.map((p) => <option key={p}>{p}</option>)}</select></label>
+            <label className="field"><span>{t('archive.type')}</span><select value={type} onChange={(e) => setType(e.target.value)}><option value="">{t('archive.all')}</option>{ARCHIVE_TYPES.map((x) => <option key={x} value={x}>{t(`archive.type.${x}` as MessageKey)}</option>)}</select></label>
+          </div>
+        )}
+        {shown.length === 0 ? <Notice tone="empty">{t('archive.empty')}</Notice> : years.map((y) => (
+          <section key={y} className="archive-year"><h3>{y}</h3>
+            <ul>{shown.filter((e) => (e.data.year ?? '') === y).map((e) => { const img = fileUrl(e.data.image); const file = fileUrl(e.data.file); return (
+              <li key={e.id} id={`a-${e.id}`}>
+                {img && <img src={img} alt="" loading="lazy" decoding="async" width={200} />}
+                <div><h4><LText value={pair(e.data, 'title')} /></h4>
+                  <p className="muted small"><code>{e.id}</code> · {t(`archive.type.${ARCHIVE_TYPES.includes(e.data.type as ArchiveType) ? e.data.type : 'other'}` as MessageKey)}{e.data.project && <> · {e.data.project}</>}{e.data.credit && <> · {e.data.credit}</>}</p>
+                  {e.data.text && <LText as="p" className="prewrap" value={pair(e.data, 'text')} />}
+                  {file && <p><a className="btn" href={`${file}?download`} rel="noopener noreferrer">{t('archive.download')}</a></p>}</div>
+              </li>
+            ); })}</ul>
+          </section>
+        ))}
+      </Panel>
       <Panel title={t('archive.oldSite')} id="ar-old"><p>{t('archive.oldSiteNote')}</p></Panel>
     </div>
   );

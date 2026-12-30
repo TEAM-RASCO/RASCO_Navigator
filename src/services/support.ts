@@ -3,6 +3,7 @@ import type { Diagnostics, TicketKind } from '../../supabase/functions/_shared/s
 import { SITE } from '../config/site';
 import { functionsUrl, isOffline, supabaseConfigured } from './supabase';
 
+import { LIMITS } from '../../supabase/functions/_shared/support';
 export { INQUIRY_CATEGORIES, FEEDBACK_CATEGORIES, SERVICES, LIMITS } from '../../supabase/functions/_shared/support';
 
 export interface SupportInput {
@@ -30,6 +31,10 @@ export async function submitSupport(input: SupportInput, idempotencyKey: string,
     const j = (await r.json().catch(() => ({}))) as { ticket?: string; outcome?: string; error?: string; fields?: string[] };
     if (r.ok && typeof j.ticket === 'string' && ['sent', 'queued', 'stored', 'failed'].includes(j.outcome ?? '')) {
       return { ok: true, ticket: j.ticket, outcome: j.outcome as 'sent' };
+    }
+    // an older receiving function does not know every work yet: send the same message under "other", with the work named in the subject
+    if (r.status === 400 && input.game && input.game !== 'other' && Array.isArray(j.fields) && j.fields.length === 1 && j.fields[0] === 'game') {
+      return submitSupport({ ...input, game: 'other', subject: `[${input.game}] ${input.subject}`.slice(0, LIMITS.subject) }, idempotencyKey, fetchImpl);
     }
     if (r.status === 400) return { ok: false, reason: 'invalid', fields: Array.isArray(j.fields) ? j.fields : [] };
     if (r.status === 429) return { ok: false, reason: 'rate_limited' };

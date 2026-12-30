@@ -9,10 +9,10 @@ import { usePrefs } from '../app/prefs';
 import { Link, queryOf, useRouter } from '../app/router';
 import { authorById } from '../content';
 import { intlTag, type MessageKey } from '../i18n';
-import { archiveOf, BLOG_OWNER, excerpt, filterPosts, neighbours, paginate, readingMinutes, tagsOf, useBlogData, type BlogData, type BlogInfo, type BlogPost } from '../services/blog';
+import { archiveOf, BLOG_OWNER, excerpt, filterPosts, neighbours, ownerName, paginate, readingMinutes, tagsOf, useBlogData, type BlogData, type BlogInfo, type BlogPost } from '../services/blog';
 import { parseBlog, type BlogBlock, type Inline } from '../services/blogMarkdown';
 import { useTitle } from '../ui/common';
-import { Avatar } from './Info';
+import { Avatar, ProfilePicture, Writer } from './Info';
 
 const viewerTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return 'Asia/Tokyo'; } };
 
@@ -80,13 +80,19 @@ function PostEntry({ p, blog, full = true, headingLevel = 3 }: { p: BlogPost; bl
         {p.mood && <> · {t('blog.mood')}：{p.mood}</>}</p>
       {full ? <BlogBody md={p.body_md} /> : <p className="bl-excerpt">{excerpt(p.body_md, 220)} <Link to={href}>{t('blog.readMore')} »</Link></p>}
       <p className="bl-foot">
-        {t('blog.postedBy')}: {p.author_snapshot?.display_name ?? 'TEAM RASCO'}
+        {t('blog.postedBy')}: <Writer authorId={p.author_snapshot?.author_id} name={p.author_snapshot?.display_name ?? 'TEAM RASCO'} avatar={p.author_snapshot?.avatar_path} size={24} />
         {!!p.tags?.length && <> | {t('blog.tags')}: {p.tags.map((tg, i) => <Fragment key={tg}>{i ? ', ' : ''}<Link to={`/blog/${blog.id}?tag=${encodeURIComponent(tg)}`}>{tg}</Link></Fragment>)}</>}
         {' | '}<Link to={href}>{t('blog.permalink')}</Link>
         {edited && <> | {t('blog.updated')}: <time dateTime={p.updated_at}>{f.short(p.updated_at)}</time></>}
       </p>
     </article>
   );
+}
+
+function OwnerPicture({ blog, size }: { blog: BlogInfo; size: number }) {
+  const owner = authorById(BLOG_OWNER[blog.id] ?? '');
+  if (blog.owner?.avatar_path && blog.owner.display_name) return <ProfilePicture path={blog.owner.avatar_path} name={blog.owner.display_name} size={size} />;
+  return owner ? <Avatar a={owner} size={size} /> : null;
 }
 
 // ------------------------------------------------------------------ layout shared by every blog page
@@ -119,7 +125,7 @@ function Frame({ data, blog, posts, children }: { data: BlogData; blog: BlogInfo
           {owner && (
             <section>
               <h2>{t('blog.writer')}</h2>
-              <p className="bl-writer"><Avatar a={owner} size={48} /><span><Link to={`/authors/${owner.id}`}><strong>{owner.displayName}</strong></Link><br /><small>{prefs.locale === 'ja' ? owner.role.ja : owner.role.en ?? owner.role.ja}</small></span></p>
+              <p className="bl-writer"><OwnerPicture blog={blog} size={64} /><span><Link to={`/authors/${owner.id}`}><strong dir="auto">{ownerName(blog, owner.displayName)}</strong></Link><br /><small>{prefs.locale === 'ja' ? owner.role.ja : owner.role.en ?? owner.role.ja}</small></span></p>
             </section>
           )}
           <section>
@@ -188,7 +194,7 @@ export function BlogsPage() {
                 const owner = authorById(BLOG_OWNER[b.id] ?? '');
                 return (
                   <tr key={b.id}>
-                    <td className="bl-table-av">{owner && <Avatar a={owner} size={44} />}</td>
+                    <td className="bl-table-av">{owner && <OwnerPicture blog={b} size={44} />}</td>
                     <td>
                       <h2 className="bl-list-title"><Link to={`/blog/${b.id}`}>{blogTitle(b, prefs.locale)}</Link> <small>[{t(`blog.kind.${b.kind}` as MessageKey)}]</small></h2>
                       <p>{blogDesc(b, prefs.locale)}</p>

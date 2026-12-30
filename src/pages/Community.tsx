@@ -1,34 +1,15 @@
+import type * as React from 'react';
 import { SupportUs } from '../ui/SupportUs';
-import { useEffect, useState } from 'react';
 import { usePrefs } from '../app/prefs';
-import { DISCORD_INVITE_RE, SITE } from '../config/site';
+import { SITE } from '../config/site';
 import { gamesSorted } from '../content';
 import type { MessageKey } from '../i18n';
-import { publicClient } from '../services/supabase';
+import { communityLink, useCommunityData, type CommunityLink } from '../services/community';
+import { useSiteLinks } from '../services/entries';
+import { supabaseConfigured } from '../services/supabase';
 import { PageHeader, Panel } from '../ui/common';
 import { Icon } from '../ui/Icons';
 import { SupportForm } from '../ui/SupportForm';
-
-/** Published Discord links from the staff console (only genuine invite URLs); environment values are the fallback. */
-function useDiscordLinks(): Record<string, string | null> {
-  const [links, setLinks] = useState<Record<string, string | null>>(SITE.discord);
-  useEffect(() => {
-    const c = publicClient();
-    if (!c) return;
-    let alive = true;
-    void c.then((cl) => cl.from('public_community_links').select('key, url')).then(({ data }) => {
-      if (!alive || !Array.isArray(data)) return;
-      const next = { ...SITE.discord };
-      for (const r of data as { key: string; url: string }[]) {
-        const k = r.key === 'team' ? 'team' : r.key.replace(/^game:/, '');
-        if (DISCORD_INVITE_RE.test(r.url)) next[k] = r.url;
-      }
-      setLinks(next);
-    }, () => undefined);
-    return () => { alive = false; };
-  }, []);
-  return links;
-}
 
 function OpenLink({ href }: { href: string | null }) {
   const { t } = usePrefs();
@@ -36,16 +17,27 @@ function OpenLink({ href }: { href: string | null }) {
     ? <a className="btn" href={href} rel="noopener noreferrer" target={href.startsWith('https:') ? '_blank' : undefined}>{t('community.open')} <Icon name="external" size={14} /></a>
     : <span className="muted" data-unset="true">{t('community.unset')}</span>;
 }
+function DiscordLink({ link }: { link: CommunityLink }) {
+  const { t } = usePrefs();
+  if (link.state === 'closed') return <span className="badge badge-closed" data-closed="true">{t('community.closed')}</span>;
+  return <OpenLink href={link.state === 'open' ? link.url : null} />;
+}
+/** the form further down on this page */
+function FormBelow({ id }: { id: string }) {
+  const { t } = usePrefs();
+  return <button type="button" className="btn" onClick={() => { const el = document.getElementById(id); el?.scrollIntoView({ block: 'start' }); (document.getElementById(id.replace('-panel', '-cat')) as HTMLElement | null)?.focus({ preventScroll: true }); }}>{t('community.formBelow')} ↓</button>;
+}
 
 export function CommunityPage() {
   const { t } = usePrefs();
-  const c = SITE.contact;
-  const discord = useDiscordLinks();
-  const rows: Array<{ key: MessageKey; href: string | null }> = [
-    { key: 'community.discord', href: discord.team ?? c.discord },
-    { key: 'community.email', href: c.email ? `mailto:${c.email}` : null },
-    { key: 'community.form', href: c.contactForm },
-    { key: 'community.feedback', href: c.feedbackForm },
+  const links = useSiteLinks();
+  const data = useCommunityData();
+  const team = communityLink('team', data);
+  const rows: Array<{ key: MessageKey; el: React.ReactNode }> = [
+    { key: 'community.discord', el: <DiscordLink link={team.state === 'unset' && SITE.contact.discord ? { state: 'open', url: SITE.contact.discord } : team} /> },
+    { key: 'community.email', el: <OpenLink href={links.email ? `mailto:${links.email}` : null} /> },
+    { key: 'community.form', el: links.contactForm || !supabaseConfigured ? <OpenLink href={links.contactForm} /> : <FormBelow id="inquiry-panel" /> },
+    { key: 'community.feedback', el: links.feedbackForm || !supabaseConfigured ? <OpenLink href={links.feedbackForm} /> : <FormBelow id="feedback-panel" /> },
   ];
   return (
     <div className="page">
@@ -55,7 +47,7 @@ export function CommunityPage() {
           {rows.map((r) => (
             <div key={r.key} className="contact-row">
               <dt>{t(r.key)}</dt>
-              <dd><OpenLink href={r.href} /></dd>
+              <dd>{r.el}</dd>
             </div>
           ))}
         </dl>
@@ -65,7 +57,7 @@ export function CommunityPage() {
           {gamesSorted().filter((g) => g.status !== 'halted').map((g) => (
             <div key={g.id} className="contact-row" data-game={g.id}>
               <dt>{g.name} — Discord</dt>
-              <dd><OpenLink href={discord[g.id] ?? null} /></dd>
+              <dd><DiscordLink link={communityLink(g.id, data)} /></dd>
             </div>
           ))}
         </dl>
@@ -75,8 +67,8 @@ export function CommunityPage() {
       <SupportForm kind="feedback" />
       <Panel title={t('security.title')} id="c-security">
         <p>{t('security.text')}</p>
-        {SITE.securityForm
-          ? <a className="btn" href={SITE.securityForm} target="_blank" rel="noopener noreferrer">{t('security.open')} <Icon name="external" size={16} /></a>
+        {links.securityForm
+          ? <a className="btn" href={links.securityForm} target="_blank" rel="noopener noreferrer">{t('security.open')} <Icon name="external" size={16} /></a>
           : <p className="muted">{t('security.unset')}</p>}
       </Panel>
     </div>

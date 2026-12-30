@@ -102,6 +102,8 @@ export interface Game {
   /** cut-out pictures used by the showcase page */
   cutouts?: GameCutout[] | null;
   showcase?: ShowcaseInfo | null;
+  /** the official Discord of this work was closed (shown as such unless the staff publish a new link) */
+  discordClosed?: boolean;
 }
 export interface ReleaseInfo {
   tagline: LocalText;
@@ -258,6 +260,7 @@ export function validateCatalog(c: unknown): string[] {
     if (!MEDIA_STATUSES.includes(g.mediaStatus)) e.push(`${p}: invalid mediaStatus`);
     if (typeof g.nearRelease !== 'boolean' || typeof g.featured !== 'boolean') e.push(`${p}: nearRelease/featured must be boolean`);
     if (!isText(g.description)) e.push(`${p}: description.ja required`);
+    if (g.discordClosed !== undefined && typeof g.discordClosed !== 'boolean') e.push(`${p}: discordClosed must be boolean`);
     if (g.releaseDate !== null && !ISO_DATE.test(String(g.releaseDate))) e.push(`${p}: releaseDate must be null or YYYY-MM-DD (verified only)`);
     if (g.playUrl !== null && !isSafeUrl(g.playUrl)) e.push(`${p}: playUrl must be null or a safe URL`);
     if (g.playUrl && !PLAYABLE.has(g.status)) e.push(`${p}: playUrl only allowed for playable statuses (open test, early access, released, live, maintenance)`);

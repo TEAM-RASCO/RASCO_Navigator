@@ -1,4 +1,5 @@
 import { BASE, SINGLE } from '../config/build';
+import { EMBEDDED, type HostMessage } from './embed';
 import { createContext, useCallback, useContext, useEffect, useState, type AnchorHTMLAttributes, type MouseEvent, type ReactNode } from 'react';
 
 // Small History-API router: real URLs (deep links, refresh, back/forward). Static hosts serve dist/404.html (a copy
@@ -78,7 +79,7 @@ export function sectionOf(r: Route): string {
   }
 }
 
-interface RouterCtx { path: string; route: Route; navigate: (to: string, opts?: { replace?: boolean }) => void }
+interface RouterCtx { path: string; route: Route; navigate: (to: string, opts?: { replace?: boolean }) => void; /** in-site window only: is there a page before / after this one */ hist: { back: boolean; forward: boolean } }
 const Ctx = createContext<RouterCtx | null>(null);
 
 /** current path: real URL path, or the URL hash ("#/games") in the single-file build */
@@ -96,14 +97,37 @@ export function RouterProvider({ children, onNavigate }: { children: ReactNode; 
     if (SINGLE) window.addEventListener('hashchange', on);
     return () => { window.removeEventListener('popstate', on); window.removeEventListener('hashchange', on); };
   }, [onNavigate]);
+  // A page in an in-site window keeps its own list of visited pages: entries of a frame would otherwise get mixed into the
+  // back button of the whole browser tab.
+  const [own, setOwn] = useState(() => ({ list: [currentPath()], at: 0 }));
+  useEffect(() => {
+    if (!EMBEDDED) return;
+    const on = (e: MessageEvent) => {
+      const m = e.data as HostMessage;
+      if (e.origin !== window.location.origin || e.source !== window.parent || m?.type !== 'rasco-go') return;
+      setOwn((o) => {
+        const at = o.at + (m.dir === 'back' ? -1 : 1);
+        if (at < 0 || at >= o.list.length) return o;
+        window.history.replaceState(null, '', hrefFor(o.list[at])); setPath(o.list[at]);
+        return { ...o, at };
+      });
+    };
+    window.addEventListener('message', on);
+    return () => window.removeEventListener('message', on);
+  }, []);
   const navigate = useCallback((to: string, opts?: { replace?: boolean }) => {
     if (to === currentPath()) return;
     const url = hrefFor(to);
+    if (EMBEDDED) {
+      window.history.replaceState(null, '', url); setPath(currentPath()); onNavigate?.();
+      setOwn((o) => { const list = [...o.list.slice(0, o.at + (opts?.replace ? 0 : 1)), to]; return { list, at: list.length - 1 }; });
+      return;
+    }
     if (opts?.replace) window.history.replaceState(null, '', url); else window.history.pushState(null, '', url);
     setPath(currentPath());
     onNavigate?.();
   }, [onNavigate]);
-  return <Ctx.Provider value={{ path, route: matchRoute(path), navigate }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ path, route: matchRoute(path), navigate, hist: { back: own.at > 0, forward: own.at < own.list.length - 1 } }}>{children}</Ctx.Provider>;
 }
 
 export function useRouter(): RouterCtx {
@@ -121,5 +145,5 @@ export function Link({ to, onClick, ...rest }: { to: string } & AnchorHTMLAttrib
     e.preventDefault();
     navigate(to);
   };
-  return <a href={hrefFor(to)} onClick={click} aria-current={path === to ? 'page' : undefined} {...rest} />;
+  return <a href={hrefFor(to)} data-path={to} onClick={click} aria-current={path === to ? 'page' : undefined} {...rest} />;
 }

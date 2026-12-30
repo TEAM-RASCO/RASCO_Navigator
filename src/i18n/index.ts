@@ -62,21 +62,25 @@ export function detectLocale(langs: readonly string[] | undefined): Locale {
   return DEFAULT_LOCALE;
 }
 
+/** corrections made by translators in the staff screen (services/uiTexts.ts); they win over the built-in text of the same language */
+let overrides: Partial<Record<Locale, Partial<Record<MessageKey, string>>>> = {};
+export function setTextOverrides(o: typeof overrides) { overrides = o; }
+
 export function translate(locale: Locale, key: MessageKey): string {
-  return MESSAGES[locale][key] ?? (en as Messages)[key] ?? (ja as Messages)[key];
+  return overrides[locale]?.[key] ?? MESSAGES[locale][key] ?? (en as Messages)[key] ?? (ja as Messages)[key];
 }
 
 /** Which UI keys of a locale are really translated (en counts as complete, ja is the master). */
 export function translationStatus(locale: Locale): { total: number; translated: number; missing: MessageKey[] } {
   const keys = Object.keys(ja) as MessageKey[];
   const m = MESSAGES[locale];
-  const missing = keys.filter((k) => !(typeof m[k] === 'string' && m[k]!.trim()));
+  const missing = keys.filter((k) => !(typeof m[k] === 'string' && m[k]!.trim()) && !overrides[locale]?.[k]);
   return { total: keys.length, translated: keys.length - missing.length, missing };
 }
 
 /** Language a key is actually displayed in (for lang= attributes on fallback text). */
 export function displayLang(locale: Locale, key: MessageKey): Locale {
-  return MESSAGES[locale][key] ? locale : 'en';
+  return overrides[locale]?.[key] || MESSAGES[locale][key] ? locale : 'en';
 }
 
 /**

@@ -8,6 +8,9 @@ import { StatusBar } from '../ui/StatusBar';
 import { Startup } from '../ui/Startup';
 import { CustomCursor } from '../ui/Cursor';
 import { asset } from '../config/build';
+import { EMBEDDED } from './embed';
+import { ErrorScreen } from '../ui/ErrorScreen';
+import { FrameReporter, WindowsProvider } from '../ui/Windows';
 import { HomePage } from '../pages/Home';
 import { GamesPage, GameDetailPage } from '../pages/Games';
 import { NewsPage, ArticlePage } from '../pages/News';
@@ -61,6 +64,21 @@ function Page({ route }: { route: Route }) {
     case 'adminGithub': return <Suspense fallback={<p className="loading">…</p>}><AdminPage /></Suspense>;
     case 'notFound': return <NotFoundPage />;
   }
+}
+
+/** a page inside an in-site window: the page alone, without toolbar, sidebar, start screen or status bar */
+function EmbeddedShell() {
+  const { route, path, hist } = useRouter();
+  const mainRef = useRef<HTMLElement>(null);
+  useTitle(null);
+  useEffect(() => { document.documentElement.dataset.route = route.name; document.documentElement.dataset.embedded = '1'; }, [route.name]);
+  useEffect(() => { mainRef.current?.focus({ preventScroll: true }); window.scrollTo({ top: 0 }); }, [path]);
+  return (
+    <div className="app app-embedded">
+      <main id="main" ref={mainRef} tabIndex={-1} className="main"><ErrorScreen key={path} path={path}><Page route={route} /></ErrorScreen></main>
+      <FrameReporter path={path} back={hist.back} forward={hist.forward} />
+    </div>
+  );
 }
 
 function Shell() {
@@ -149,7 +167,7 @@ function Shell() {
         <Sidebar current={sectionOf(route)} drawerOpen={drawer} onClose={() => setDrawer(false)} />
         {drawer && <div className="drawer-scrim" onClick={() => setDrawer(false)} aria-hidden="true" />}
         <main id="main" ref={mainRef} tabIndex={-1} className="main" aria-live="off">
-          <Page route={route} />
+          <ErrorScreen key={path} path={path}><Page route={route} /></ErrorScreen>
         </main>
       </div>
       <OfflineBanner />
@@ -178,7 +196,7 @@ export function App() {
   return (
     <PrefsProvider>
       <RouterProvider>
-        <Shell />
+        {EMBEDDED ? <EmbeddedShell /> : <WindowsProvider><Shell /></WindowsProvider>}
       </RouterProvider>
     </PrefsProvider>
   );

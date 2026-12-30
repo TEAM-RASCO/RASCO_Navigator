@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { configureSound } from './sound';
 import { detectLocale, isLocale, RTL_LOCALES, translate, type Locale, type MessageKey } from '../i18n';
+import { loadUiTexts } from '../services/uiTexts';
+import { EMBEDDED } from './embed';
 
 // REV.01–03: five themes. Stored ids are kept for compatibility (emerald = Navigator Emerald, professional = RASCO
 // Professional, almaz-heritage = ALMAZ Edition); argent-crimson is the fifth theme (Q29/Q32/Q97).
@@ -182,7 +184,18 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
 
   const set = useCallback((p: Partial<Prefs>) => setPrefs((old) => ({ ...old, ...p })), []);
   const reset = useCallback(() => setPrefs(defaultPrefs(navigator.languages)), []);
-  const t = useCallback((k: MessageKey) => translate(prefs.locale, k), [prefs.locale]);
+  // texts corrected in the staff screen; `texts` changes when newer ones arrive
+  const [texts, setTexts] = useState(0);
+  useEffect(() => loadUiTexts(() => setTexts((n) => n + 1)), []);
+  // a page shown in an in-site window follows the settings of the main screen
+  useEffect(() => {
+    if (!EMBEDDED) return;
+    const on = (e: StorageEvent) => { if (e.key === PREFS_KEY && e.newValue) setPrefs(loadPrefs(safeStorage('localStorage'), navigator.languages)); };
+    window.addEventListener('storage', on);
+    return () => window.removeEventListener('storage', on);
+  }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const t = useCallback((k: MessageKey) => translate(prefs.locale, k), [prefs.locale, texts]);
   const value = useMemo(() => ({ prefs, set, reset, t, reducedMotion }), [prefs, set, reset, t, reducedMotion]);
   return <PrefsContext.Provider value={value}>{children}</PrefsContext.Provider>;
 }

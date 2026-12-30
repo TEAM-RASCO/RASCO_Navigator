@@ -1625,6 +1625,7 @@
     {
       "id": "almaz-online",
       "name": "ALMAZ ONLINE",
+      "discordClosed": true,
       "status": "on_hold",
       "nearRelease": false,
       "featured": false,

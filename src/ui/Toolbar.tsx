@@ -4,10 +4,12 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter, Link } from '../app/router';
 import { playSound } from '../app/sound';
 import { Icon } from './Icons';
+import { useWindows } from './Windows';
 
 export function Toolbar({ onToggleSidebar, sidebarOpen, drawerOpen, onExit }: { onToggleSidebar: () => void; sidebarOpen: boolean; drawerOpen: boolean; onExit: () => void }) {
   const { prefs, set, t } = usePrefs();
   const { path, navigate } = useRouter();
+  const windows = useWindows();
   const sfx = () => playSound('click', prefs.sound, prefs.volume);
   const toggleSound = () => {
     const next = !prefs.sound;
@@ -38,6 +40,9 @@ export function Toolbar({ onToggleSidebar, sidebarOpen, drawerOpen, onExit }: { 
             <Icon name="home" size={28} /><span className="tb-label">{t('toolbar.home')}</span>
           </button>
         </div>
+        {windows.available && <button type="button" className="tb-btn hide-xs tb-window" onClick={() => { sfx(); windows.open(path); }} aria-label={t('win.open')} title={t('win.openHint')}>
+          <Icon name="window" size={20} />
+        </button>}
         <button type="button" className="tb-btn hide-xs" onClick={() => { sfx(); set({ toolbar: prefs.toolbar === 'fixed' ? 'collapsed' : 'fixed' }); }}
           aria-pressed={prefs.toolbar === 'collapsed'} aria-label={prefs.toolbar === 'fixed' ? t('toolbar.collapse') : t('toolbar.expand')} title={prefs.toolbar === 'fixed' ? t('toolbar.collapse') : t('toolbar.expand')}>
           <Icon name="sidebar" size={20} />
