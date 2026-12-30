@@ -383,6 +383,114 @@ test('B02 blogs: drafts private, publish / schedule / hide, nothing deleted, rev
   eq(as('anon', null, `select string_agg(id, ',' order by sort) from public.public_blogs`).out, 'team,cartoon,hita');
 });
 
+const PROFILE = (who, name) => `select public.update_my_profile('${name}', 'Founder', 'TEAM RASCO', '自己紹介', array['ja']::public.locale_code[], '', true, '')`;
+const authorOf = (u) => su(`select author_id from public.staff_accounts where user_id = '${u}'`);
+const upload = (who, bucket, name, aal) => as('authenticated', who, `insert into storage.objects (bucket_id, name) values ('${bucket}', '${name}')`, aal);
+test('P01 profile names: blogs always show the current profile of the writer, former names kept for staff only', () => {
+  const id = su(`select id from public.blog_posts where slug = 'first-post'`);
+  expectOk(as('authenticated', OWNER, `select public.blog_set_status('${id}', 4, 'published')`));
+  eq(as('anon', null, `select title from public.public_blogs where id = 'cartoon'`).out, 'Cartoon のブログ');
+  expectOk(as('authenticated', OWNER, PROFILE(OWNER, 'H.Test')));
+  eq(as('anon', null, `select author_snapshot ->> 'display_name' from public.published_blog_posts where slug = 'first-post'`).out, 'H.Test', 'byline follows the profile without saving the post');
+  eq(as('anon', null, `select title || '|' || title_en || '|' || (owner ->> 'display_name') from public.public_blogs where id = 'cartoon'`).out, "H.Test のブログ|H.Test's blog|H.Test");
+  eq(as('anon', null, `select description from public.public_blogs where id = 'cartoon'`).out, 'Founder・H.Test の個人ブログ。開発の葛藤から日々のことまで。');
+  eq(as('authenticated', OWNER, `select string_agg(title, ',' order by id) from public.blog_writable()`).out, 'H.Test のブログ,TEAM RASCO 開発ブログ', 'staff screen too');
+  eq(as('anon', null, `select display_name from public.public_authors where site_id = 'cartoon'`).out, 'H.Test', 'author page connected through the blog');
+  // hidden name: neutral byline and the original title
+  su(`update public.public_author_profiles set public_visible = false where author_id = '${authorOf(OWNER)}'`);
+  eq(as('anon', null, `select author_snapshot ->> 'display_name' from public.published_blog_posts where slug = 'first-post'`).out, 'TEAM RASCO');
+  eq(as('anon', null, `select title || '|' || (owner is null) from public.public_blogs where id = 'cartoon'`).out, 'Cartoon のブログ|true');
+  su(`update public.public_author_profiles set public_visible = true where author_id = '${authorOf(OWNER)}'`);
+  // name changes: administrators and above for themselves, managers for others, never an editor
+  const ed = su(`select display_name from public.public_author_profiles where author_id = '${authorOf(EDITOR)}'`);
+  expectDenied(as('authenticated', EDITOR, PROFILE(EDITOR, 'Somebody Else')), 'editor renames');
+  expectOk(as('authenticated', EDITOR, PROFILE(EDITOR, ed)), 'editor saves the rest');
+  expectDenied(as('authenticated', EDITOR, `select public.manage_author('${EDITOR}', 'X')`), 'editor uses manager function');
+  expectDenied(as('authenticated', ADMIN, `select public.manage_author('${OWNER}', 'X')`), 'administrator renames owner');
+  expectOk(as('authenticated', OWNER, `select public.manage_author('${EDITOR}', 'Editor Two', 'editor-two')`));
+  eq(as('authenticated', EDITOR, `select old_name || '>' || new_name || ':' || changed_by from public.name_history()`).out, `${ed}>Editor Two:H.Test`);
+  expectOk(as('authenticated', OWNER, `select public.manage_author('${EDITOR}', '${ed}', '')`));
+  expectDenied(as('authenticated', EDITOR, `select * from public.name_history('${authorOf(OWNER)}')`), 'editor reads others');
+  expectDenied(as('anon', null, `select * from public.author_name_history`), 'anon reads former names');
+  eq(as('authenticated', OWNER, `select count(*) from public.name_history('${authorOf(OWNER)}') where new_name = 'H.Test'`).out, '1');
+  expectOk(as('authenticated', OWNER, PROFILE(OWNER, 'Cartoon')));
+});
+test('P02 profile pictures and links: own folder only, existing file only, saving the text keeps the picture', () => {
+  const own = authorOf(OWNER), ed = authorOf(EDITOR);
+  expectOk(upload(EDITOR, 'avatars', `${ed}/icon-1.webp`, 'aal1'), 'editor uploads');
+  expectDenied(upload(EDITOR, 'avatars', `${own}/icon-1.webp`), 'other folder');
+  expectDenied(upload(OWNER, 'avatars', `${own}/icon-1.webp`, 'aal1'), 'owner without two-step verification');
+  expectDenied(upload(STRANGER, 'avatars', `${ed}/icon-9.webp`), 'not staff');
+  expectDenied(as('anon', null, `insert into storage.objects (bucket_id, name) values ('avatars', '${ed}/x.webp')`), 'anonymous');
+  expectOk(upload(OWNER, 'avatars', `${own}/icon-1.webp`));
+  expectOk(upload(OWNER, 'avatars', `${own}/icon-2.webp`));
+  expectDenied(as('authenticated', OWNER, `select public.set_my_picture('avatar', 'avatars/${own}/none.webp')`), 'file not uploaded');
+  expectDenied(as('authenticated', OWNER, `select public.set_my_picture('avatar', 'avatars/${ed}/icon-1.webp')`), 'picture of someone else');
+  expectOk(as('authenticated', OWNER, `select public.set_my_picture('avatar', 'avatars/${own}/icon-1.webp')`));
+  eq(as('authenticated', OWNER, `select public.set_my_picture('avatar', 'avatars/${own}/icon-2.webp')`).out, `avatars/${own}/icon-1.webp`, 'returns the replaced file');
+  expectOk(as('authenticated', OWNER, `select public.set_my_picture('cover', 'avatars/${own}/icon-1.webp')`));
+  expectOk(as('authenticated', OWNER, PROFILE(OWNER, 'Cartoon')));
+  eq(as('anon', null, `select avatar_path || ' ' || cover_path from public.public_authors where author_id = '${own}'`).out, `avatars/${own}/icon-2.webp avatars/${own}/icon-1.webp`, 'kept');
+  eq(as('anon', null, `select author_snapshot ->> 'avatar_path' from public.published_blog_posts where slug = 'first-post'`).out, `avatars/${own}/icon-2.webp`, 'blog byline');
+  eq(as('authenticated', EDITOR, `with d as (delete from storage.objects where name = '${own}/icon-1.webp' returning 1) select count(*) from d`).out, '0', 'editor deletes other file');
+  eq(as('authenticated', OWNER, `with d as (delete from storage.objects where name = '${ed}/icon-1.webp' returning 1) select count(*) from d`).out, '1', 'manager removes');
+  expectOk(as('authenticated', OWNER, `select public.set_my_links('[{"label":"X","url":"https://x.com/test","kind":"sns"}]')`));
+  expectDenied(as('authenticated', OWNER, `select public.set_my_links('[{"label":"X","url":"javascript:alert(1)"}]')`), 'unsafe link');
+  eq(as('anon', null, `select links -> 0 ->> 'label' from public.public_authors where author_id = '${own}'`).out, 'X');
+});
+test('M01 media library: upload, register, in-use files cannot be removed, others need publish rights', () => {
+  const ed = authorOf(EDITOR), f = `${ed}/2026/a.webp`, path = `media/${f}`;
+  expectDenied(upload(TRANS, 'media', `${authorOf(TRANS)}/a.webp`), 'translator uploads');
+  expectOk(upload(EDITOR, 'media', f));
+  const ADD = `select public.media_add('${path}', '写真', '説明', '', 800, 600, 12345)`;
+  expectDenied(as('authenticated', OWNER, ADD), 'registers a file of someone else');
+  const id = expectOk(as('authenticated', EDITOR, ADD));
+  expectDenied(as('anon', null, `select * from public.media_list()`), 'anon lists');
+  eq(as('authenticated', EDITOR, `with d as (delete from storage.objects where name = '${f}' returning 1) select count(*) from d`).out, '0', 'registered file cannot be deleted');
+  su(`update public.blog_posts set body_md = '![写真](https://p.supabase.co/storage/v1/object/public/${path})' where slug = 'admin-note'`);
+  eq(as('authenticated', EDITOR, `select uses || '|' || mine from public.media_list()`).out, '1|true');
+  expectDenied(as('authenticated', EDITOR, `select public.media_remove('${id}')`), 'in use');
+  su(`update public.blog_posts set body_md = '' where slug = 'admin-note'`);
+  eq(as('authenticated', OWNER, `select public.media_remove('${id}')`).out, path);
+  eq(as('authenticated', EDITOR, `with d as (delete from storage.objects where name = '${f}' returning 1) select count(*) from d`).out, '1');
+});
+test('N01 entries: validated, right role per kind, hidden until published, versioned, delete only when hidden', () => {
+  const SAVEE = (k, id, d, vis = true, ver = 'null') => `select public.entry_save('${k}', '${id}', '${JSON.stringify(d)}', ${vis}, 0, ${ver})`;
+  expectDenied(as('authenticated', EDITOR, SAVEE('status', 'site', { state: 'operational' })), 'editor');
+  expectDenied(as('authenticated', ADMIN, SAVEE('link', 'email', { value: 'a@example.test' })), 'administrator changes contact links');
+  for (const [k, id, d] of [['link', 'email', { value: 'not an address' }], ['link', 'donate', { value: 'https://www.esyverse.com/x' }], ['link', 'other', { value: 'https://example.test' }],
+    ['link', 'donate', { value: 'http://example.test' }], ['status', 'site', { state: 'great' }], ['status', 'site', { state: 'down', players: 12 }],
+    ['teaser', 't1', { title: 'x' }], ['teaser', 't1', { title: 'x', text: 'y', image: 'https://evil.test/a.png' }], ['archive', 'a1', { title: 'x', year: 'old', type: 'site' }],
+    ['incident', 'i1', { title: 'x', body: 'y', state: 'resolved' }]]) expectDenied(as('authenticated', OWNER, SAVEE(k, id, d)), `invalid ${k} ${JSON.stringify(d)}`);
+  expectOk(as('authenticated', OWNER, SAVEE('link', 'email', { value: 'contact@example.test' })));
+  expectOk(as('authenticated', ADMIN, SAVEE('status', 'demesne-online-wars', { state: 'maintenance', note: '更新中' })));
+  expectOk(as('authenticated', ADMIN, SAVEE('incident', 'i1', { title: '障害', body: '内容', state: 'resolved', started: '2026-12-30T10:00' })));
+  expectOk(as('authenticated', ADMIN, SAVEE('teaser', 't1', { title: 'PROJECT X', text: '近日' }, false)));
+  expectOk(as('authenticated', ADMIN, SAVEE('archive', 'a1', { title: '旧サイト', year: '2024', type: 'site' })));
+  eq(as('anon', null, `select string_agg(kind || ':' || id, ',' order by kind) from public.public_site_entries`).out, 'archive:a1,incident:i1,link:email,status:demesne-online-wars', 'hidden teaser not public');
+  expectDenied(as('anon', null, `select * from public.site_entries`), 'table read');
+  expectDenied(as('authenticated', ADMIN, SAVEE('teaser', 't1', { title: 'Y', text: 'z' }, true)), 'no version');
+  expectOk(as('authenticated', ADMIN, SAVEE('teaser', 't1', { title: 'Y', text: 'z' }, true, '1')));
+  expectDenied(as('authenticated', ADMIN, `select public.entry_delete('teaser', 't1')`), 'visible entry');
+  expectOk(as('authenticated', ADMIN, SAVEE('teaser', 't1', { title: 'Y', text: 'z' }, false, '2')));
+  expectOk(as('authenticated', ADMIN, `select public.entry_delete('teaser', 't1')`));
+});
+test('N02 interface texts and closed community links', () => {
+  expectDenied(as('authenticated', EDITOR, `select public.set_ui_text('ko', 'nav.home', '홈')`), 'editor');
+  expectOk(as('authenticated', TRANS, `select public.set_ui_text('ko', 'nav.home', '홈')`));
+  eq(as('anon', null, `select value from public.public_ui_texts where locale = 'ko'`).out, '홈');
+  expectOk(as('authenticated', TRANS, `select public.set_ui_text('ko', 'nav.home', '')`));
+  eq(as('anon', null, `select count(*) from public.public_ui_texts`).out, '0', 'back to the built-in text');
+  expectDenied(as('authenticated', TRANS, `select public.set_ui_text('xx', 'nav.home', 'a')`), 'unknown language');
+  eq(as('anon', null, `select key from public.public_closed_links`).out, 'game:almaz-online', 'closed by the owner');
+  expectDenied(as('authenticated', ADMIN, `select public.set_community_closed('team', true)`), 'administrator');
+  expectOk(as('authenticated', OWNER, `select public.set_community_link('team', 'https://discord.gg/abcd', true)`));
+  expectOk(as('authenticated', OWNER, `select public.set_community_closed('team', true)`));
+  eq(as('anon', null, `select count(*) from public.public_community_links`).out, '0', 'closing takes the link down');
+  expectOk(as('authenticated', OWNER, `select public.set_community_closed('team', false)`));
+  expectOk(as('authenticated', OWNER, `select public.set_community_link('team', '', false)`));
+});
+
 test('R01 reactions: anonymous identity needed, one per reaction, totals only, rate limited', () => {
   const V1 = U(801), V2 = U(802);
   expectDenied(as('anon', null, `select public.set_reaction('news', 'a1', 'like', true)`), 'no identity');
@@ -432,8 +540,8 @@ test('F01 emergency stop per feature: only config.manage, audited, writes refuse
   eq(su(`select count(*) from public.audit_events where action = 'feature.switch'`), '6', 'audited');
 });
 
-test('A01 one-paste apply file (2026-12-21) runs twice without error and keeps later owner decisions', () => {
-  const sql = fs.readFileSync(path.join(root, 'supabase/apply/2026-12-21.sql'), 'utf8');
+test('A01 one-paste apply file runs twice without error and keeps later owner decisions', () => {
+  const sql = fs.readFileSync(path.join(root, 'supabase/apply/latest.sql'), 'utf8');
   su(sql); su(sql);
   eq(su(`select role || ':' || status from public.staff_accounts where user_id = '${U(990)}'`), 'EDITOR:ACTIVE', 'reactivated Milo stays active');
   eq(su(`select count(*) from public.blogs`), '3');

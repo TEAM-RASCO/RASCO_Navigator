@@ -118,10 +118,11 @@ describe('panel drag & resize (Q24/Q46)', () => {
 });
 
 import fs from 'node:fs';
+import { APPLY_FILE, applySql } from '../../scripts/build-apply.mjs';
 describe('one-paste SQL file', () => {
-  it('contains the 2026-12-20/21 migrations verbatim', () => {
-    const all = fs.readFileSync('supabase/apply/2026-12-21.sql', 'utf8');
-    for (const m of ['20261220000100_milo_access_removed', '20261220000200_blogs', '20261221000100_reactions_views'])
-      expect(all.includes(fs.readFileSync(`supabase/migrations/${m}.sql`, 'utf8'))).toBe(true);
+  it('is generated from the migrations and up to date (node scripts/build-apply.mjs)', () => {
+    expect(fs.readFileSync(APPLY_FILE, 'utf8')).toBe(applySql());
+    for (const m of ['20261220000100_milo_access_removed', '20261220000200_blogs', '20261221000100_reactions_views', '20261231000100_profiles_media_site'])
+      expect(applySql().includes(fs.readFileSync(`supabase/migrations/${m}.sql`, 'utf8').trim())).toBe(true);
   });
 });
