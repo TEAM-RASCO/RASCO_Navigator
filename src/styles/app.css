@@ -260,7 +260,7 @@ h1, h2, h3 { line-height: 1.3; }
 .list-btn.on { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
 .admin-edit, .admin-preview { min-width: 0; }
 .admin-preview { position: sticky; top: 8px; max-height: calc(100vh - 140px); overflow: auto; }
-.admin input[type="text"], .admin input[type="url"], .admin input[type="date"], .admin input[type="password"], .admin input:not([type]),
+.admin input[type="text"], .admin input[type="url"], .admin input[type="date"], .admin input[type="password"], .admin input[type="email"], .admin input[type="search"], .admin input[type="number"], .admin input[type="datetime-local"], .admin input:not([type]),
 .admin textarea, .admin select { width: 100%; padding: 8px 10px; border-radius: var(--radius-s); border: 1px solid var(--border); background: var(--surface); }
 .admin textarea { min-height: 72px; resize: vertical; font: inherit; }
 .admin .field { max-width: none; }
@@ -454,7 +454,8 @@ html[data-route="game"] .toolbar { display: none; }
 .author-cover::after { content: ""; position: absolute; inset: 0; background: var(--gloss); }
 .author-hero .author-cover { height: 130px; border-radius: var(--panel-radius); margin-bottom: 0; }
 .author-cover-img { display: block; width: 100%; object-fit: cover; }
-.author-hero-row { display: flex; align-items: flex-end; gap: 14px; margin: -40px 0 10px 16px; position: relative; }
+.author-hero-row { display: flex; align-items: flex-start; gap: 14px; margin: -40px 0 10px 16px; position: relative; }
+.author-hero-row > div { padding-top: 46px; min-width: 0; overflow-wrap: anywhere; }
 .author-hero-row h1 { margin: 0; }
 .author-hero-role { margin: 2px 0 0; }
 .author-avatar { border-radius: 50%; object-fit: cover; flex: none; box-shadow: 0 0 0 3px var(--surface), 0 2px 6px rgba(0,0,0,.25); }
@@ -761,7 +762,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .archive-year li > div { flex: 1 1 260px; min-width: 0; }
 .archive-year h4 { margin: 0; }
 .teasers { margin: 0 0 18px; }
-.teasers ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.teasers ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
 .teaser { background: #0b0d12; color: #eef1f6; border-radius: var(--panel-radius); overflow: hidden; }
 .teaser img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .teaser > div { padding: 14px 18px 16px; }
@@ -802,6 +803,9 @@ img.crop { cursor: auto; }
 .member-profile { padding: 8px 4px; display: grid; gap: 8px; }
 .member-profile label { flex: 1 1 220px; }
 
+.admin .panel + .panel, .admin .panel + .field, .admin .panel + h2 { margin-top: 14px; }
+.admin form.field .row input { flex: 1 1 240px; width: auto; }
+
 /* ---------- in-site windows (Q049) ---------- */
 .win-layer { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
 .win { position: absolute; display: grid; grid-template-rows: auto auto minmax(0, 1fr); pointer-events: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; box-shadow: 0 8px 28px rgba(0,0,0,.35); }
@@ -831,6 +835,8 @@ img.crop { cursor: auto; }
 .win-dock { position: absolute; inset-inline: 0; bottom: calc(var(--status-h) + 4px); margin: 0; padding: 0 10px; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
 .win-dock button { pointer-events: auto; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 34px; padding: 4px 14px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); font: inherit; font-size: .85rem; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
 .app-embedded { display: block; }
+.app-embedded .main:focus-visible { box-shadow: none; }
+html[data-embedded] { --toolbar-h: 0px; --status-h: 0px; }
 
 /* ---------- hover per material (Q054): water, leaf light, brushed metal, brass edge, lacquer ---------- */
 html[data-motion="full"] .btn { transition: box-shadow var(--dur), filter var(--dur), transform var(--dur), letter-spacing var(--dur); }

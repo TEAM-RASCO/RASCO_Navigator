@@ -2,6 +2,56 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "version": "2026.12.30",
+      "kind": "major",
+      "date": "2026-12-30",
+      "status": "released",
+      "summary": {
+        "ja": "ブログと投稿者ページに、現在のプロフィール名と画像を表示。サイト内ウィンドウとタブ、アーカイブ、手動の稼働状況と障害履歴、ティザー、テーマごとのエラー画面を追加。ALMAZ ONLINE の Discord は閉鎖済みに変更。",
+        "en": "Blogs and author pages show the current profile name and picture. Added in-site windows with tabs, the archive, a hand-kept service status with incident history, teasers and error screens per theme. The ALMAZ ONLINE Discord is now marked as closed."
+      }
+    },
+    {
+      "version": "2026.12.30",
+      "kind": "minor",
+      "date": "2026-12-30",
+      "status": "released",
+      "summary": {
+        "ja": "DEMESNE ONLINE WARS のページを追加。MODE CITY RP を開発停止として一番下へ移動。",
+        "en": "Added the DEMESNE ONLINE WARS page. MODE CITY RP moved to the bottom as a discontinued project."
+      }
+    },
+    {
+      "version": "2026.12.24",
+      "kind": "major",
+      "date": "2026-12-24",
+      "status": "released",
+      "summary": {
+        "ja": "MERIDIAN: BLUE CHRISTMAS の作品ページ・Wiki・プレイ画面・プレイ映像を公開。ホームの一番上に大きく表示。",
+        "en": "Published the page, wiki, screenshots and gameplay videos of MERIDIAN: BLUE CHRISTMAS, shown large at the top of the home page."
+      }
+    },
+    {
+      "version": "2026.12.21",
+      "kind": "major",
+      "date": "2026-12-21",
+      "status": "released",
+      "summary": {
+        "ja": "ブログ、投稿者プロフィール、リアクション、検索エンジン向けのページを追加。",
+        "en": "Added blogs, author profiles, reactions and pages prepared for search engines."
+      }
+    },
+    {
+      "version": "2026.12.12",
+      "kind": "minor",
+      "date": "2026-12-12",
+      "status": "released",
+      "summary": {
+        "ja": "お問い合わせフォームで返信先メールアドレスを必須に変更。",
+        "en": "The contact form now requires a reply address."
+      }
+    },
+    {
       "version": "2026.12.06",
       "kind": "major",
       "date": "2026-12-06",

@@ -72,7 +72,10 @@ export function WindowsProvider({ children }: { children: ReactNode }) {
     return () => { mq.removeEventListener('change', on); window.removeEventListener('resize', on); };
   }, []);
   useEffect(() => { if (!EMBEDDED && !SINGLE) try { sessionStorage.setItem(KEY, JSON.stringify(list)); } catch { /* storage full */ } }, [list]);
-  const open = useCallback((path: string) => setList((l) => openWindow(l, path, view().vw, view().vh)), []);
+  const open = useCallback((path: string) => {
+    setList((l) => openWindow(l, path, view().vw, view().vh));
+    window.setTimeout(() => document.querySelector<HTMLElement>('.win.front .win-tab.on [role="tab"]')?.focus({ preventScroll: true }), 60);
+  }, []);
   // Alt+click on a link inside the site opens it in a window
   useEffect(() => {
     if (!wide) return;
@@ -100,7 +103,7 @@ function Layer({ list, setList }: { list: Win[]; setList: (f: (l: Win[]) => Win[
       if (e.origin !== window.location.origin) return;
       const tabId = [...frames.current.entries()].find(([, f]) => f.contentWindow === e.source)?.[0]; const m = e.data as FrameMessage;
       if (!tabId || !m) return;
-      if (m.type === 'rasco-frame' && typeof m.path === 'string') setList((l) => l.map((w) => ({ ...w, tabs: w.tabs.map((x) => (x.id === tabId ? { ...x, path: m.path, title: String(m.title).replace(/ — RASCO Navigator$/, ''), back: !!m.back, forward: !!m.forward } : x)) })));
+      if (m.type === 'rasco-frame' && typeof m.path === 'string') setList((l) => l.map((w) => ({ ...w, tabs: w.tabs.map((x) => (x.id === tabId ? { ...x, path: m.path, title: String(m.title).replace(/ — (RASCO Navigator|TEAM RASCO)$/, ''), back: !!m.back, forward: !!m.forward } : x)) })));
       if (m.type === 'rasco-frame-focus') setList((l) => { const w = l.find((x) => x.tabs.some((y) => y.id === tabId)); return !w || w.z === topZ(l) - 1 ? l : l.map((x) => (x.id === w.id ? { ...x, z: topZ(l) } : x)); });
     };
     window.addEventListener('message', on);

@@ -70,9 +70,10 @@ function Page({ route }: { route: Route }) {
 function EmbeddedShell() {
   const { route, path, hist } = useRouter();
   const mainRef = useRef<HTMLElement>(null);
-  useTitle(null);
+  const first = useRef(true);
   useEffect(() => { document.documentElement.dataset.route = route.name; document.documentElement.dataset.embedded = '1'; }, [route.name]);
-  useEffect(() => { mainRef.current?.focus({ preventScroll: true }); window.scrollTo({ top: 0 }); }, [path]);
+  // not on the first page: a window that is opened or restored must not take the focus out of the main screen
+  useEffect(() => { if (first.current) { first.current = false; return; } mainRef.current?.focus({ preventScroll: true }); window.scrollTo({ top: 0 }); }, [path]);
   return (
     <div className="app app-embedded">
       <main id="main" ref={mainRef} tabIndex={-1} className="main"><ErrorScreen key={path} path={path}><Page route={route} /></ErrorScreen></main>

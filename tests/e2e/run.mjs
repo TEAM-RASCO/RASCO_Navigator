@@ -233,8 +233,8 @@ await check('community/contact and votes show truthful unconfigured states (no f
   const { ctx, page } = await newPage();
   await page.goto(base + '/community'); await page.waitForSelector('main h1');
   assert(await page.locator('main a[href^="http"], main a[href^="mailto"]').count() === 0, 'external contact link present');
-  // 4 contact rows (the team's Discord is one of them) + Discord of MERIDIAN, DEMESNE and ALMAZ; none for a stopped project
-  assert(await page.locator('[data-unset="true"]').count() === 7, 'unset states missing');
+  // 4 contact rows (the team's Discord is one of them) + Discord of MERIDIAN and DEMESNE; ALMAZ is closed; none for a stopped project
+  assert(await page.locator('[data-unset="true"]').count() === 6 && await page.locator('[data-closed="true"]').count() === 1, 'unset states missing');
   // on-site forms are not offered without a backend; nothing pretends to send
   assert(await page.locator('main form').count() === 0, 'form shown without backend');
   assert(await page.locator('main .notice-warn').count() >= 2, 'form unavailable notice missing');
@@ -359,6 +359,41 @@ await check('MERIDIAN: play / patch links, home and list entry, spoiler switch i
   await page.goto(base + '/wiki/esyverse-connection'); await page.waitForSelector('main h1');
   assert((await page.locator('main').innerText()).includes('このページは現在制作中です'), 'wip text missing');
   assert(page.errors.length === 0, page.errors.join('\n'));
+  await ctx.close();
+});
+
+await check('in-site windows: open, own history, tabs, move by keyboard, minimise, maximise, reload, open in main; no button on phones', async () => {
+  const { ctx, page } = await newPage();
+  await page.goto(base + '/games'); await page.waitForSelector('main h1');
+  await page.click('.tb-window'); await page.waitForSelector('.win.front');
+  const frame = () => page.frames().find((f) => /^rasco-window-/.test(f.name()) && f.url().includes(P));
+  await page.waitForFunction(() => document.querySelector('.win-tab.on')?.textContent.includes('ゲーム'));
+  const f = frame(); await f.waitForSelector('main h1');
+  assert(await f.locator('.toolbar, .sidebar, .first-run, .startup').count() === 0, 'the page in a window shows the frame of the site');
+  await f.click('a[data-path="/games/almaz-online"]'); await page.waitForFunction(() => document.querySelector('.win-path')?.textContent === '/games/almaz-online');
+  assert(new URL(page.url()).pathname === `${P}/games`, 'main screen moved'); // the main screen stays where it is
+  await page.click('.win-nav button >> nth=0'); await page.waitForFunction(() => document.querySelector('.win-path')?.textContent === '/games');
+  await page.click('.win-nav button >> nth=1'); await page.waitForFunction(() => document.querySelector('.win-path')?.textContent === '/games/almaz-online');
+  const x = () => page.$eval('.win.front', (w) => w.getBoundingClientRect().x);
+  const before = await x(); await page.focus('.win-grip'); await page.keyboard.press('ArrowRight'); assert(await x() === before + 20, 'keyboard move');
+  await page.click('.win-tabs > .win-tool'); assert(await page.locator('.win-tab').count() === 2, 'new tab');
+  await page.click('.win-tools .win-tool >> nth=1'); assert(await page.$eval('.win', (w) => w.classList.contains('max')), 'maximise'); await page.click('.win-tools .win-tool >> nth=1');
+  await page.click('.win-tools .win-tool >> nth=0'); assert(!(await page.isVisible('.win')), 'minimise'); await page.click('.win-dock button'); assert(await page.isVisible('.win'), 'restore');
+  await page.click('.win-tab >> nth=0 >> [role=tab]');
+  await page.reload(); await page.waitForSelector('.win'); assert((await page.textContent('.win-path')) === '/games/almaz-online', 'not kept after reload');
+  await page.click('.win-nav .wide'); await page.waitForURL('**/games/almaz-online');
+  await page.click('.win-x'); assert(await page.locator('.win').count() === 0, 'close');
+  // Alt+click on a link
+  await page.click('.sidebar a[data-path="/wiki"]', { modifiers: ['Alt'] }); await page.waitForSelector('.win'); assert(page.url().endsWith('/games/almaz-online'), 'Alt+click left the page');
+  assert(page.errors.length === 0, page.errors.join('\n'));
+  await ctx.close();
+  const m = await newPage({ width: 390, height: 844 }); await m.page.goto(base + '/games'); await m.page.waitForSelector('main h1');
+  assert(await m.page.locator('.tb-window').count() === 0, 'window button on a phone'); await m.ctx.close();
+});
+
+await check('ALMAZ ONLINE Discord is shown as closed, without a link', async () => {
+  const { ctx, page } = await newPage(); await page.goto(base + '/community'); await page.waitForSelector('main h1');
+  const row = page.locator('[data-game="almaz-online"]'); assert((await row.innerText()).includes('閉鎖済み') && await row.locator('a').count() === 0, await row.innerText());
   await ctx.close();
 });
 
