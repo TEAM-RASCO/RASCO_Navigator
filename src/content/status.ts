@@ -17,7 +17,7 @@ export const GAME_STATUSES = [
   // live — green
   'released', 'live_updating', 'maintenance',
   // halted / ended — red to grey
-  'on_hold', 'paused', 'delayed', 'rework', 'cancelled', 'service_ended', 'archived',
+  'on_hold', 'paused', 'delayed', 'rework', 'halted', 'cancelled', 'service_ended', 'archived',
 ] as const;
 export type GameStatus = (typeof GAME_STATUSES)[number];
 
@@ -27,7 +27,7 @@ export const STATUS_GROUP: Record<GameStatus, StatusGroup> = {
   beta: 'testing', closed_test: 'testing', open_test: 'testing',
   upcoming: 'release', release_candidate: 'release', early_access: 'release',
   released: 'live', live_updating: 'live', maintenance: 'live',
-  on_hold: 'halted', paused: 'halted', delayed: 'halted', rework: 'halted', cancelled: 'halted', service_ended: 'halted', archived: 'halted',
+  on_hold: 'halted', paused: 'halted', delayed: 'halted', rework: 'halted', halted: 'halted', cancelled: 'halted', service_ended: 'halted', archived: 'halted',
 };
 
 /** statuses in which a public play URL may be shown (players can actually play something) */
@@ -58,6 +58,7 @@ export const STATUS_COLORS: Record<GameStatus, { bg: string; fg: string; border:
   paused:           { bg: '#ffdcd6', fg: '#7a1d12', border: '#ee9a8c' },
   delayed:          { bg: '#ffe0e9', fg: '#7a1236', border: '#f09ab5' },
   rework:           { bg: '#fbe2f5', fg: '#6e1660', border: '#e39fd4' },
+  halted:           { bg: '#e3e5e9', fg: '#2f3640', border: '#a9b0bb' },
   cancelled:        { bg: '#f6d4d4', fg: '#6b0f0f', border: '#d98080' },
   service_ended:    { bg: '#e7e7e7', fg: '#333333', border: '#b5b5b5' },
   archived:         { bg: '#efeae2', fg: '#4a3f30', border: '#c5b9a6' },

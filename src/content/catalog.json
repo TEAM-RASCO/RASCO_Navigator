@@ -501,6 +501,1128 @@
       ]
     },
     {
+      "id": "demesne-online-wars",
+      "name": "DEMESNE ONLINE WARS",
+      "status": "alpha",
+      "nearRelease": false,
+      "featured": false,
+      "order": 1,
+      "buildAvailable": true,
+      "mediaStatus": "available",
+      "media": [
+        {
+          "captureId": "dow-crew-bridge",
+          "kind": "hero",
+          "src": "/media/games/demesne-online-wars/dow-crew-bridge",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "hidden",
+          "alt": {
+            "ja": "夕焼けの橋の上、赤いスーパーカーと青いマッスルカーの前に銃を持った5人が並んでいる",
+            "en": "Five armed people stand before an orange supercar and a blue muscle car on a bridge at sunset"
+          },
+          "caption": {
+            "ja": "クイーンズへ渡る橋の上で",
+            "en": "On the bridge to Queens"
+          }
+        },
+        {
+          "captureId": "dow-drive-midtown",
+          "kind": "gameplay",
+          "src": "/media/games/demesne-online-wars/dow-drive-midtown",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "normal",
+          "alt": {
+            "ja": "ミッドタウンの大通りを時速62kmで走る車と、ミニマップや所持金などの表示",
+            "en": "Driving down a Midtown avenue at 62 km/h, with minimap and money on screen"
+          },
+          "caption": {
+            "ja": "ミッドタウンを走る",
+            "en": "Driving through Midtown"
+          }
+        },
+        {
+          "captureId": "dow-shootout-pier",
+          "kind": "gameplay",
+          "src": "/media/games/demesne-online-wars/dow-shootout-pier",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "normal",
+          "alt": {
+            "ja": "コンテナの並ぶ埠頭で、サブマシンガンを構えて敵と撃ち合うプレイヤー",
+            "en": "The player fires a submachine gun at an enemy among shipping containers on a pier"
+          },
+          "caption": {
+            "ja": "埠頭での銃撃戦",
+            "en": "Shootout on the pier"
+          }
+        },
+        {
+          "captureId": "dow-pursuit",
+          "kind": "gameplay",
+          "src": "/media/games/demesne-online-wars/dow-pursuit",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "normal",
+          "alt": {
+            "ja": "手配度3。警察の車と警官に交差点で囲まれた車",
+            "en": "Wanted level three: police cars and officers surround the player’s car at a crossing"
+          },
+          "caption": {
+            "ja": "手配度3、交差点で囲まれる",
+            "en": "Wanted level 3, boxed in at a crossing"
+          }
+        },
+        {
+          "captureId": "dow-neon-rain",
+          "kind": "scenery",
+          "src": "/media/games/demesne-online-wars/dow-neon-rain",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "hidden",
+          "alt": {
+            "ja": "雨の夜のタイムズスクエア。濡れた路面に大きな看板の光が映っている",
+            "en": "Times Square on a rainy night, billboards reflected in the wet street"
+          },
+          "caption": {
+            "ja": "雨の夜のタイムズスクエア",
+            "en": "Times Square on a rainy night"
+          }
+        },
+        {
+          "captureId": "dow-bridge-sunset",
+          "kind": "scenery",
+          "src": "/media/games/demesne-online-wars/dow-bridge-sunset",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "hidden",
+          "alt": {
+            "ja": "夕日に向かって橋を渡る車。右に高層ビル群が見える",
+            "en": "A car crosses a bridge towards the setting sun with skyscrapers on the right"
+          },
+          "caption": {
+            "ja": "夕日のマンハッタンへ",
+            "en": "Into Manhattan at sunset"
+          }
+        },
+        {
+          "captureId": "dow-times-square",
+          "kind": "gameplay",
+          "src": "/media/games/demesne-online-wars/dow-times-square",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "hidden",
+          "alt": {
+            "ja": "昼のタイムズスクエアを歩くプレイヤーと、立体的な巨大看板",
+            "en": "The player walks through Times Square by day under giant 3D billboards"
+          },
+          "caption": {
+            "ja": "昼のタイムズスクエア",
+            "en": "Times Square by day"
+          }
+        },
+        {
+          "captureId": "dow-elevated",
+          "kind": "scenery",
+          "src": "/media/games/demesne-online-wars/dow-elevated",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "hidden",
+          "alt": {
+            "ja": "夕方のクイーンズ。通りの上の高架線を電車が走っている",
+            "en": "Evening in Queens: a train runs on the elevated line above the street"
+          },
+          "caption": {
+            "ja": "クイーンズの高架線",
+            "en": "Elevated line in Queens"
+          }
+        },
+        {
+          "captureId": "dow-snow-park",
+          "kind": "gameplay",
+          "src": "/media/games/demesne-online-wars/dow-snow-park",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "hidden",
+          "alt": {
+            "ja": "雪の積もった公園の横を歩くプレイヤー",
+            "en": "The player walks beside a snow-covered park"
+          },
+          "caption": {
+            "ja": "雪の日の公園",
+            "en": "The park in snow"
+          }
+        },
+        {
+          "captureId": "dow-helicopter",
+          "kind": "scenery",
+          "src": "/media/games/demesne-online-wars/dow-helicopter",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "hidden",
+          "alt": {
+            "ja": "池のある大きな公園の上を飛ぶヘリコプター",
+            "en": "A helicopter over a large park with a pond"
+          },
+          "caption": {
+            "ja": "公園の上空",
+            "en": "Above the park"
+          }
+        },
+        {
+          "captureId": "dow-beach",
+          "kind": "gameplay",
+          "src": "/media/games/demesne-online-wars/dow-beach",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "hidden",
+          "alt": {
+            "ja": "砂浜を歩くプレイヤーと、ボードウォーク、観覧車",
+            "en": "The player on the sand beside a boardwalk and a Ferris wheel"
+          },
+          "caption": {
+            "ja": "コニーアイランドの海辺",
+            "en": "The beach at Coney Island"
+          }
+        },
+        {
+          "captureId": "dow-skyline",
+          "kind": "scenery",
+          "src": "/media/games/demesne-online-wars/dow-skyline",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "hidden",
+          "alt": {
+            "ja": "夕暮れの海から見たロウアーマンハッタンのビル群と橋",
+            "en": "Lower Manhattan and a bridge seen across the water at dusk"
+          },
+          "caption": {
+            "ja": "海から見る夕暮れの街",
+            "en": "The skyline from the water at dusk"
+          }
+        },
+        {
+          "captureId": "dow-rain-walk",
+          "kind": "gameplay",
+          "src": "/media/games/demesne-online-wars/dow-rain-walk",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "hidden",
+          "alt": {
+            "ja": "雨の夜、濡れた歩道を歩くプレイヤー",
+            "en": "The player walks on a wet pavement on a rainy night"
+          },
+          "caption": {
+            "ja": "雨の深夜",
+            "en": "Late at night in the rain"
+          }
+        },
+        {
+          "captureId": "dow-phone",
+          "kind": "gameplay",
+          "src": "/media/games/demesne-online-wars/dow-phone",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "normal",
+          "alt": {
+            "ja": "ゲーム内のスマートフォンで車の販売店を選んでいる画面",
+            "en": "Choosing a car dealer on the in-game phone"
+          },
+          "caption": {
+            "ja": "スマホで車を買う",
+            "en": "Buying a car on the phone"
+          }
+        },
+        {
+          "captureId": "dow-shop",
+          "kind": "gameplay",
+          "src": "/media/games/demesne-online-wars/dow-shop",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "normal",
+          "alt": {
+            "ja": "棚の並ぶ食料品店のレジ前",
+            "en": "At the counter of a grocery store"
+          },
+          "caption": {
+            "ja": "街の食料品店",
+            "en": "A neighbourhood grocery"
+          }
+        },
+        {
+          "captureId": "dow-story",
+          "kind": "gameplay",
+          "src": "/media/games/demesne-online-wars/dow-story",
+          "widths": [
+            480,
+            960,
+            1920
+          ],
+          "width": 1920,
+          "height": 1080,
+          "hud": "normal",
+          "alt": {
+            "ja": "ストーリーの会話場面。ひげの男が話し、返事を選べる",
+            "en": "A story scene: a man with a moustache talks and the player can choose a reply"
+          },
+          "caption": {
+            "ja": "ストーリーの会話",
+            "en": "A conversation in the story"
+          }
+        }
+      ],
+      "releaseDate": null,
+      "playUrl": null,
+      "description": {
+        "ja": "2026年のニューヨーク5区を舞台にした、オンライン・オープンワールド・クライムアクション。",
+        "en": "An online open-world crime action game set across the five boroughs of New York in 2026."
+      },
+      "cutouts": [
+        {
+          "captureId": "dow-cast-jacket",
+          "src": "/media/games/demesne-online-wars/dow-cast-jacket",
+          "widths": [
+            360,
+            732
+          ],
+          "width": 732,
+          "height": 1738,
+          "alt": {
+            "ja": "黒いジャケットの男がライフルを胸の前に構えて立っている",
+            "en": "A man in a black jacket holds a rifle across his chest"
+          }
+        },
+        {
+          "captureId": "dow-cast-denim",
+          "src": "/media/games/demesne-online-wars/dow-cast-denim",
+          "widths": [
+            360,
+            919
+          ],
+          "width": 919,
+          "height": 1546,
+          "alt": {
+            "ja": "デニムジャケットの女性が片手で拳銃をまっすぐ向けている",
+            "en": "A woman in a denim jacket points a pistol with one outstretched arm"
+          }
+        },
+        {
+          "captureId": "dow-cast-suit",
+          "src": "/media/games/demesne-online-wars/dow-cast-suit",
+          "widths": [
+            360,
+            665
+          ],
+          "width": 665,
+          "height": 1719,
+          "alt": {
+            "ja": "赤いネクタイのスーツの男がサブマシンガンを腰で構えている",
+            "en": "A man in a suit and red tie holds a submachine gun at the hip"
+          }
+        },
+        {
+          "captureId": "dow-cast-beanie",
+          "src": "/media/games/demesne-online-wars/dow-cast-beanie",
+          "widths": [
+            360,
+            1000
+          ],
+          "width": 1000,
+          "height": 1493,
+          "alt": {
+            "ja": "赤いニット帽の男がライフルを肩に当てて狙っている",
+            "en": "A man in a red beanie aims a rifle from the shoulder"
+          }
+        },
+        {
+          "captureId": "dow-cast-puffer",
+          "src": "/media/games/demesne-online-wars/dow-cast-puffer",
+          "widths": [
+            360,
+            603
+          ],
+          "width": 603,
+          "height": 1686,
+          "alt": {
+            "ja": "緑のダウンジャケットの男がショットガンを立てて持っている",
+            "en": "A man in a green puffer jacket holds a shotgun upright"
+          }
+        },
+        {
+          "captureId": "dow-cast-officer",
+          "src": "/media/games/demesne-online-wars/dow-cast-officer",
+          "widths": [
+            360,
+            872
+          ],
+          "width": 872,
+          "height": 1595,
+          "alt": {
+            "ja": "制服の警官が両手で拳銃を構えている",
+            "en": "A police officer in uniform aims a pistol with both hands"
+          }
+        },
+        {
+          "captureId": "dow-cast-launcher",
+          "src": "/media/games/demesne-online-wars/dow-cast-launcher",
+          "widths": [
+            360,
+            1000
+          ],
+          "width": 1000,
+          "height": 1090,
+          "alt": {
+            "ja": "緑のコートの人物がロケットランチャーを担いで狙っている",
+            "en": "A person in a green parka aims a rocket launcher"
+          }
+        },
+        {
+          "captureId": "dow-cast-marksman",
+          "src": "/media/games/demesne-online-wars/dow-cast-marksman",
+          "widths": [
+            360,
+            1000
+          ],
+          "width": 1000,
+          "height": 748,
+          "alt": {
+            "ja": "赤いTシャツの男が腰を落として狙撃銃を構えている",
+            "en": "A man in a red T-shirt crouches and aims a scoped rifle"
+          }
+        },
+        {
+          "captureId": "dow-car-vanta",
+          "src": "/media/games/demesne-online-wars/dow-car-vanta",
+          "widths": [
+            480,
+            1100
+          ],
+          "width": 1100,
+          "height": 538,
+          "alt": null
+        },
+        {
+          "captureId": "dow-car-rook",
+          "src": "/media/games/demesne-online-wars/dow-car-rook",
+          "widths": [
+            480,
+            1100
+          ],
+          "width": 1100,
+          "height": 490,
+          "alt": null
+        },
+        {
+          "captureId": "dow-car-suv",
+          "src": "/media/games/demesne-online-wars/dow-car-suv",
+          "widths": [
+            480,
+            1100
+          ],
+          "width": 1100,
+          "height": 637,
+          "alt": null
+        },
+        {
+          "captureId": "dow-car-moto",
+          "src": "/media/games/demesne-online-wars/dow-car-moto",
+          "widths": [
+            480,
+            894
+          ],
+          "width": 894,
+          "height": 694,
+          "alt": null
+        },
+        {
+          "captureId": "dow-gun-corvin9",
+          "src": "/media/games/demesne-online-wars/dow-gun-corvin9",
+          "widths": [
+            320,
+            800
+          ],
+          "width": 800,
+          "height": 639,
+          "alt": null
+        },
+        {
+          "captureId": "dow-gun-harlan45",
+          "src": "/media/games/demesne-online-wars/dow-gun-harlan45",
+          "widths": [
+            320,
+            800
+          ],
+          "width": 800,
+          "height": 546,
+          "alt": null
+        },
+        {
+          "captureId": "dow-gun-vesper",
+          "src": "/media/games/demesne-online-wars/dow-gun-vesper",
+          "widths": [
+            320,
+            800
+          ],
+          "width": 800,
+          "height": 355,
+          "alt": null
+        },
+        {
+          "captureId": "dow-gun-pike12",
+          "src": "/media/games/demesne-online-wars/dow-gun-pike12",
+          "widths": [
+            320,
+            800
+          ],
+          "width": 800,
+          "height": 101,
+          "alt": null
+        },
+        {
+          "captureId": "dow-gun-kestler",
+          "src": "/media/games/demesne-online-wars/dow-gun-kestler",
+          "widths": [
+            320,
+            800
+          ],
+          "width": 800,
+          "height": 253,
+          "alt": null
+        },
+        {
+          "captureId": "dow-gun-lorne",
+          "src": "/media/games/demesne-online-wars/dow-gun-lorne",
+          "widths": [
+            320,
+            800
+          ],
+          "width": 800,
+          "height": 152,
+          "alt": null
+        },
+        {
+          "captureId": "dow-gun-tamarack",
+          "src": "/media/games/demesne-online-wars/dow-gun-tamarack",
+          "widths": [
+            320,
+            800
+          ],
+          "width": 800,
+          "height": 183,
+          "alt": null
+        }
+      ],
+      "showcase": {
+        "logo": [
+          "DEMESNE",
+          "ONLINE WARS"
+        ],
+        "tagline": {
+          "ja": "ニューヨーク5区。走って、撃って、のし上がれ。",
+          "en": "Five boroughs. One New York. Drive, shoot, move up."
+        },
+        "backdrop": "dow-neon-rain",
+        "heroCast": [
+          "dow-cast-jacket",
+          "dow-cast-denim"
+        ],
+        "explore": {
+          "head": [
+            "EXPLORE",
+            "NEW YORK"
+          ],
+          "sub": {
+            "ja": "みんなで生きる、オンライン・オープンワールド",
+            "en": "An online open world to share"
+          },
+          "body": {
+            "ja": "舞台は2026年のニューヨーク。車を走らせ、仕事を受け、仲間と組み、ときには撃ち合う。何から始めるかは、きみの自由です。",
+            "en": "New York, 2026. Drive, take jobs, team up with friends and, when it comes to it, shoot it out. Where you start is up to you."
+          }
+        },
+        "about": {
+          "title": {
+            "ja": "小さな仕事から、街の大きな取引へ",
+            "en": "From small jobs to the biggest deal in town"
+          },
+          "body": [
+            {
+              "ja": "街に着いたばかりのきみに回ってくるのは、割に合わない小さな仕事ばかり。こなすたびに額は上がり、関わる相手も危なくなっていきます。",
+              "en": "You have just arrived, and the first jobs barely pay. Each one is worth more than the last, and the people behind them get more dangerous."
+            },
+            {
+              "ja": "ストーリーは1人でも、最大4人でも遊べます。クリアしたあとも、街はそのまま続きます。家を買い、車を磨き、次のもめごとに備えましょう。",
+              "en": "Play the story alone or with up to four people. The city goes on after the ending: buy a home, tune your car and get ready for the next bit of trouble."
+            }
+          ],
+          "cast": "dow-cast-suit",
+          "numbers": [
+            {
+              "value": "5",
+              "label": {
+                "ja": "つの行政区",
+                "en": "boroughs"
+              }
+            },
+            {
+              "value": "36km²",
+              "label": {
+                "ja": "の陸地",
+                "en": "of land"
+              }
+            },
+            {
+              "value": "15",
+              "label": {
+                "ja": "のストーリーミッション",
+                "en": "story missions"
+              }
+            }
+          ]
+        },
+        "band": [
+          {
+            "value": "9",
+            "label": {
+              "ja": "種類の武器",
+              "en": "weapons"
+            }
+          },
+          {
+            "value": "27",
+            "label": {
+              "ja": "台の乗り物",
+              "en": "vehicles"
+            }
+          },
+          {
+            "value": "23,000+",
+            "label": {
+              "ja": "棟の建物",
+              "en": "buildings"
+            }
+          },
+          {
+            "value": "580km",
+            "label": {
+              "ja": "の道路",
+              "en": "of roads"
+            }
+          },
+          {
+            "value": "82",
+            "label": {
+              "ja": "の鉄道駅",
+              "en": "train stations"
+            }
+          }
+        ],
+        "art": "dow-crew-bridge",
+        "rides": {
+          "title": {
+            "ja": "乗り回せ。撃ち抜け。",
+            "en": "Rides and guns"
+          },
+          "head": {
+            "ja": "乗り物",
+            "en": "RIDES"
+          },
+          "body": {
+            "ja": "大衆車からピックアップ、マッスルカー、スーパーカーまで。バイクも、自転車も、ボートもあります。色を塗り、パーツを替えて、自分のガレージに停めておけます。",
+            "en": "From everyday sedans and pickups to muscle cars and supercars, plus motorcycles, bicycles and boats. Paint them, swap the parts and keep them in your own garage."
+          },
+          "cars": [
+            "dow-car-rook",
+            "dow-car-vanta",
+            "dow-car-suv"
+          ]
+        },
+        "guns": {
+          "head": {
+            "ja": "武器",
+            "en": "GUNS"
+          },
+          "body": {
+            "ja": "拳銃、サブマシンガン、ショットガン、ライフル、狙撃銃、ロケットランチャー。銃もメーカーも、このゲームのために作った架空のものです。三人称でも一人称でも撃てます。",
+            "en": "Pistols, a submachine gun, a shotgun, rifles and a rocket launcher. Every gun and every maker is fictional, made for this game. Shoot in third or first person."
+          },
+          "cast": "dow-cast-beanie",
+          "rack": [
+            {
+              "cutout": "dow-gun-corvin9",
+              "name": "Corvin 9",
+              "kind": {
+                "ja": "拳銃",
+                "en": "Pistol"
+              }
+            },
+            {
+              "cutout": "dow-gun-harlan45",
+              "name": "Harlan .45",
+              "kind": {
+                "ja": "拳銃",
+                "en": "Pistol"
+              }
+            },
+            {
+              "cutout": "dow-gun-vesper",
+              "name": "Vesper V5",
+              "kind": {
+                "ja": "サブマシンガン",
+                "en": "SMG"
+              }
+            },
+            {
+              "cutout": "dow-gun-pike12",
+              "name": "Pike 12",
+              "kind": {
+                "ja": "ショットガン",
+                "en": "Shotgun"
+              }
+            },
+            {
+              "cutout": "dow-gun-kestler",
+              "name": "Kestler K4",
+              "kind": {
+                "ja": "ライフル",
+                "en": "Rifle"
+              }
+            },
+            {
+              "cutout": "dow-gun-lorne",
+              "name": "Lorne L8",
+              "kind": {
+                "ja": "狙撃銃",
+                "en": "Marksman rifle"
+              }
+            },
+            {
+              "cutout": "dow-gun-tamarack",
+              "name": "Tamarack T1",
+              "kind": {
+                "ja": "ロケットランチャー",
+                "en": "Rocket launcher"
+              }
+            }
+          ]
+        },
+        "world": {
+          "title": {
+            "ja": "5つの区が、ひとつの街に",
+            "en": "Five boroughs, one city"
+          },
+          "body": {
+            "ja": "マンハッタン、ブルックリン、クイーンズ、ブロンクス、スタテンアイランド。通りを電車とバスが走り、店には明かりがつき、雨も雪も降ります。橋を渡れば、景色も人も変わります。",
+            "en": "Manhattan, Brooklyn, Queens, the Bronx and Staten Island. Trains and buses run, shops light up, and it rains and snows. Cross a bridge and the streets and the people change."
+          },
+          "shots": [
+            "dow-bridge-sunset",
+            "dow-times-square",
+            "dow-elevated",
+            "dow-beach",
+            "dow-snow-park",
+            "dow-helicopter",
+            "dow-skyline"
+          ]
+        },
+        "law": {
+          "title": {
+            "ja": "騒げば、追われる",
+            "en": "Make noise and they come"
+          },
+          "body": {
+            "ja": "手配度は5段階。上がるほど警察は増え、やがてヘリも飛んできます。車を捨てて路地に逃げ込むか、最後まで撃ち合うか。視界から消えれば、ほとぼりは冷めます。",
+            "en": "There are five wanted levels. The higher you go, the more police arrive, until helicopters join in. Ditch the car and take an alley, or fight it out. Stay out of sight and it blows over."
+          },
+          "cast": "dow-cast-officer",
+          "backdrop": "dow-neon-rain"
+        },
+        "modes": {
+          "title": {
+            "ja": "遊び方は、ひとつじゃない",
+            "en": "More than one way to play"
+          },
+          "body": {
+            "ja": "街を歩くだけの日も、銀行を狙う日も。",
+            "en": "Some days you just walk around. Some days you go for the bank."
+          },
+          "cast": [
+            "dow-cast-launcher",
+            "dow-cast-marksman"
+          ],
+          "cards": [
+            {
+              "icon": "story",
+              "title": {
+                "ja": "ストーリー",
+                "en": "Story"
+              },
+              "body": {
+                "ja": "5章・15ミッション。1人でも、最大4人の協力でも。",
+                "en": "Five chapters, 15 missions, alone or in co-op for up to four."
+              }
+            },
+            {
+              "icon": "roam",
+              "title": {
+                "ja": "フリーローム",
+                "en": "Free roam"
+              },
+              "body": {
+                "ja": "ドライブ、仕事、買い物。戦いたくない日はパッシブモード。",
+                "en": "Drive, work, shop. Turn on passive mode when you want peace."
+              }
+            },
+            {
+              "icon": "match",
+              "title": {
+                "ja": "デスマッチ / チーム戦",
+                "en": "Deathmatch / Team match"
+              },
+              "body": {
+                "ja": "決まった場所で、腕だけの勝負。",
+                "en": "A set place, a set time, nothing but skill."
+              }
+            },
+            {
+              "icon": "heist",
+              "title": {
+                "ja": "強盗",
+                "en": "Heists"
+              },
+              "body": {
+                "ja": "コンビニのレジから銀行の金庫まで。仲間と計画を立てて。",
+                "en": "From corner-store tills to bank vaults. Plan it with friends."
+              }
+            }
+          ]
+        },
+        "facts": [
+          {
+            "label": {
+              "ja": "ジャンル",
+              "en": "Genre"
+            },
+            "value": {
+              "ja": "オンライン・オープンワールド・クライムアクション",
+              "en": "Online open-world crime action"
+            }
+          },
+          {
+            "label": {
+              "ja": "舞台",
+              "en": "Setting"
+            },
+            "value": {
+              "ja": "2026年のニューヨーク（登場する人物・団体・商品は架空です）",
+              "en": "New York, 2026 (people, groups and products are fictional)"
+            }
+          },
+          {
+            "label": {
+              "ja": "開発状況",
+              "en": "Status"
+            },
+            "value": {
+              "ja": "α版",
+              "en": "Alpha"
+            }
+          },
+          {
+            "label": {
+              "ja": "対応予定",
+              "en": "Planned for"
+            },
+            "value": {
+              "ja": "PC（ブラウザ）、Android",
+              "en": "PC (browser), Android"
+            }
+          },
+          {
+            "label": {
+              "ja": "対応言語（予定）",
+              "en": "Planned languages"
+            },
+            "value": {
+              "ja": "日本語、英語",
+              "en": "Japanese, English"
+            }
+          },
+          {
+            "label": {
+              "ja": "公開日",
+              "en": "Release date"
+            },
+            "value": {
+              "ja": "未定",
+              "en": "Not decided"
+            }
+          }
+        ],
+        "join": {
+          "head": [
+            "SEE YOU IN",
+            "NEW YORK"
+          ],
+          "body": {
+            "ja": "公開日はまだ決まっていません。決まったら、ここのニュースでお知らせします。",
+            "en": "There is no release date yet. When there is, you will read it in the news here."
+          },
+          "cast": "dow-cast-puffer",
+          "ride": "dow-car-moto"
+        },
+        "notice": {
+          "ja": "画像と動画は、すべて開発中のα版を動かして撮影したものです。内容と数字は変わることがあります。",
+          "en": "All pictures and videos were taken in the alpha version. Content and numbers may change."
+        },
+        "assetNote": {
+          "ja": "画像に写っている次の3Dモデルは、CC BY 4.0で公開されている作品をゲーム用に改変したものです。",
+          "en": "These 3D models seen in the pictures are works published under CC BY 4.0, modified for the game."
+        },
+        "assets": [
+          {
+            "title": "LCT 3000 '95 - Low poly model",
+            "author": "Daniel Zhabotinsky",
+            "url": "https://sketchfab.com/3d-models/lct-3000-95-low-poly-model-663a0953c038434a918cb85725c88ffa"
+          },
+          {
+            "title": "Sanremo '70 - Low poly model",
+            "author": "Daniel Zhabotinsky",
+            "url": "https://sketchfab.com/3d-models/sanremo-70-low-poly-model-b2261c471645417a8b7e5882d541c248"
+          },
+          {
+            "title": "Phoenix '93 - Low poly model",
+            "author": "Daniel Zhabotinsky",
+            "url": "https://sketchfab.com/3d-models/phoenix-93-low-poly-model-7830ba793e894d90bd613cac24e20516"
+          },
+          {
+            "title": "Milano '95 - Low poly model",
+            "author": "Daniel Zhabotinsky",
+            "url": "https://sketchfab.com/3d-models/milano-95-low-poly-model-122a22d210234596ad23623588d0d166"
+          },
+          {
+            "title": "Ace '11 - Low Poly model",
+            "author": "Daniel Zhabotinsky",
+            "url": "https://sketchfab.com/3d-models/ace-11-low-poly-model-055ff8a21b8d4d279debca089e2fafcd"
+          },
+          {
+            "title": "Eugene MK6 '65 - Low poly model",
+            "author": "Daniel Zhabotinsky",
+            "url": "https://sketchfab.com/3d-models/eugene-mk6-65-low-poly-model-22732575b0644cc9b65cf21857288189"
+          },
+          {
+            "title": "Bokaroo '67 - Low poly model",
+            "author": "Daniel Zhabotinsky",
+            "url": "https://sketchfab.com/3d-models/bokaroo-67-low-poly-model-22015d1863d6455aa31cfd738b972c50"
+          },
+          {
+            "title": "Conquer '89 Pickup - Low poly model",
+            "author": "Daniel Zhabotinsky",
+            "url": "https://sketchfab.com/3d-models/conquer-89-pickup-low-poly-model-6c48c94be8974dc7a5932f697c0ba68f"
+          },
+          {
+            "title": "Rancher '80 Lifted - Low Poly model",
+            "author": "Daniel Zhabotinsky",
+            "url": "https://sketchfab.com/3d-models/rancher-80-lifted-low-poly-model-fbf1767c4c3a450caa59c6431af79263"
+          },
+          {
+            "title": "Illinois '90 Police cruiser - Low poly model",
+            "author": "Daniel Zhabotinsky",
+            "url": "https://sketchfab.com/3d-models/illinois-90-police-cruiser-low-poly-model-dc81625478a744649b210c7f248b0b6a"
+          },
+          {
+            "title": "Chapman '73 - Low poly model",
+            "author": "Daniel Zhabotinsky",
+            "url": "https://sketchfab.com/3d-models/chapman-73-low-poly-model-f30b644b59b54e809355009dce463d47"
+          },
+          {
+            "title": "Kiri '94 - Low Poly model",
+            "author": "Daniel Zhabotinsky",
+            "url": "https://sketchfab.com/3d-models/kiri-94-low-poly-model-b92072c8cd9d4ee6b3c0be45de48223c"
+          },
+          {
+            "title": "Carter '98 - Low Poly Model",
+            "author": "Daniel Zhabotinsky",
+            "url": "https://sketchfab.com/3d-models/carter-98-low-poly-model-3af773617c7f481da2ba5d307412ce35"
+          },
+          {
+            "title": "Kiri '10 - Low poly model",
+            "author": "Daniel Zhabotinsky",
+            "url": "https://sketchfab.com/3d-models/kiri-10-low-poly-model-7fd6e15785fa4aa9bfd6e31eb7c97ba6"
+          },
+          {
+            "title": "Saba V12 '95 - Low poly model",
+            "author": "Daniel Zhabotinsky",
+            "url": "https://sketchfab.com/3d-models/saba-v12-95-low-poly-model-3ab977050c334c13b6abb5de078b4957"
+          },
+          {
+            "title": "Urban '10 - Low poly model",
+            "author": "Daniel Zhabotinsky",
+            "url": "https://sketchfab.com/3d-models/urban-10-low-poly-model-2866efdfa943484391ef8313768e074d"
+          },
+          {
+            "title": "Illinois '90 - Low poly model",
+            "author": "Daniel Zhabotinsky",
+            "url": "https://sketchfab.com/3d-models/illinois-90-low-poly-model-d604871eee5b4181bb298163b0b675b7"
+          },
+          {
+            "title": "Shvan '92 - Low poly model",
+            "author": "Daniel Zhabotinsky",
+            "url": "https://sketchfab.com/3d-models/shvan-92-low-poly-model-09d718c9cf72401b8534d265a06a803f"
+          },
+          {
+            "title": "Shvan 92 Traveller - Low poly model",
+            "author": "Daniel Zhabotinsky",
+            "url": "https://sketchfab.com/3d-models/shvan-92-traveller-low-poly-model-c5134fcf8d2944b4b8800ec46fa02e17"
+          },
+          {
+            "title": "Fairheaven SW '84 - Low poly model",
+            "author": "Daniel Zhabotinsky",
+            "url": "https://sketchfab.com/3d-models/fairheaven-sw-84-low-poly-model-aa0becb6e854422596cac6b21bf79787"
+          },
+          {
+            "title": "Pizza",
+            "author": "Rigsters",
+            "url": "https://sketchfab.com/3d-models/pizza-40d50989fec1460f8838b608d999ccd0"
+          },
+          {
+            "title": "Brown Sneakers",
+            "author": "yanix",
+            "url": "https://sketchfab.com/3d-models/brown-sneakers-e6c51d2e77d945d1a0efbca530fb4b5b"
+          },
+          {
+            "title": "Wool Coat",
+            "author": "3DECraft",
+            "url": "https://sketchfab.com/3d-models/wool-coat-216b5f7332b5475099c930c29acf9f37"
+          },
+          {
+            "title": "Trumpet",
+            "author": "Charlie Tinley",
+            "url": "https://sketchfab.com/3d-models/trumpet-3f2d4f5b962340b2933012e1bc634d88"
+          },
+          {
+            "title": "Paper Coffee Cup",
+            "author": "Crazy_8",
+            "url": "https://sketchfab.com/3d-models/paper-coffee-cup-e77b65a844324452a385bf4c1275515f"
+          },
+          {
+            "title": "Bouquet",
+            "author": "Naira",
+            "url": "https://sketchfab.com/3d-models/bouquet-a9ee071fef3543a39317ae2368e6f852"
+          },
+          {
+            "title": "Moped, motorcycle.",
+            "author": "lexpartizan",
+            "url": "https://sketchfab.com/3d-models/moped-motorcycle-3dfd252d4f4e4275a5544cdeb07226dc"
+          },
+          {
+            "title": "Classic Bicycle | LowPoly | Game ready",
+            "author": "by__Rx",
+            "url": "https://sketchfab.com/3d-models/classic-bicycle-lowpoly-game-ready-da6507928c0c4a5c8776008cdb9f747e"
+          },
+          {
+            "title": "Firetruck",
+            "author": "OzerGokmen",
+            "url": "https://sketchfab.com/3d-models/firetruck-27a6b95f768d415282e2f5de48ba6d99"
+          }
+        ]
+      },
+      "videos": [
+        {
+          "captureId": "dow-gameplay",
+          "src": "/media/games/demesne-online-wars/dow-gameplay.mp4",
+          "poster": "/media/games/demesne-online-wars/dow-gameplay-poster.webp",
+          "width": 1280,
+          "height": 720,
+          "durationSec": 31,
+          "caption": {
+            "ja": "α版のプレイ映像。昼のミッドタウン、夕日の橋、埠頭の銃撃戦",
+            "en": "Alpha gameplay: Midtown by day, the bridge at sunset, a shootout on the pier"
+          },
+          "alt": {
+            "ja": "昼のミッドタウンを車で走り、夕日の橋を渡り、コンテナの並ぶ埠頭で撃ち合う31秒の映像",
+            "en": "31 seconds of play: driving through Midtown by day, crossing a bridge at sunset and a shootout among containers on a pier"
+          }
+        }
+      ]
+    },
+    {
       "id": "almaz-online",
       "name": "ALMAZ ONLINE",
       "status": "on_hold",
@@ -747,6 +1869,23 @@
       "description": {
         "ja": "大規模オープンワールドオンラインゲーム。",
         "en": "A large-scale open-world online game."
+      }
+    },
+    {
+      "id": "mode-city-rp",
+      "name": "MODE CITY RP",
+      "status": "halted",
+      "nearRelease": false,
+      "featured": false,
+      "order": 100,
+      "buildAvailable": false,
+      "mediaStatus": "not_available",
+      "media": [],
+      "releaseDate": null,
+      "playUrl": null,
+      "description": {
+        "ja": "開発停止プロジェクトです。",
+        "en": "Development of this project has stopped."
       }
     }
   ]

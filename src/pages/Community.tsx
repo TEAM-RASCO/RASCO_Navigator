@@ -62,7 +62,7 @@ export function CommunityPage() {
       </Panel>
       <Panel title={t('community.gameDiscord')} id="c-discord">
         <dl className="contact-list">
-          {gamesSorted().map((g) => (
+          {gamesSorted().filter((g) => g.status !== 'halted').map((g) => (
             <div key={g.id} className="contact-row" data-game={g.id}>
               <dt>{g.name} — Discord</dt>
               <dd><OpenLink href={discord[g.id] ?? null} /></dd>

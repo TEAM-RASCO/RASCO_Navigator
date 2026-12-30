@@ -26,7 +26,7 @@ async function newPage({ width = 1280, height = 800, prefs = null, startup = fal
   return { ctx, page };
 }
 
-const ROUTES = ['/', '/games', '/games/almaz-online', '/games/meridian-blue-christmas', '/news', '/wiki', '/wiki/meridian-blue-christmas', '/wiki/esyverse-connection', '/downloads', '/community', '/about', '/settings', '/search', '/calendar', '/network', '/authors', '/archive', '/updates', '/clock', '/translations', '/diagnostics', '/admin', '/no-such-page'];
+const ROUTES = ['/', '/games', '/games/almaz-online', '/games/meridian-blue-christmas', '/games/demesne-online-wars', '/games/mode-city-rp', '/news', '/wiki', '/wiki/meridian-blue-christmas', '/wiki/esyverse-connection', '/downloads', '/community', '/about', '/settings', '/search', '/calendar', '/network', '/authors', '/archive', '/updates', '/clock', '/translations', '/diagnostics', '/admin', '/no-such-page'];
 const WIDTHS = [360, 390, 768, 1280, 1920];
 
 await check('all routes render via deep link, have one h1, no console errors', async () => {
@@ -87,7 +87,7 @@ await check('every internal link resolves (no dead links) and every button has a
   await ctx.close(); return { links: [...seen] };
 });
 
-await check('home: MERIDIAN spotlight first and large, ALMAZ on hold and last, no MODE CITY', async () => {
+await check('home: MERIDIAN spotlight first and large, MODE CITY RP last, stopped and without a picture', async () => {
   const { ctx, page } = await newPage({ width: 1280 });
   await page.goto(base + '/'); await page.waitForSelector('main h1');
   const spot = await page.$eval('main .home-spotlight', (e) => ({ top: Math.round(e.getBoundingClientRect().top), h: Math.round(e.getBoundingClientRect().height), text: e.textContent }));
@@ -95,23 +95,43 @@ await check('home: MERIDIAN spotlight first and large, ALMAZ on hold and last, n
   const heroTop = await page.$eval('main .home-hero', (e) => Math.round(e.getBoundingClientRect().top));
   assert(spot.top < heroTop, 'spotlight not above the logo hero');
   const ids = await page.$$eval('.panel-games .game-card', (cs) => cs.map((c) => c.dataset.game));
-  assert(ids[ids.length - 1] === 'almaz-online', JSON.stringify(ids));
-  assert(!(await page.content()).includes('mode-city'), 'MODE CITY still referenced');
+  assert(ids.slice(-2).join() === 'almaz-online,mode-city-rp', JSON.stringify(ids));
+  assert(!(await page.content()).includes('mode-city-wars'), 'MODE CITY WARS still referenced');
+  const rp = await page.$eval('.panel-games .game-card[data-game="mode-city-rp"]', (c) => ({ text: c.innerText, pics: c.querySelectorAll('img, .nomedia, video').length }));
+  assert(rp.text.includes('開発停止') && rp.pics === 0, JSON.stringify(rp));
+  await page.goto(base + '/games/mode-city-rp'); await page.waitForSelector('main h1');
+  const pics = await page.$$eval('main img, main video, main .nomedia, main .vote', (x) => x.length);
+  assert(pics === 0, `stopped project shows ${pics} pictures or panels`);
   await ctx.close(); return { spot: spot.h, ids };
 });
 
 await check('captured media: every published image loads with real pixels and alt text', async () => {
   const { ctx, page } = await newPage({ width: 1920, height: 1080 });
   const out = {};
-  for (const g of ['meridian-blue-christmas', 'almaz-online']) {
+  for (const g of ['meridian-blue-christmas', 'demesne-online-wars', 'almaz-online']) {
     await page.goto(base + `/games/${g}`); await page.waitForSelector('main h1');
     await page.evaluate(async () => { for (const i of document.querySelectorAll('main img')) { i.loading = 'eager'; } await new Promise((r) => setTimeout(r, 1500)); });
     const imgs = await page.$$eval('main img', (is) => is.map((i) => ({ src: i.currentSrc, ok: i.complete && i.naturalWidth > 0, alt: i.alt })));
-    const bad = imgs.filter((i) => !i.ok || !i.alt);
+    // decoration next to text that says the same has alt=""; everything else is described
+    const bad = imgs.filter((i) => !i.ok || (!i.alt && !/\/dow-(car|gun)-|\/dow-(neon-rain|bridge-sunset|times-square|elevated|beach|snow-park|helicopter|skyline)-/.test(i.src)));
     assert(!bad.length, JSON.stringify(bad));
     out[g] = imgs.length;
   }
   await ctx.close(); return out;
+});
+
+await check('DEMESNE: section bar moves the page without changing the address, city pictures switch, credits are there', async () => {
+  const { ctx, page } = await newPage();
+  await page.goto(base + '/games/demesne-online-wars'); await page.waitForSelector('main h1');
+  assert(await page.locator('main .badge-status').first().getAttribute('data-status') === 'alpha', 'not marked alpha');
+  await page.click('.sc-tabs a[href="#sc-world"]'); await page.waitForTimeout(1200);
+  const at = await page.evaluate(() => ({ top: Math.round(document.getElementById('sc-world').getBoundingClientRect().top), hash: location.hash, cur: document.querySelector('.sc-tabs [aria-current]')?.getAttribute('href') }));
+  assert(Math.abs(at.top - 52) < 6 && !at.hash && at.cur === '#sc-world', JSON.stringify(at));
+  const src = () => page.$eval('.sc-places-main img', (i) => i.currentSrc);
+  const first = await src(); await page.click('.sc-places-row li:nth-child(3) button'); await page.waitForTimeout(400);
+  assert(await src() !== first, 'picture did not change');
+  assert(await page.locator('.sc-credits li a[href^="https://sketchfab.com/"]').count() > 20, 'model credits missing');
+  await ctx.close(); return at;
 });
 
 await check('four themes apply and persist across reload', async () => {
@@ -213,8 +233,8 @@ await check('community/contact and votes show truthful unconfigured states (no f
   const { ctx, page } = await newPage();
   await page.goto(base + '/community'); await page.waitForSelector('main h1');
   assert(await page.locator('main a[href^="http"], main a[href^="mailto"]').count() === 0, 'external contact link present');
-  // 4 contact rows + Discord for the team and ALMAZ
-  assert(await page.locator('[data-unset="true"]').count() === 6, 'unset states missing');
+  // 4 contact rows (the team's Discord is one of them) + Discord of MERIDIAN, DEMESNE and ALMAZ; none for a stopped project
+  assert(await page.locator('[data-unset="true"]').count() === 7, 'unset states missing');
   // on-site forms are not offered without a backend; nothing pretends to send
   assert(await page.locator('main form').count() === 0, 'form shown without backend');
   assert(await page.locator('main .notice-warn').count() >= 2, 'form unavailable notice missing');

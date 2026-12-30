@@ -121,7 +121,7 @@ export const ru: PartialMessages = {
   'community.open': 'Открыть',
 
   'about.title': 'О TEAM RASCO',
-  'about.body': 'TEAM RASCO — команда разработчиков игр MERIDIAN: BLUE CHRISTMAS и ALMAZ ONLINE.',
+  'about.body': 'TEAM RASCO — команда разработчиков игр MERIDIAN: BLUE CHRISTMAS, DEMESNE ONLINE WARS и ALMAZ ONLINE.',
   'about.slogan': 'Слоган',
   'about.site': 'Об этом сайте',
   'about.siteBody': 'RASCO Navigator — официальный портал TEAM RASCO: игры, новости и вики в одном месте.',

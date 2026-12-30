@@ -36,6 +36,43 @@ export interface GameVideo {
   alt: LocalText;
 }
 
+/** a character, vehicle or weapon photographed in the game and cut out: WebP with transparency, files as in GameMedia */
+export interface GameCutout {
+  captureId: string;
+  src: string;
+  widths: number[];
+  width: number;
+  height: number;
+  /** null = pure decoration next to text that says the same */
+  alt: LocalText | null;
+}
+
+/** Large promotional page of one work (src/pages/Showcase.tsx). `…Cast` / `art` / `backdrop` / `shots` are captureIds of this game. */
+export interface ShowcaseInfo {
+  /** title set in two parts: [large word, tag below it] */
+  logo: [string, string];
+  tagline: LocalText;
+  backdrop: string;
+  heroCast: [string, string];
+  /** two-colour headline: plain part, coloured part */
+  explore: { head: [string, string]; sub: LocalText; body: LocalText };
+  about: { title: LocalText; body: LocalText[]; cast: string; numbers: { value: string; label: LocalText }[] };
+  band: { value: string; label: LocalText }[];
+  /** wide picture between two sections */
+  art: string;
+  rides: { title: LocalText; head: LocalText; body: LocalText; cars: string[] };
+  guns: { head: LocalText; body: LocalText; cast: string; rack: { cutout: string; name: string; kind: LocalText }[] };
+  world: { title: LocalText; body: LocalText; shots: string[] };
+  law: { title: LocalText; body: LocalText; cast: string; backdrop: string };
+  modes: { title: LocalText; body: LocalText; cast: [string, string]; cards: { icon: 'story' | 'roam' | 'match' | 'heist'; title: LocalText; body: LocalText }[] };
+  facts: { label: LocalText; value: LocalText }[];
+  join: { head: [string, string]; body: LocalText; cast: string; ride: string };
+  notice: LocalText;
+  /** licensed 3D models that can be seen in the pictures (attribution duty) */
+  assetNote: LocalText;
+  assets: { title: string; author: string; url: string }[];
+}
+
 export interface Game {
   id: string;
   name: string;
@@ -62,6 +99,9 @@ export interface Game {
   release?: ReleaseInfo | null;
   /** gameplay videos shown on their own above the screenshots */
   videos?: GameVideo[] | null;
+  /** cut-out pictures used by the showcase page */
+  cutouts?: GameCutout[] | null;
+  showcase?: ShowcaseInfo | null;
 }
 export interface ReleaseInfo {
   tagline: LocalText;
@@ -241,6 +281,21 @@ export function validateCatalog(c: unknown): string[] {
       if (!(m.width > 0 && m.height > 0)) e.push(`${p}: media ${m.captureId} dimensions required`);
       if (Math.max(...(m.widths ?? [0])) > m.width) e.push(`${p}: media ${m.captureId} upscaled variant`);
       if (!isText(m.alt) || !isText(m.caption)) e.push(`${p}: media ${m.captureId} alt/caption required`);
+    }
+    const shots = new Set(g.media.map((m) => m.captureId)), cuts = new Set((g.cutouts ?? []).map((c) => c.captureId));
+    if (g.buildAvailable === false && cuts.size > 0) e.push(`${p}: no build, so no cut-outs allowed`);
+    for (const c of g.cutouts ?? []) {
+      if (!c.src?.startsWith(`/media/games/${g.id}/`)) e.push(`${p}: cut-out src must live in /media/games/${g.id}/`);
+      if (!Array.isArray(c.widths) || c.widths.length === 0 || !(c.width > 0 && c.height > 0)) e.push(`${p}: cut-out ${c.captureId} widths and dimensions required`);
+      else if (Math.max(...c.widths) > c.width) e.push(`${p}: cut-out ${c.captureId} upscaled variant`);
+      if (c.alt !== null && !isText(c.alt)) e.push(`${p}: cut-out ${c.captureId} alt must be text or null (decoration)`);
+    }
+    if (g.showcase) {
+      const s = g.showcase;
+      for (const id of [s.backdrop, s.art, s.law.backdrop, ...s.world.shots]) if (!shots.has(id)) e.push(`${p}: showcase uses unknown picture ${id}`);
+      for (const id of [...s.heroCast, s.about.cast, ...s.rides.cars, s.guns.cast, ...s.guns.rack.map((r) => r.cutout), s.law.cast, ...s.modes.cast, s.join.cast, s.join.ride]) if (!cuts.has(id)) e.push(`${p}: showcase uses unknown cut-out ${id}`);
+      for (const t of [s.tagline, s.explore.sub, s.explore.body, s.about.title, ...s.about.body, s.rides.title, s.rides.head, s.rides.body, s.guns.head, s.guns.body, s.world.title, s.world.body, s.law.title, s.law.body, s.modes.title, s.modes.body, s.join.body, s.notice, s.assetNote]) if (!isText(t)) e.push(`${p}: showcase text without Japanese`);
+      for (const a of s.assets) if (!a.title || !a.author || !/^https:\/\//.test(a.url)) e.push(`${p}: asset credit needs title, author and an https link`);
     }
     for (const v of g.videos ?? []) {
       const dir = `/media/games/${g.id}/`;

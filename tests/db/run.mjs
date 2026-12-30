@@ -235,10 +235,11 @@ test('V01 votes: one per identity, change, retract, concurrency-safe, aggregates
   });
 });
 
-test('G01 release dates are NULL; MODE CITY removed, MERIDIAN present', () => {
+test('G01 release dates are NULL; MODE CITY removed, MERIDIAN and DEMESNE present', () => {
   eq(as('anon', null, `select count(*) from public.games where release_date is not null`).out, '0');
   eq(as('anon', null, `select count(*) from public.games where id like 'mode-city-%'`).out, '0');
   eq(as('anon', null, `select gameplay_media_available from public.games where id = 'meridian-blue-christmas'`).out, 't');
+  eq(as('anon', null, `select gameplay_media_available from public.games where id = 'demesne-online-wars'`).out, 't');
   expectDenied(as('authenticated', OWNER, `update public.games set release_date = '2030-01-01'`), 'direct write');
 });
 

@@ -13,6 +13,7 @@ import { Icon } from '../ui/Icons';
 import { InterestVote } from '../ui/InterestVote';
 import { NotFoundPage } from './NotFound';
 import { ReleasePage } from './Release';
+import { ShowcasePage } from './Showcase';
 
 export function GamesPage() {
   const { t } = usePrefs();
@@ -95,6 +96,8 @@ export function GameDetailPage({ id }: { id: string }) {
   useTitle(game?.name ?? t('game.notFound'));
   if (!game) return <NotFoundPage message={t('game.notFound')} />;
   if (game.release) return <ReleasePage game={game} release={game.release} />;
+  if (game.showcase) return <ShowcasePage key={game.id} game={game} info={game.showcase} />;
+  if (game.status === 'halted') return <HaltedPage game={game} />;
   const hero = heroOf(game);
   return (
     <div className="page game-detail" data-game={game.id}>
@@ -138,6 +141,19 @@ export function GameDetailPage({ id }: { id: string }) {
         ) : <NoMedia game={game} />}
       </Panel>
       <GameExtras game={game} />
+    </div>
+  );
+}
+
+/** A stopped project: name, state and one sentence. No pictures, no votes, no empty sections. */
+function HaltedPage({ game }: { game: Game }) {
+  const { t } = usePrefs();
+  return (
+    <div className="page halted-page" data-game={game.id}>
+      <h1>{game.name}</h1>
+      <p><StatusBadge game={game} /></p>
+      <LText as="p" value={game.description} />
+      <p><Link to="/games">← {t('game.backToList')}</Link></p>
     </div>
   );
 }
