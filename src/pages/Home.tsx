@@ -1,5 +1,6 @@
 import { useMemo, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { asset } from '../config/build';
+import { IncidentNotice } from './Info';
 import { usePrefs } from '../app/prefs';
 import { Link } from '../app/router';
 import { featuredGames, gamesSorted, nearReleaseGames, newsSorted } from '../content';
@@ -114,6 +115,7 @@ export function HomePage() {
 
   return (
     <div className="page home">
+      <IncidentNotice />
       {spot && <Spotlight game={spot} />}
       <section className="home-hero" aria-labelledby="home-title">
         <div className="home-hero-art">

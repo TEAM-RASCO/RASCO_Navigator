@@ -14,7 +14,7 @@ function Screen({ error, path, retry }: { error: unknown; path: string; retry: (
   // a page part that could not be loaded is usually an update of the site: reloading fetches the new parts
   const stale = /dynamically imported module|Importing a module script failed|Failed to fetch/i.test(String((error as Error)?.message ?? ''));
   return (
-    <div className="page error-screen" role="alert">
+    <div className="page notfound error-screen" role="alert">
       <div className="error-art" aria-hidden="true"><span>!</span></div>
       <h1>{t('error.title')}</h1>
       <p>{t(stale ? 'error.stale' : 'error.body')}</p>

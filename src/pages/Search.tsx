@@ -4,6 +4,7 @@ import { Link, queryOf, useRouter } from '../app/router';
 import { authors, catalog } from '../content';
 import { NEWS_CATEGORIES, type NewsCategory } from '../content/schema';
 import type { MessageKey } from '../i18n';
+import { useLiveProfiles, viewOf } from '../services/profiles';
 import { buildIndex, excerpt, search, suggest, type DocKind, type Sort } from '../services/search';
 import { Notice, PageHeader } from '../ui/common';
 
@@ -27,7 +28,8 @@ export function SearchPage() {
   useEffect(() => { setQ(params.get('q') ?? ''); }, [path]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { input.current?.focus(); }, []);
 
-  const index = useMemo(() => buildIndex(prefs.locale), [prefs.locale]);
+  const { list: live } = useLiveProfiles();
+  const index = useMemo(() => buildIndex(prefs.locale, undefined, live), [prefs.locale, live]);
   const results = useMemo(() => search(index, q, { kinds, category, author, game, from, to }, sort), [index, q, kinds, category, author, game, from, to, sort]);
   const sugs = useMemo(() => (focusSug ? suggest(index, q) : []), [index, q, focusSug]);
 
@@ -55,7 +57,7 @@ export function SearchPage() {
           <label className="field-inline">{t('search.category')}
             <select value={category} onChange={(e) => setCategory(e.target.value as NewsCategory | '')}><option value="">{t('search.any')}</option>{NEWS_CATEGORIES.map((c) => <option key={c} value={c}>{t(`newscat.${c}` as MessageKey)}</option>)}</select></label>
           <label className="field-inline">{t('search.author')}
-            <select value={author} onChange={(e) => setAuthor(e.target.value)}><option value="">{t('search.any')}</option>{authors.authors.map((a) => <option key={a.id} value={a.id}>{a.displayName}</option>)}</select></label>
+            <select value={author} onChange={(e) => setAuthor(e.target.value)}><option value="">{t('search.any')}</option>{authors.authors.map((a) => <option key={a.id} value={a.id}>{viewOf(a, live).name}</option>)}</select></label>
           <label className="field-inline">{t('search.game')}
             <select value={game} onChange={(e) => setGame(e.target.value)}><option value="">{t('search.any')}</option>{catalog.games.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
           <label className="field-inline">{t('search.from')} <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></label>

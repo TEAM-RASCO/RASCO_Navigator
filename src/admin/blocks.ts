@@ -1,6 +1,8 @@
 // Block model for the admin editor. News blocks serialize to safe HTML (bodyHtml); wiki blocks to Markdown.
 // Inline formatting: **bold** and [label](https://… or /path). Everything else is escaped.
 
+import { IMAGE_LINE } from '../services/markdown';
+
 export type Block =
   | { id: string; type: 'p' | 'h2' | 'h3' | 'quote'; text: string }
   | { id: string; type: 'ul'; items: string[] }
@@ -11,6 +13,8 @@ export type BlockType = Block['type'];
 
 export const NEWS_BLOCK_TYPES: BlockType[] = ['p', 'h2', 'h3', 'ul', 'quote', 'image', 'video', 'audio', 'file'];
 export const WIKI_BLOCK_TYPES: BlockType[] = ['p', 'h2', 'h3', 'ul'];
+/** articles written in the staff console (Supabase): pictures come from the shared media library */
+export const ARTICLE_BLOCK_TYPES: BlockType[] = [...WIKI_BLOCK_TYPES, 'image'];
 
 let seq = 0;
 export const newId = () => `b${Date.now().toString(36)}${(seq++).toString(36)}`;
@@ -61,6 +65,7 @@ export function blocksToMarkdown(blocks: Block[]): string {
       case 'h3': return `### ${b.text.trim()}`;
       case 'ul': return b.items.filter((i) => i.trim()).map((i) => `- ${i.trim()}`).join('\n');
       case 'p': case 'quote': return b.text.trim();
+      case 'image': return b.src && safeUrl(b.src) ? `![${b.alt.replace(/[\][]/g, '')}](${b.src}${b.caption.trim() ? ` "${b.caption.trim().replace(/"/g, '”')}"` : ''})` : '';
       default: return '';
     }
   }).filter((x) => x && x !== '## ' && x !== '### ').join('\n\n');
@@ -71,7 +76,9 @@ export function markdownToBlocks(md: string): Block[] {
   for (const chunk of md.replace(/\r\n/g, '\n').split(/\n{2,}/)) {
     const t = chunk.trim();
     if (!t) continue;
-    if (t.startsWith('### ')) out.push({ id: newId(), type: 'h3', text: t.slice(4) });
+    const im = IMAGE_LINE.exec(t);
+    if (im) out.push({ id: newId(), type: 'image', src: im[2], alt: im[1], caption: im[3] ?? '', width: 0, height: 0 });
+    else if (t.startsWith('### ')) out.push({ id: newId(), type: 'h3', text: t.slice(4) });
     else if (t.startsWith('## ')) out.push({ id: newId(), type: 'h2', text: t.slice(3) });
     else if (t.split('\n').every((l) => /^[-*]\s+/.test(l))) out.push({ id: newId(), type: 'ul', items: t.split('\n').map((l) => l.replace(/^[-*]\s+/, '')) });
     else out.push({ id: newId(), type: 'p', text: t.replace(/\n/g, ' ') });

@@ -6,11 +6,13 @@ import { parseMarkdown } from '../services/markdown';
 import { pickLocale, type PublishedItem, type PublishedSet } from '../services/published';
 import { Notice, useTitle } from './common';
 
+export const MarkdownImage = ({ src, alt, caption }: { src: string; alt: string; caption: string }) => <figure><img src={src} alt={alt} loading="lazy" decoding="async" />{caption && <figcaption>{caption}</figcaption>}</figure>;
 export function MarkdownBody({ md, lang }: { md: string; lang: string }) {
   return (
     <div className="rich" lang={lang} dir="auto">
       {parseMarkdown(md).map((b, i) => b.type === 'ul'
         ? <ul key={i}>{b.items.map((x, j) => <li key={j}>{x}</li>)}</ul>
+        : b.type === 'img' ? <MarkdownImage key={i} src={b.src} alt={b.alt} caption={b.caption} />
         : b.type === 'h2' ? <h2 key={i}>{b.text}</h2> : b.type === 'h3' ? <h3 key={i}>{b.text}</h3> : <p key={i}>{b.text}</p>)}
     </div>
   );

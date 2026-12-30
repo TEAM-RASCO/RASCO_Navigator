@@ -10,6 +10,9 @@ import { ArticlesTab } from './Articles';
 import { SupportTab } from './Support';
 import { BlogTab } from './Blog';
 import { DeployStatus } from './DeployStatus';
+import { EntriesTab } from './Entries';
+import { MediaTab } from './Media';
+import { UiTextsTab } from './UiTexts';
 import { AuditTab, CommunityTab, ProfileTab, StaffTab } from './People';
 import { errText, ROLE_JA, type StaffContext } from './shared';
 
@@ -18,7 +21,7 @@ import { errText, ROLE_JA, type StaffContext } from './shared';
 const LINK_TYPE = (() => { const m = /[#&]type=(invite|recovery)\b/.exec(typeof window !== 'undefined' ? window.location.hash : ''); return m ? m[1] : null; })();
 const redirectUrl = () => `${window.location.origin}${BASE}admin`;
 
-type Tab = 'articles' | 'support' | 'staff' | 'profile' | 'community' | 'audit' | 'blog';
+type Tab = 'articles' | 'support' | 'staff' | 'profile' | 'community' | 'audit' | 'blog' | 'media' | 'entries' | 'texts';
 
 export function StaffConsole() {
   useTitle('スタッフ管理画面');
@@ -94,6 +97,9 @@ function Gate({ client, ctx, onChange, tab, setTab }: { client: SupabaseClient; 
   const tabs: [Tab, string, boolean][] = [
     ['articles', '記事・Wiki', can('content.edit') || can('content.review') || can('translation.edit')],
     ['blog', 'ブログ', can('content.edit')],
+    ['media', '画像・資料', can('content.edit')],
+    ['entries', '稼働状況・告知', can('content.publish')],
+    ['texts', '画面の文言', can('translation.edit')],
     ['support', 'お問い合わせ', can('support.read')],
     ['staff', 'スタッフ', can('staff.read')],
     ['community', 'サイト設定', can('config.manage')],
@@ -111,6 +117,9 @@ function Gate({ client, ctx, onChange, tab, setTab }: { client: SupabaseClient; 
       <div role="tabpanel">
         {current === 'articles' && <ArticlesTab client={client} ctx={ctx} />}
         {current === 'blog' && <BlogTab client={client} ctx={ctx} />}
+        {current === 'media' && <MediaTab client={client} ctx={ctx} />}
+        {current === 'entries' && <EntriesTab client={client} ctx={ctx} />}
+        {current === 'texts' && <UiTextsTab client={client} />}
         {current === 'support' && <SupportTab client={client} ctx={ctx} />}
         {current === 'staff' && <StaffTab client={client} ctx={ctx} />}
         {current === 'community' && <CommunityTab client={client} />}

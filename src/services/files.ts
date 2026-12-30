@@ -26,25 +26,28 @@ export function cropRect(w: number, h: number, ratio: number, c: Crop): { sx: nu
 export const IMAGE_TYPES = /^image\/(png|jpeg|webp|gif)$/;
 export const MAX_SOURCE_BYTES = 20 * 1024 * 1024;
 
-async function encode(c: HTMLCanvasElement, quality: number): Promise<Blob> {
-  // browsers without a WebP encoder (older Safari) return PNG: use JPEG there
-  for (const type of ['image/webp', 'image/jpeg']) {
-    const b = await new Promise<Blob | null>((r) => c.toBlob(r, type, quality));
-    if (b && b.type === type) return b;
-  }
-  throw new Error('この画像を変換できませんでした。');
-}
+const blobOf = (c: HTMLCanvasElement, type: string, q: number) => new Promise<Blob | null>((r) => c.toBlob(r, type, q));
 
 /** Draws the chosen part at the given size. Re-encoding also removes camera data such as the place of the photo. */
-export async function renderCrop(img: ImageBitmap, ratio: number, crop: Crop, outWidth: number, maxBytes: number): Promise<Blob> {
+export async function renderCrop(img: ImageBitmap, ratio: number, crop: Crop, outWidth: number, maxBytes: number): Promise<{ blob: Blob; width: number; height: number }> {
   const r = cropRect(img.width, img.height, ratio, crop);
-  const w = Math.max(1, Math.round(Math.min(outWidth, Math.max(r.sw, 64)))); const h = Math.max(1, Math.round(w / ratio));
+  const w = Math.max(1, Math.round(Math.min(outWidth, r.sw))); const h = Math.max(1, Math.round(w / ratio));
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d')!; g.imageSmoothingQuality = 'high';
-  g.fillStyle = '#fff'; if (!('OffscreenCanvas' in window)) g.fillRect(0, 0, w, h);
   g.drawImage(img, r.sx, r.sy, r.sw, r.sh, 0, 0, w, h);
-  for (const q of [0.88, 0.75, 0.6, 0.45]) { const b = await encode(c, q); if (b.size <= maxBytes) return b; }
-  throw new Error('画像が大きすぎます。');
+  let type = 'image/webp';
+  if ((await blobOf(c, type, 0.5))?.type !== type) { // no WebP encoder (older Safari): JPEG, with white behind transparent parts
+    type = 'image/jpeg'; g.globalCompositeOperation = 'destination-over'; g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+  }
+  for (const q of [0.88, 0.75, 0.6, 0.45]) { const b = await blobOf(c, type, q); if (b && b.type === type && b.size <= maxBytes) return { blob: b, width: w, height: h }; }
+  throw new Error('この画像を変換できませんでした。別の画像を選んでください。');
+}
+
+/** reads a picture chosen by the user (rotation from the camera is applied) */
+export async function readImage(file: File): Promise<ImageBitmap> {
+  if (!IMAGE_TYPES.test(file.type)) throw new Error('PNG・JPEG・WebP・GIF の画像を選んでください。');
+  if (file.size > MAX_SOURCE_BYTES) throw new Error('20MB より大きい画像は使えません。');
+  try { return await createImageBitmap(file); } catch { throw new Error('この画像を読み込めませんでした。'); }
 }
 
 const random = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('');

@@ -15,7 +15,7 @@ import { NotFoundPage } from './NotFound';
 import { pickLocale } from '../services/published';
 import { usePublished } from '../services/usePublished';
 import { buildWikiZip } from '../services/wikiExport';
-import { CacheNotice, PublishedArticle, TranslationBadge } from '../ui/Published';
+import { CacheNotice, MarkdownImage, PublishedArticle, TranslationBadge } from '../ui/Published';
 
 export const WIKI_ZIP = '/downloads/rasco-wiki-public.zip';
 export const wikiZipHref = () => asset(WIKI_ZIP);
@@ -109,6 +109,7 @@ function Markdown({ value }: { value: LocalText }) {
     <div className="rich" lang={body.lang}>
       {parseMarkdown(body.text).map((b, i) => b.type === 'ul'
         ? <ul key={i}>{b.items.map((x, j) => <li key={j}><Inline text={x} /></li>)}</ul>
+        : b.type === 'img' ? <MarkdownImage key={i} src={b.src} alt={b.alt} caption={b.caption} />
         : b.type === 'h2' ? <h2 key={i}>{b.text}</h2> : b.type === 'h3' ? <h3 key={i}>{b.text}</h3> : <p key={i}><Inline text={b.text} /></p>)}
     </div>
   );

@@ -4,7 +4,9 @@ import { useCallback, useEffect, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { BlockEditor } from '../admin/BlockEditor';
 import { ARTICLE_TEMPLATES } from './templates';
-import { blocksToMarkdown, markdownToBlocks, slugify, WIKI_BLOCK_TYPES, type Block } from '../admin/blocks';
+import { ARTICLE_BLOCK_TYPES, blocksToMarkdown, markdownToBlocks, newId, slugify, type Block } from '../admin/blocks';
+import { fileUrl } from '../services/files';
+import { addToLibrary, MediaPicker } from './Media';
 import { gamesSorted } from '../content';
 import { MarkdownBody } from '../ui/Published';
 import { Notice } from '../ui/common';
@@ -69,6 +71,13 @@ function Editor({ client, ctx, id, onClose }: { client: SupabaseClient; ctx: Sta
   const isNew = id === 'new';
   const [mode, setMode] = useState<'blocks' | 'markdown'>('blocks');   // Q159: Word-style blocks or Markdown
   const [mdText, setMdText] = useState('');
+  const addPicture = (src: string, alt: string) => {
+    if (mode === 'markdown') setMdText((x) => `${x.replace(/\n*$/, '')}\n\n![${alt.replace(/[\][]/g, '')}](${src})\n`);
+    else setBlocks((b) => [...b, { id: newId(), type: 'image', src, alt, caption: '', width: 0, height: 0 }]);
+  };
+  const upload = async (_: string, file: File) => {
+    try { const r = await addToLibrary(client, ctx.author_id, file, { title: file.name.replace(/\.[^.]+$/, '').slice(0, 120), alt: '', credit: '' }); return { ...r, path: fileUrl(r.path)! }; } catch (e) { throw new Error(errText(e as Error)); }
+  };
   const switchMode = (m: 'blocks' | 'markdown') => {
     if (m === mode) return;
     if (m === 'markdown') setMdText(blocksToMarkdown(blocks)); else setBlocks(markdownToBlocks(mdText));
@@ -164,10 +173,10 @@ function Editor({ client, ctx, id, onClose }: { client: SupabaseClient; ctx: Sta
             <button type="button" className="btn-mini" aria-pressed={mode === 'markdown'} onClick={() => switchMode('markdown')}>Markdown</button>
           </div>
           {mode === 'blocks'
-            ? <BlockEditor blocks={blocks} onChange={(b) => (editable || isNew) && setBlocks(b)} types={WIKI_BLOCK_TYPES} label="本文" />
+            ? <BlockEditor blocks={blocks} onChange={(b) => (editable || isNew) && setBlocks(b)} types={ARTICLE_BLOCK_TYPES} label="本文" onUpload={upload} />
             : <div className="field"><label htmlFor="ed-md">本文（Markdown）</label>
                 <textarea id="ed-md" rows={20} value={mdText} disabled={!editable && !isNew} onChange={(e) => setMdText(e.target.value)} style={{ fontFamily: 'ui-monospace, Consolas, monospace' }} /></div>}
-          <p className="muted small">画像・動画の添付は、この画面ではまだ使えません（GitHub 経由の編集画面を使ってください）。</p>
+          {(editable || isNew) && <MediaPicker client={client} ctx={ctx} label="画像を入れる（ライブラリ／新しい画像）" onPick={(m) => addPicture(fileUrl(m.path)!, m.alt ?? m.title)} />}
           <div className="row">
             {(editable || isNew) && <button type="button" className="btn" disabled={busy} onClick={() => void save()}>{isNew ? '下書きを作成' : '保存'}</button>}
           </div>
